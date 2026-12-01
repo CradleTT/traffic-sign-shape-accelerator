@@ -1,0 +1,46 @@
+# Vivado / Xilinx
+*.jou
+*.log
+*.str
+*.pb
+*.wdb
+*.wcfg.bak
+*.backup.*
+*.cache/
+*.hw/
+*.ip_user_files/
+*.runs/
+*.sim/
+*.gen/
+.Xil/
+xsim.dir/
+webtalk*
+vivado_pid*.zip
+
+# Quartus / ModelSim / Questa
+db/
+incremental_db/
+output_files/
+simulation/
+work/
+transcript
+*.wlf
+modelsim.ini
+
+# Icarus / GTKWave
+*.vvp
+*.vcd
+*.fst
+*.ghw
+a.out
+
+# OS / editors
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+*.swp
+*~
+
+# Personal / local only
+CLAUDE_APP_INSTRUCTIONS.md
