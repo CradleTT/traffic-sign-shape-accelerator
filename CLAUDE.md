@@ -47,6 +47,7 @@ iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
 ```
 
+* All three testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
 * Golden model: `python -m unittest discover golden_model` and `python golden_model/stage1_golden.py Test.hex --sweep` (see README Simulation).
 * `TestLineBuffer.v` and `Test_LBuffWinGen.v` read `Test.hex` by relative path; run simulators from the repository root.
 * Be honest about verification: state exactly what was simulated, synthesised or only read.

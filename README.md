@@ -69,7 +69,7 @@ The existing code covers only part of Stage 1. Stage 2 and the new master contro
 
 | Status | Files | Notes |
 |--------|-------|-------|
-| **Active, matches target** | `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v` and their testbenches `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex` | Line buffer pool and 3x3 window generator |
+| **Active, matches target** | `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v` and their testbenches `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex` | Line buffer pool and 3x3 window generator. Column skew fixed and verified by self-checking testbenches against `Test.hex` (2026-12-01). |
 | **Active, needs rework** | `FSM.v` (`accelerator_fsm`) | Has IDLE/PREFILL/COMPUTE/DONE, but no `(x, y)` counters, no `frame_end` pulse, and it is driven by an MMIO `start_pulse`. Rework into the master FSM and timing controller. Test: `TestFSM.v`. |
 | **Active, needs rework** | `Convolution_Engine.v` | Cross mask, 2-level adder tree and `>>>3` saturation are right. It still uses 5 hardware multipliers and takes `k0..k8` as inputs. The target replaces them with shift-and-negate (`<<1`, `<<2`) and fixed kernels. No testbench yet. |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
@@ -94,11 +94,11 @@ Target additions: `x_cnt`/`y_cnt` coordinates travelling with each output pixel,
 
 ### Line buffer pool (`Line Buffer.v`)
 
-Two chained `line_buffer_ram` instances of depth `IMG_WIDTH` (read-before-write, written so Vivado infers BRAM or SRL), with a shared circular pointer. Outputs three vertically aligned pixels per clock: `lb0_pixel` (row i-2), `lb1_pixel` (row i-1), `lb2_pixel` (row i, live). `out_valid` is `in_valid` delayed one cycle.
+Two chained `line_buffer_ram` instances of depth `IMG_WIDTH` (read-before-write, written so Vivado infers BRAM or SRL), with a shared circular pointer. Outputs three vertically aligned pixels (same column) per clock: `lb0_pixel` (row i-2), `lb1_pixel` (row i-1), `lb2_pixel` (row i). A two-stage alignment pipeline makes this work: stage A reads/writes `lb1` at `ptr` and registers row i; stage B reads/writes `lb0` at the delayed column `ptr_a` with the data just read from `lb1`, and registers rows i and i-1 once more. **Latency is 2 clocks**; `out_valid` is `in_valid` delayed 2 cycles and gaps in `in_valid` are allowed.
 
 ### 3x3 window generator (`Window_Gen.v`, wrapped with the line buffer by `LBuffer_WinGen.v`)
 
-A 3 x 3 grid of shift registers, shifting on `win_en`:
+A 3 x 3 grid of shift registers, shifting on `win_en` (1 clock). `LBuffer_WinGen` exposes `win_valid` (`in_valid` delayed 3 clocks). For the pixel at (y, x) the window is centred on (y-1, x-1); it is a full interior window only when y >= 2 and x >= 2 (126 x 126 windows), otherwise it wraps across rows and must be masked downstream.
 
 ```
 p00 p01 p02     <- row i-2
@@ -170,9 +170,9 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 
 | Testbench | Unit | What it does |
 |-----------|------|--------------|
-| `TestFSM` | `accelerator_fsm` | Pulses `start_pulse`, runs PREFILL, COMPUTE, DONE (waveform inspection) |
-| `TestLineBuffer` | `line_buffer_pool` | Streams all of `Test.hex` (inspect `lb0`/`lb1`/`lb2`) |
-| `Test_LBuffWinGen` | `LBuffer_WinGen` | Streams `Test.hex`, produces 3x3 windows (waveform inspection) |
+| `TestFSM` | `accelerator_fsm` | Self-checking: PREFILL = 256 cycles, COMPUTE = 16,128, one `acc_done` pulse, final `rd_addr` (current FSM, before rework) |
+| `TestLineBuffer` | `line_buffer_pool` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks `lb0`/`lb1`/`lb2` = same column of rows i-2, i-1, i (16,128 pixels) |
+| `Test_LBuffWinGen` | `LBuffer_WinGen` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks all 9 pixels of every interior 3x3 window (15,876 windows) |
 
 ```sh
 # run from the repository root
@@ -200,7 +200,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 
 | # | Item | Status |
 |---|------|--------|
-| 1 | Line buffer pool, 3x3 window generator | Done (waveform-tested) |
+| 1 | Line buffer pool, 3x3 window generator | Done (column skew fixed, self-checking testbenches pass in Icarus, 2026-12-01) |
 | 2 | Rework `Convolution_Engine` to multiplier-less shift-and-negate, fixed kernels, add testbench | To do |
 | 3 | Rework `FSM.v` into master FSM: `x`/`y` counters, `frame_end`, no MMIO | To do |
 | 4 | Image BRAM wrapper (`$readmemh`) and Stage 1 top level; fix pipeline/address alignment and borders | To do |
@@ -227,11 +227,8 @@ Open decisions: edge threshold value; exact condition for `111` uncertain (with 
 
 ## Known issues
 
-* **3x3 window is column-skewed** (found by simulation on 2026-12-01). `lb2_pixel` is combinational while `lb0`/`lb1` are registered, and `lb0` is fed from the registered output of `lb1`. Measured with `Test.hex`: row i is at columns c-2..c, row i-1 at c-3..c-1, row i-2 at c-4..c-2. Roadmap item 4 must fix this.
-* **Existing testbenches never finish.** `TestFSM.v`, `TestLineBuffer.v` and `Test_LBuffWinGen.v` have no `$finish` and no checks, so `vvp` runs until stopped.
-* **Pipeline alignment.** `wr_addr` starts counting when `S_COMPUTE` begins, but the line buffer (1 clock), window generator (1) and convolution engine (2 registered stages) add latency, so outputs are not aligned with `wr_addr`. First and last rows and columns are not handled.
+* **Pipeline alignment.** `wr_addr` starts counting when `S_COMPUTE` begins, but the line buffer (2 clocks), window generator (1) and convolution engine (3 registered stages) add latency, so outputs are not aligned with `wr_addr`. First and last rows and columns are not handled.
 * **Convolution scaling.** `>>> 3` applies only for `kernel_select = 00`; other kernels are not rescaled.
-* **Stale comment.** `Line Buffer.v` says "8-bit grayscale" but `DATA_WIDTH` is 4.
 * `start_pulse` and kernel inputs in the current code come from the deprecated MMIO block.
 
 ## References
