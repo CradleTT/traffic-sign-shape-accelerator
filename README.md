@@ -1,6 +1,6 @@
 # Design and Implementation of a Accelerator Traffic Sign Shape Recognition System
 
-A **standalone, pure-hardware** Verilog accelerator that detects the outline of a traffic sign in a 128 x 128, 4-bit grayscale image and classifies its shape (triangle, circle, square/rectangle) using **parallel shape recognition**: the integral projection unit and the multiplierless extent unit run in parallel on the same edge stream in one pass. There is **no CPU** in the loop: a master FSM streams the image once, in raster order, through an edge-detection stage and a shape-analysis stage, and a combinational decision tree outputs `shape_class[1:0]` as soon as the frame ends.
+A **standalone, pure-hardware** Verilog accelerator that detects the outline of a traffic sign in a 128 x 128, 4-bit grayscale image and classifies its shape (triangle, circle, square/rectangle, diamond, octagon) using **parallel shape recognition**: the integral projection unit and the multiplierless extent unit run in parallel on the same edge stream in one pass. There is **no CPU** in the loop: a master FSM streams the image once, in raster order, through an edge-detection stage and a shape-analysis stage, and a combinational decision tree outputs `shape_class[2:0]` as soon as the frame ends.
 
 Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, shift-and-add only), small BRAM/LUT/FF footprint, and a resource and power comparison against a CPU-based approach.
 
@@ -35,7 +35,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 | Integral projection unit | Row and column edge-density histograms `P_H[y]`, `P_V[x]`; top/bottom symmetry |
 | Multiplierless extent | `Xmin/Xmax/Ymin/Ymax`, `N_pixels`, shift-add fill-ratio tests |
 | Parallel shape recognition | Integral projection unit and multiplierless extent unit run in parallel on the same `edge_pixel` stream in one pass (no edge frame stored); their features meet in the decision tree at `frame_end` |
-| Hardware shape decision | Combinational decision tree producing `shape_class[1:0]` at `frame_end` |
+| Hardware shape decision | Combinational decision tree producing `shape_class[2:0]` at `frame_end` |
 | Status management | Master FSM states IDLE, PREFILL, COMPUTE, DONE (`FSM.v`) |
 | Bo dem toa do (x, y) | Coordinate counters in the master FSM, carried with each pixel |
 
@@ -60,7 +60,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
                 |                    Hardware Shape Decision Tree (comparators)                    |
                 +--------------------------------------+-------------------------------------------+
                                                        v
-                          shape_class[1:0]:  00 none | 01 triangle | 10 circle | 11 square/rect
+   shape_class[2:0]: 000 none | 001 tri | 010 circle | 011 square | 100 diamond | 101 octagon | 111 uncertain
 ```
 
 ## Code status
@@ -134,14 +134,18 @@ Tracks `X_min`, `X_max`, `Y_min`, `Y_max` and the object pixel count `N_pixels`.
 
 ### Hardware shape decision tree
 
-Combinational comparators combine the extent ratio with the projection symmetry and output `shape_class[1:0]` within 1 to 2 clocks of `frame_end`:
+Combinational comparators combine the extent ratio with the projection symmetry and output `shape_class[2:0]` within 1 to 2 clocks of `frame_end`:
 
 | Code | Class |
 |------|-------|
-| `00` | None |
-| `01` | Triangle |
-| `10` | Circle |
-| `11` | Square / rectangle |
+| `000` | None |
+| `001` | Triangle |
+| `010` | Circle |
+| `011` | Square / rectangle |
+| `100` | Diamond |
+| `101` | Octagon |
+| `110` | Reserved (unused) |
+| `111` | Uncertain (features match no class reliably; exact condition to be decided with the decision tree) |
 
 Exact thresholds are to be decided by software experiments on sample images.
 
@@ -203,7 +207,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 5 | Software golden model (Python) for edges, projections, extent, thresholds | In progress: Stage 1 done (`golden_model/`), Stage 2 to do |
 | 6 | Integral Projection Unit | To do |
 | 7 | Multiplier-less Extent Unit | To do |
-| 8 | Shape decision tree and system top level with `shape_class[1:0]` | To do |
+| 8 | Shape decision tree and system top level with `shape_class[2:0]` | To do |
 | 9 | Self-checking testbenches against the golden model | To do |
 | 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
@@ -214,12 +218,12 @@ Decided (2026-12-01):
 * Start trigger: run automatically after reset (no `start_pulse`), process one frame, then stay in DONE.
 * Edge path: Gaussian cross smoothing, then gradient cross `|p12 - p10| + |p21 - p01|`, then a configurable threshold comparator; `edge_pixel` is 1-bit.
 * Border handling: crop, no padding. The two cascaded 3x3 stages give a 124 x 124 valid edge region (x, y = 2..125).
-* `shape_class` is widened to 3 bits to add diamond and octagon.
+* `shape_class` is widened to 3 bits: `000` none, `001` triangle, `010` circle, `011` square/rectangle, `100` diamond, `101` octagon, `110` reserved, `111` uncertain.
 * Test images: a Python script generates a labeled set (15 to 30 images: triangle, circle, square/rectangle, diamond, octagon) as `.hex` files plus `labels.txt`; a looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
 * Gaussian cross uses rounding: `g = (s + 4) >> 3`, where `s = (p11 << 2) + p01 + p10 + p12 + p21` (one extra constant add).
 * All thresholds come from experiments on the Python golden model, not from theory.
 
-Open decisions: 3-bit `shape_class` encoding (proposed: `000` none, `001` triangle, `010` circle, `011` square/rectangle, `100` diamond, `101` octagon, `110`/`111` reserved); edge threshold value.
+Open decisions: edge threshold value; exact condition for `111` uncertain (with the decision tree design).
 
 ## Known issues
 

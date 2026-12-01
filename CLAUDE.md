@@ -7,7 +7,7 @@ Guidance for AI agents working in this repository. Keep this file and `README.md
 **Design and Implementation of a Accelerator Traffic Sign Shape Recognition System.** Standalone, pure-hardware Verilog accelerator (no CPU, no RISC-V, no MMIO). A master FSM streams a 128 x 128, 4-bit image in raster order through:
 
 1. **Stage 1:** Image BRAM -> line buffer pool -> 3x3 window generator (shift registers) -> approximate multiplierless cross-mask convolution engine -> `edge_pixel, valid, x, y`.
-2. **Stage 2 (parallel shape recognition, one pass):** Integral Projection Unit (`P_H[y]`, `P_V[x]`) + Multiplierless Extent Unit (`Xmin/Xmax/Ymin/Ymax`, `N_pixels`) -> hardwired decision tree on `frame_end` -> `shape_class[1:0]` (`00` none, `01` triangle, `10` circle, `11` square/rect).
+2. **Stage 2 (parallel shape recognition, one pass):** Integral Projection Unit (`P_H[y]`, `P_V[x]`) + Multiplierless Extent Unit (`Xmin/Xmax/Ymin/Ymax`, `N_pixels`) -> hardwired decision tree on `frame_end` -> `shape_class[2:0]` (`000` none, `001` triangle, `010` circle, `011` square/rect, `100` diamond, `101` octagon, `110` reserved, `111` uncertain).
 
 Goals: 1 pixel/clock, **0 DSP**, low LUT/FF/BRAM/power, compared against a CPU-based approach. Target tool: Xilinx Vivado; part Kintex-7 `xc7k70tfbv676-1` clock 100 MHz. Full detail, roadmap and known issues are in `README.md`. The original architecture notes (Vietnamese, with paper references) are kept outside the repository by the author.
 
