@@ -9,13 +9,14 @@ Guidance for AI agents working in this repository. Keep this file and `README.md
 1. **Stage 1:** Image BRAM -> line buffer pool -> 3x3 window generator (shift registers) -> approximate multiplierless cross-mask convolution engine -> `edge_pixel, valid, x, y`.
 2. **Stage 2 (parallel shape recognition, one pass):** Integral Projection Unit (`P_H[y]`, `P_V[x]`) + Multiplierless Extent Unit (`Xmin/Xmax/Ymin/Ymax`, `N_pixels`) -> hardwired decision tree on `frame_end` -> `shape_class[1:0]` (`00` none, `01` triangle, `10` circle, `11` square/rect).
 
-Goals: 1 pixel/clock, **0 DSP**, low LUT/FF/BRAM/power, compared against a CPU-based approach. Target tool: Xilinx Vivado (FPGA board not yet chosen). Full detail, roadmap and known issues are in `README.md`. The original architecture notes (Vietnamese, with paper references) are kept outside the repository by the author.
+Goals: 1 pixel/clock, **0 DSP**, low LUT/FF/BRAM/power, compared against a CPU-based approach. Target tool: Xilinx Vivado; part Kintex-7 `xc7k70tfbv676-1` clock 100 MHz. Full detail, roadmap and known issues are in `README.md`. The original architecture notes (Vietnamese, with paper references) are kept outside the repository by the author.
 
 Confirmed scope: one sign per frame; "parallel" means the integral projection unit and multiplierless extent unit run in parallel, not multi-sign. Keywords (use these exact terms in code and docs): approximate calculating, hardware accelerator, integral projection unit, multiplierless extent, approximate multiplierless convolution engine, hardware shape decision, parallel shape recognition, shift register (3x3 window grid), status management (master FSM), coordinate counters (x, y) / bo dem toa do (x, y).
 
 ## File status (active files in root, retired code in `archive/`)
 
 * **Active:** `FSM.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `TestFSM.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex`.
+  * `golden_model/stage1_golden.py` (+ `test_stage1_golden.py`): Python golden model for Stage 1. Extend it for Stage 2; RTL testbenches compare against its output.
   * `FSM.v` and `Convolution_Engine.v` still need rework toward the target (see README roadmap items 2 and 3).
 * **Archived in `archive/` (deprecated, do not extend, fix or build):** `MMIO.v`, `tb_MMIO.v`, `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v`.
 * Never delete, move or rename files without asking. Archived files stay in `archive/` unless the user asks to delete them.
@@ -46,6 +47,7 @@ iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
 ```
 
+* Golden model: `python -m unittest discover golden_model` and `python golden_model/stage1_golden.py Test.hex --sweep` (see README Simulation).
 * `TestLineBuffer.v` and `Test_LBuffWinGen.v` read `Test.hex` by relative path; run simulators from the repository root.
 * Be honest about verification: state exactly what was simulated, synthesised or only read.
 

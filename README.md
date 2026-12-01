@@ -74,6 +74,7 @@ The existing code covers only part of Stage 1. Stage 2 and the new master contro
 | **Active, needs rework** | `Convolution_Engine.v` | Cross mask, 2-level adder tree and `>>>3` saturation are right. It still uses 5 hardware multipliers and takes `k0..k8` as inputs. The target replaces them with shift-and-negate (`<<1`, `<<2`) and fixed kernels. No testbench yet. |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
+| **Active, in progress** | `golden_model/stage1_golden.py`, `golden_model/test_stage1_golden.py` | Python golden model for Stage 1 (Gaussian cross -> gradient cross -> threshold), bit-accurate to the intended RTL, unit-tested. Stage 2 part not started. |
 | **Not started** | Stage 2 modules, system top, image BRAM wrapper | See [Roadmap](#roadmap) |
 
 ## Stage 1: pre-processing and edge detection
@@ -117,7 +118,7 @@ Cross (neighbour-4) mask: only `p01, p10, p11, p12, p21` are used.
 
 1. **Multiply** (registered). Current RTL: 5 multipliers. **Target:** shift-and-negate unit (coefficients restricted to powers of two, `<<1`, `<<2`, and negation), no multipliers.
 2. **Reduced 2-tier adder tree** (registered): `left + right`, `top + bottom`, then plus centre.
-3. **Scale and saturate**: arithmetic shift `>>> 3` for the Gaussian cross kernel `[0 1 0; 1 4 1; 0 1 0]`, then clamp to [0, 15]. Edge kernels (Sobel-style) are clamped to the same range to give `edge_pixel`.
+3. **Scale and saturate**: arithmetic shift `>>> 3` (target: rounding `(s + 4) >> 3`, decided 2026-12-01) for the Gaussian cross kernel `[0 1 0; 1 4 1; 0 1 0]`, then clamp to [0, 15]. Edge kernels (Sobel-style) are clamped to the same range to give `edge_pixel`.
 
 ## Stage 2: shape analysis and classification
 
@@ -151,6 +152,7 @@ Active sources are in the repository root; retired code is in `archive/`. Commen
 ```
 Stage 1 (active)      FSM.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
 Testbenches (active)  TestFSM.v  TestLineBuffer.v  Test_LBuffWinGen.v
+Golden model          golden_model/stage1_golden.py  golden_model/test_stage1_golden.py
 Project docs           README.md  CLAUDE.md (AI agent guidance)
 Test data             Test.hex      128x128 4-bit image, one hex pixel per line (16,384 lines)
 archive/ (deprecated)  MMIO.v  tb_MMIO.v  Top_Module.v  RISCV.v  Program_Counter.v  PcPlus4.v  Adder.v
@@ -177,6 +179,17 @@ iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Wi
 
 `TestLineBuffer.v` and `Test_LBuffWinGen.v` load `Test.hex` by relative path, so run the simulator from the repository root. In Vivado XSim, add `Test.hex` to the simulation sources or set the working directory accordingly.
 
+Python golden model (Stage 1), run from the repository root (`python` on Windows):
+
+```sh
+python -m unittest discover golden_model                              # unit tests
+python golden_model/stage1_golden.py Test.hex --sweep                 # edge count per threshold
+python golden_model/stage1_golden.py Test.hex -t 4 --quantify --preview
+python golden_model/stage1_golden.py Test.hex -t 4 --out expected_edges.txt   # 'x y edge' stream for testbenches
+```
+
+`--grad-border none` (default) gives a 124 x 124 valid region; `zero` or `replicate` gives 126 x 126. `--cmp ge|gt` selects `d >= T` or `d > T`. `--gauss round` (default, approved) or `trunc` (comparison only).
+
 In Vivado, add only the active design files and the testbench you need. Never add `RISCV.v` together with the individual RISC-V files (duplicate module names).
 
 ## Roadmap
@@ -187,7 +200,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 2 | Rework `Convolution_Engine` to multiplier-less shift-and-negate, fixed kernels, add testbench | To do |
 | 3 | Rework `FSM.v` into master FSM: `x`/`y` counters, `frame_end`, no MMIO | To do |
 | 4 | Image BRAM wrapper (`$readmemh`) and Stage 1 top level; fix pipeline/address alignment and borders | To do |
-| 5 | Software golden model (Python) for edges, projections, extent, thresholds | To do |
+| 5 | Software golden model (Python) for edges, projections, extent, thresholds | In progress: Stage 1 done (`golden_model/`), Stage 2 to do |
 | 6 | Integral Projection Unit | To do |
 | 7 | Multiplier-less Extent Unit | To do |
 | 8 | Shape decision tree and system top level with `shape_class[1:0]` | To do |
@@ -195,10 +208,23 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
 
-Open decisions: target FPGA board and clock, final decision-tree thresholds, border handling, whether `Test.hex` is the only test image.
+Decided (2026-12-01):
+
+* Target: Vivado, Kintex-7 `xc7k70tfbv676-1`, clock 100 MHz.
+* Start trigger: run automatically after reset (no `start_pulse`), process one frame, then stay in DONE.
+* Edge path: Gaussian cross smoothing, then gradient cross `|p12 - p10| + |p21 - p01|`, then a configurable threshold comparator; `edge_pixel` is 1-bit.
+* Border handling: crop, no padding. The two cascaded 3x3 stages give a 124 x 124 valid edge region (x, y = 2..125).
+* `shape_class` is widened to 3 bits to add diamond and octagon.
+* Test images: a Python script generates a labeled set (15 to 30 images: triangle, circle, square/rectangle, diamond, octagon) as `.hex` files plus `labels.txt`; a looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
+* Gaussian cross uses rounding: `g = (s + 4) >> 3`, where `s = (p11 << 2) + p01 + p10 + p12 + p21` (one extra constant add).
+* All thresholds come from experiments on the Python golden model, not from theory.
+
+Open decisions: 3-bit `shape_class` encoding (proposed: `000` none, `001` triangle, `010` circle, `011` square/rectangle, `100` diamond, `101` octagon, `110`/`111` reserved); edge threshold value.
 
 ## Known issues
 
+* **3x3 window is column-skewed** (found by simulation on 2026-12-01). `lb2_pixel` is combinational while `lb0`/`lb1` are registered, and `lb0` is fed from the registered output of `lb1`. Measured with `Test.hex`: row i is at columns c-2..c, row i-1 at c-3..c-1, row i-2 at c-4..c-2. Roadmap item 4 must fix this.
+* **Existing testbenches never finish.** `TestFSM.v`, `TestLineBuffer.v` and `Test_LBuffWinGen.v` have no `$finish` and no checks, so `vvp` runs until stopped.
 * **Pipeline alignment.** `wr_addr` starts counting when `S_COMPUTE` begins, but the line buffer (1 clock), window generator (1) and convolution engine (2 registered stages) add latency, so outputs are not aligned with `wr_addr`. First and last rows and columns are not handled.
 * **Convolution scaling.** `>>> 3` applies only for `kernel_select = 00`; other kernels are not rescaled.
 * **Stale comment.** `Line Buffer.v` says "8-bit grayscale" but `DATA_WIDTH` is 4.
