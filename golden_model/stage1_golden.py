@@ -198,6 +198,7 @@ def main(argv=None):
     ap.add_argument("--sweep", action="store_true", help="print edge count for every threshold 0..31")
     ap.add_argument("--out", help="write expected edge stream 'x y edge' (decimal) for testbench comparison")
     ap.add_argument("--out-grad", help="write expected gradient stream 'x y d' for debugging")
+    ap.add_argument("--out-gauss", help="write expected Gaussian stream 'x y g' (valid region 1..W-2)")
     ap.add_argument("--preview", action="store_true", help="print ASCII preview of the edge map")
     ap.add_argument("--quantify", action="store_true", help="report approximation error vs float pipeline")
     a = ap.parse_args(argv)
@@ -239,6 +240,11 @@ def main(argv=None):
             for x, y, v in vs:
                 f.write("%d %d %d\n" % (x, y, v))
         print("wrote", a.out_grad)
+    if a.out_gauss:
+        with open(a.out_gauss, "w") as f:
+            for x, y, v in valid_stream(g):
+                f.write("%d %d %d\n" % (x, y, v))
+        print("wrote", a.out_gauss)
     if a.preview:
         print(ascii_preview(e))
     if a.quantify:

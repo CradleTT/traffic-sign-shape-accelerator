@@ -15,9 +15,9 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 
 ## File status (active files in root, retired code in `archive/`)
 
-* **Active:** `FSM.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `TestFSM.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex`.
-  * `golden_model/stage1_golden.py` (+ `test_stage1_golden.py`): Python golden model for Stage 1. Extend it for Stage 2; RTL testbenches compare against its output.
-  * `FSM.v` and `Convolution_Engine.v` still need rework toward the target (see README roadmap items 2 and 3).
+* **Active:** `FSM.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
+  * `golden_model/stage1_golden.py` (+ `test_stage1_golden.py`): Python golden model for Stage 1. Extend it for Stage 2; RTL testbenches compare against its output. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/`.
+  * `FSM.v` still needs rework toward the target (see README roadmap item 3).
 * **Archived in `archive/` (deprecated, do not extend, fix or build):** `MMIO.v`, `tb_MMIO.v`, `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v`.
 * Never delete, move or rename files without asking. Archived files stay in `archive/` unless the user asks to delete them.
 * Never compile `archive/RISCV.v` together with the split RISC-V files (duplicate module names).
@@ -45,11 +45,14 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 iverilog -g2012 -o tb_fsm TestFSM.v FSM.v && vvp tb_fsm
 iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
+iverilog -g2012 -o tb_ce  TestConvolutionEngine.v Convolution_Engine.v && vvp tb_ce
+iverilog -g2012 -o tb_ge  TestGradientEngine.v gradient_cross_engine.v && vvp tb_ge
+iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_s1
 ```
 
-* All three testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
+* All testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
 * Golden model: `python -m unittest discover golden_model` and `python golden_model/stage1_golden.py Test.hex --sweep` (see README Simulation).
-* `TestLineBuffer.v` and `Test_LBuffWinGen.v` read `Test.hex` by relative path; run simulators from the repository root.
+* Testbenches read `Test.hex` and `golden_model/vectors/*.txt` by relative path; run simulators from the repository root.
 * Be honest about verification: state exactly what was simulated, synthesised or only read.
 
 ## Working agreement
