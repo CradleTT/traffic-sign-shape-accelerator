@@ -15,9 +15,9 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 
 ## File status (active files in root, retired code in `archive/`)
 
-* **Active:** `FSM.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
+* **Active:** `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
   * `golden_model/stage1_golden.py` (+ `test_stage1_golden.py`): Python golden model for Stage 1. Extend it for Stage 2; RTL testbenches compare against its output. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/`.
-  * `FSM.v` still needs rework toward the target (see README roadmap item 3).
+  * Stage 1 is complete (README roadmap items 1 to 4). Next: Stage 2 golden model, then the integral projection unit and multiplierless extent unit.
 * **Archived in `archive/` (deprecated, do not extend, fix or build):** `MMIO.v`, `tb_MMIO.v`, `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v`.
 * Never delete, move or rename files without asking. Archived files stay in `archive/` unless the user asks to delete them.
 * Never compile `archive/RISCV.v` together with the split RISC-V files (duplicate module names).
@@ -48,6 +48,7 @@ iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Wi
 iverilog -g2012 -o tb_ce  TestConvolutionEngine.v Convolution_Engine.v && vvp tb_ce
 iverilog -g2012 -o tb_ge  TestGradientEngine.v gradient_cross_engine.v && vvp tb_ge
 iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_s1
+iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_top
 ```
 
 * All testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.

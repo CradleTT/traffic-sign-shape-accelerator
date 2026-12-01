@@ -36,7 +36,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 | Multiplierless extent | `Xmin/Xmax/Ymin/Ymax`, `N_pixels`, shift-add fill-ratio tests |
 | Parallel shape recognition | Integral projection unit and multiplierless extent unit run in parallel on the same `edge_pixel` stream in one pass (no edge frame stored); their features meet in the decision tree at `frame_end` |
 | Hardware shape decision | Combinational decision tree producing `shape_class[2:0]` at `frame_end` |
-| Status management | Master FSM states IDLE, PREFILL, COMPUTE, DONE (`FSM.v`) |
+| Status management | Master FSM states IDLE, PREFILL, COMPUTE, FLUSH, DONE (`FSM.v`) |
 | Bo dem toa do (x, y) | Coordinate counters in the master FSM, carried with each pixel |
 
 ---
@@ -65,32 +65,37 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 
 ## Code status
 
-Stage 1 edge detection (line buffers, windows, Gaussian cross, gradient cross, threshold) is implemented and verified against the golden model. The master FSM rework, the image BRAM wrapper and Stage 2 are still to do.
+Stage 1 is complete: master FSM, image BRAM, line buffers, windows, Gaussian cross, gradient cross and threshold, verified end to end against the golden model (`stage1_top`). Stage 2 is still to do.
 
 | Status | Files | Notes |
 |--------|-------|-------|
 | **Active, matches target** | `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v` and their testbenches `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex` | Line buffer pool and 3x3 window generator. Column skew fixed and verified by self-checking testbenches against `Test.hex` (2026-12-01). |
-| **Active, needs rework** | `FSM.v` (`accelerator_fsm`) | Has IDLE/PREFILL/COMPUTE/DONE, but no `(x, y)` counters, no `frame_end` pulse, and it is driven by an MMIO `start_pulse`. Rework into the master FSM and timing controller. Test: `TestFSM.v`. |
+| **Active, matches target** | `FSM.v` (`accelerator_fsm`), `image_bram.v`, `stage1_top.v` and testbenches `TestFSM.v`, `TestStage1Top.v` | Master FSM (runs after reset, coordinate counters, BRAM read address, `frame_end`, stops in DONE), image BRAM (`$readmemh`, 1-clock synchronous read) and the Stage 1 top level. Both testbenches pass in Icarus (2026-12-01). |
 | **Active, matches target** | `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v` and testbenches `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v` | Approximate multiplierless convolution engine (Gaussian cross with rounding), gradient cross engine with configurable threshold, and the Stage 1 edge pipeline with coordinate counters. 0 multipliers. All three testbenches pass against golden vectors in Icarus (2026-12-01). |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
 | **Active, in progress** | `golden_model/stage1_golden.py`, `golden_model/test_stage1_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 (Gaussian cross -> gradient cross -> threshold), bit-accurate to the intended RTL, unit-tested. Stage 2 part not started. |
-| **Not started** | Stage 2 modules, system top, image BRAM wrapper | See [Roadmap](#roadmap) |
+| **Not started** | Stage 2 modules, system top | See [Roadmap](#roadmap) |
 
 ## Stage 1: pre-processing and edge detection
 
 All pixels are 4-bit unsigned (0 to 15). Image size is set by `IMG_WIDTH` and `IMG_HEIGHT` (default 128 x 128 = 16,384 pixels).
 
-### Master FSM (`FSM.v`, current state)
+### Master FSM (`FSM.v`): status management
 
 | State | Behaviour |
 |-------|-----------|
-| `S_IDLE` | Waits for `start_pulse`; counters reset |
-| `S_PREFILL` | Reads the first `2 x IMG_WIDTH` pixels to fill both line buffers |
-| `S_COMPUTE` | Streams the remaining pixels; `rd_addr` and `wr_addr` increment every clock |
-| `S_DONE` | One cycle with `acc_done = 1`, then IDLE |
+| `S_IDLE` | One clock after reset is released, then starts automatically (no `start_pulse`) |
+| `S_PREFILL` | Reads the first `2 x IMG_WIDTH` pixels (fills both line buffers) |
+| `S_COMPUTE` | Reads the remaining pixels, 1 per clock |
+| `S_FLUSH` | Reading is finished; waits for `edge_last` (edge pixel at (W-3, H-3) leaves the pipeline) |
+| `S_DONE` | `acc_done = 1`, stays here until the next reset (one frame per reset) |
 
-Target additions: `x_cnt`/`y_cnt` coordinates travelling with each output pixel, and a `frame_end` pulse after the last pixel clears the pipeline.
+Coordinate counters `x_cnt`, `y_cnt` and the read address `rd_addr` increment while `rd_en` is high (the address is a separate counter, so no `y * W` multiplier). The image BRAM reads synchronously, so `pix_valid` is `rd_en` delayed one clock and matches the BRAM data. `frame_end` is a one-clock pulse one clock after the last edge pixel.
+
+### Image BRAM (`image_bram.v`) and Stage 1 top (`stage1_top.v`)
+
+`image_bram` holds the 4-bit image (`$readmemh(INIT_FILE)`, default `Test.hex`) with a 1-clock synchronous read, so Vivado infers block RAM. `stage1_top` connects `accelerator_fsm` -> `image_bram` -> `stage1_edge_pipeline` and generates `edge_last`. With `Test.hex`, `frame_end` arrives 16,397 clocks after reset (16,384 pixels plus 13 clocks of pipeline latency), about 164 us at 100 MHz.
 
 ### Line buffer pool (`Line Buffer.v`)
 
@@ -170,9 +175,9 @@ Exact thresholds are to be decided by software experiments on sample images.
 Active sources are in the repository root; retired code is in `archive/`. Comments in the source are in Vietnamese.
 
 ```
-Stage 1 (active)      FSM.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
+Stage 1 (active)      stage1_top.v  FSM.v  image_bram.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
                       gradient_cross_engine.v  stage1_edge_pipeline.v
-Testbenches (active)  TestFSM.v  TestLineBuffer.v  Test_LBuffWinGen.v  TestConvolutionEngine.v
+Testbenches (active)  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v  TestConvolutionEngine.v
                       TestGradientEngine.v  TestEdgePipeline.v
 Golden model          golden_model/stage1_golden.py  golden_model/test_stage1_golden.py
                       golden_model/gen_vectors.py  golden_model/vectors/ (generated golden vectors)
@@ -189,7 +194,8 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 
 | Testbench | Unit | What it does |
 |-----------|------|--------------|
-| `TestFSM` | `accelerator_fsm` | Self-checking: PREFILL = 256 cycles, COMPUTE = 16,128, one `acc_done` pulse, final `rd_addr` (current FSM, before rework) |
+| `TestFSM` | `accelerator_fsm` | Self-checking: starts after reset, `rd_addr` 0..16,383 without gaps and matching (x, y), `pix_valid` = `rd_en` delayed 1 clock, PREFILL = 256 clocks, one `frame_end` pulse after `edge_last`, stays in DONE |
+| `TestStage1Top` | `stage1_top` | Self-checking end to end from the image BRAM: edge stream (x, y, `grad_mag`, `edge_pixel`, 15,376 pixels) vs golden, one `frame_end` exactly one clock after the last edge, no restart |
 | `TestLineBuffer` | `line_buffer_pool` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks `lb0`/`lb1`/`lb2` = same column of rows i-2, i-1, i (16,128 pixels) |
 | `Test_LBuffWinGen` | `LBuffer_WinGen` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks all 9 pixels of every interior 3x3 window (15,876 windows) |
 | `TestConvolutionEngine` | `Convolution_Engine` | Self-checking: 2,005 golden vectors (corners + random), checks `out_pixel`, `valid`, `x`, `y` |
@@ -204,6 +210,7 @@ iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Wi
 iverilog -g2012 -o tb_ce  TestConvolutionEngine.v Convolution_Engine.v && vvp tb_ce
 iverilog -g2012 -o tb_ge  TestGradientEngine.v gradient_cross_engine.v && vvp tb_ge
 iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_s1
+iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_top
 ```
 
 `TestLineBuffer.v`, `Test_LBuffWinGen.v` and `TestEdgePipeline.v` load `Test.hex`, and the engine testbenches load `golden_model/vectors/*.txt`, by relative path, so run the simulator from the repository root. In Vivado XSim, add `Test.hex` to the simulation sources or set the working directory accordingly.
@@ -228,8 +235,8 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 |---|------|--------|
 | 1 | Line buffer pool, 3x3 window generator | Done (column skew fixed, self-checking testbenches pass in Icarus, 2026-12-01) |
 | 2 | Rework `Convolution_Engine` to multiplier-less shift-and-negate, fixed kernels, add testbench | Done: Gaussian cross + gradient cross + threshold edge pipeline, self-checking against golden vectors (2026-12-01) |
-| 3 | Rework `FSM.v` into master FSM: `x`/`y` counters, `frame_end`, no MMIO | To do |
-| 4 | Image BRAM wrapper (`$readmemh`) and Stage 1 top level; fix pipeline/address alignment and borders | To do |
+| 3 | Rework `FSM.v` into master FSM: `x`/`y` counters, `frame_end`, no MMIO | Done (self-checking `TestFSM`, 2026-12-01) |
+| 4 | Image BRAM wrapper (`$readmemh`) and Stage 1 top level; fix pipeline/address alignment and borders | Done (`stage1_top`, end-to-end match with golden model, 2026-12-01) |
 | 5 | Software golden model (Python) for edges, projections, extent, thresholds | In progress: Stage 1 done (`golden_model/`), Stage 2 to do |
 | 6 | Integral Projection Unit | To do |
 | 7 | Multiplier-less Extent Unit | To do |
@@ -253,7 +260,8 @@ Open decisions: edge threshold value; exact condition for `111` uncertain (with 
 
 ## Known issues
 
-* **FSM not yet connected.** `FSM.v` still has `wr_addr`/Output RAM addressing and an MMIO-style `start_pulse`, and is not wired to `stage1_edge_pipeline`. `frame_end` must wait for the last edge pixel at (x, y) = (W-3, H-3). Roadmap items 3 and 4.
+* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `stage1_top`: 0 DSP, 2 `RAMB36E1` (image), 16 `RAM128X1S` (line buffers), about 135 LUTs, 300 flip-flops.
+* `edge_threshold` is a top-level input port; its value is still an open decision.
 
 ## References
 
