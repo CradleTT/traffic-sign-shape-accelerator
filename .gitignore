@@ -44,6 +44,7 @@ desktop.ini
 
 # Personal / local only
 CLAUDE_APP_INSTRUCTIONS.md
+dataset/
 
 # Python
 __pycache__/

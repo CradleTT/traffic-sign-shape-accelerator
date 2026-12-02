@@ -32,10 +32,10 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 | Hardware accelerator | Standalone CPU-less pipeline, 1 pixel per clock, 0 DSP |
 | Approximate multiplierless convolution engine | Stage 1: shift-add Gaussian cross with rounding `(s + 4) >> 3` (`Convolution_Engine.v`), then gradient cross `\|p12 - p10\| + \|p21 - p01\|` and a threshold (`gradient_cross_engine.v`) |
 | Shift register | 3x3 sliding-window register grid (`Window_Gen.v`) |
-| Integral projection unit | Row and column edge-density histograms `P_H[y]`, `P_V[x]`; top/bottom symmetry |
-| Multiplierless extent | `Xmin/Xmax/Ymin/Ymax`, `N_pixels`, shift-add fill-ratio tests |
+| Integral projection unit | Row and column edge-density histograms `P_H[y]`, `P_V[x]`; used to trim background rows/columns (`P >= max(P) >> 3`) |
+| Multiplierless extent | `Xmin/Xmax/Ymin/Ymax`, `N_pixels`, per-row extent `RL[y]/RR[y]`; row widths compared with shift-add fractions of `W` |
 | Parallel shape recognition | Integral projection unit and multiplierless extent unit run in parallel on the same `edge_pixel` stream in one pass (no edge frame stored); their features meet in the decision tree at `frame_end` |
-| Hardware shape decision | Combinational decision tree producing `shape_class[2:0]` at `frame_end` |
+| Hardware shape decision | Small FSM + comparator decision tree producing `shape_class[2:0]` about 40 clocks after `frame_end` |
 | Status management | Master FSM states IDLE, PREFILL, COMPUTE, FLUSH, DONE (`FSM.v`) |
 | Bo dem toa do (x, y) | Coordinate counters in the master FSM, carried with each pixel |
 
@@ -54,10 +54,10 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
                 |  +-----------------------------+   +--------------------------------+           |
                 |  | Integral Projection Unit    |   | Multiplier-less Extent Unit    |           |
                 |  | H_Proj[y], V_Proj[x]        |   | Xmin Xmax Ymin Ymax, N_pixels  |           |
-                |  | top/bottom symmetry         |   | shift-add 0.5*W*H, 0.75*W*H    |           |
+                |  | trim: P >= max(P) >> 3      |   | row extent RL[y], RR[y]        |           |
                 |  +--------------+--------------+   +----------------+---------------+           |
                 |                 +------------- on frame_end ---------+                           |
-                |                    Hardware Shape Decision Tree (comparators)                    |
+                |          Hardware Shape Decision (row widths vs shift-add q/16 * W)              |
                 +--------------------------------------+-------------------------------------------+
                                                        v
    shape_class[2:0]: 000 none | 001 tri | 010 circle | 011 square | 100 diamond | 101 octagon | 111 uncertain
@@ -65,7 +65,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 
 ## Code status
 
-Stage 1 is complete: master FSM, image BRAM, line buffers, windows, Gaussian cross, gradient cross and threshold, verified end to end against the golden model (`stage1_top`). Stage 2 is still to do.
+Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame after reset and outputs `shape_class[2:0]`; it matches the Python golden model bit-exactly on the 28-image labeled set (Icarus, 2026-12-02). Remaining: Vivado synthesis report (roadmap item 10).
 
 | Status | Files | Notes |
 |--------|-------|-------|
@@ -74,8 +74,8 @@ Stage 1 is complete: master FSM, image BRAM, line buffers, windows, Gaussian cro
 | **Active, matches target** | `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v` and testbenches `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v` | Approximate multiplierless convolution engine (Gaussian cross with rounding), gradient cross engine with configurable threshold, and the Stage 1 edge pipeline with coordinate counters. 0 multipliers. All three testbenches pass against golden vectors in Icarus (2026-12-01). |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
-| **Active, in progress** | `golden_model/stage1_golden.py`, `golden_model/test_stage1_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 (Gaussian cross -> gradient cross -> threshold), bit-accurate to the intended RTL, unit-tested. Stage 2 part not started. |
-| **Not started** | Stage 2 modules, system top | See [Roadmap](#roadmap) |
+| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbench `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 27 / 28 correct (Icarus, 2026-12-02). |
+| **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench. |
 
 ## Stage 1: pre-processing and edge detection
 
@@ -143,44 +143,68 @@ Resource estimate from **Yosys** `synth_xilinx` (not Vivado, 2026-12-01): 0 DSP,
 
 ## Stage 2: shape analysis and classification
 
-Not implemented yet. The design below comes from the project notes. **Parallel shape recognition:** the integral projection unit and the multiplierless extent unit run in parallel on the same `edge_pixel` stream, so no edge frame is stored in external RAM. Confirmed scope: one sign (one object) per frame; "parallel" does not mean multiple signs or regions.
+**Parallel shape recognition:** the integral projection unit and the multiplierless extent unit consume the same `edge_pixel` stream concurrently, in one pass, with no edge-frame storage. Only per-row and per-column arrays (128 entries each) are kept. Confirmed scope: one sign per frame. Edge threshold `T = 3` (chosen from golden-model experiments). All arithmetic is shifts, adds and comparators; 0 multipliers.
 
-### Integral Projection Unit
+### Integral projection unit (`integral_projection_unit.v`)
 
-Accumulates edge-pixel density per row `P_H[y]` and per column `P_V[x]` during the scan. At `frame_end`, compares the edge density of the top region with the bottom region to measure symmetry and taper (triangle vs circle).
+* `P_H[y]` = edge count of row `y`: a row counter, written into the array at the last valid column (`x = W-3`).
+* `P_V[x]` = edge count of column `x`: read-modify-write each valid pixel (cleared on the first valid row).
+* Tracks `max(P_H)` and `max(P_V)`. Asynchronous read ports (LUTRAM) for the decision unit.
 
-### Multiplier-less Extent Unit
+### Multiplierless extent unit (`multiplierless_extent_unit.v`)
 
-Tracks `X_min`, `X_max`, `Y_min`, `Y_max` and the object pixel count `N_pixels`. At `frame_end` it computes `W_box` and `H_box`, then uses shift-and-add to test the fill ratio against `0.5 x W x H` and `0.75 x W x H` with no multiplier or divider.
+* Global `Xmin/Xmax/Ymin/Ymax` and `N_pixels` (comparators and a counter; kept for debug and reporting).
+* Per-row extent: `RL[y]`, `RR[y]` = leftmost / rightmost edge x in row `y`, and `HAS[y]`, written at row end.
 
-### Hardware shape decision tree
+### Hardware shape decision (`hardware_shape_decision.v`)
 
-Combinational comparators combine the extent ratio with the projection symmetry and output `shape_class[2:0]` within 1 to 2 clocks of `frame_end`:
+A small FSM starts on `frame_end` and gives `shape_class` about 40 clocks later (one array read per clock):
+
+1. **Background trimming by integral projection:** `y0`/`y1` = first/last row with `P_H >= max(1, max(P_H) >> 3)`, `x0`/`x1` likewise from `P_V`. This removes poles and clutter that inflate the raw bounding box. `W = x1-x0+1`, `H = y1-y0+1`.
+2. **Size and aspect:** no edges, or `W < 16` or `H < 16` -> `000`. `W > 2H` or `H > 2W` -> `111` uncertain.
+3. **Row-width samples:** at `y0 + (H >> 4)`, `(H >> 3)`, `(H >> 2)`, `(H >> 1)` (1/16, 1/8, 1/4, 1/2 of the height) read `RL/RR`, clamp to `[x0, x1]` and take the maximum width over +-2 rows, giving `r1, r2, r4, r8`.
+4. **Decision tree** (`r/W < q/16` is tested as `(r << 4) < q*W`, with `q*W` by shift-add):
+
+| Order | Test | Result |
+|-------|------|--------|
+| 1 | `r8 < 13/16 W` (narrow at mid-height) | `001` triangle |
+| 2 | `r1 >= 11/16 W` (wide near the top) | `011` square / rectangle |
+| 3 | `r2 < 7/16 W` (narrow at 1/8 height) | `100` diamond |
+| 4 | `r4 < 14/16 W` | `101` octagon |
+| 5 | otherwise | `010` circle |
 
 | Code | Class |
 |------|-------|
-| `000` | None |
+| `000` | None (no edges or object smaller than 16 px) |
 | `001` | Triangle |
 | `010` | Circle |
 | `011` | Square / rectangle |
 | `100` | Diamond |
 | `101` | Octagon |
 | `110` | Reserved (unused) |
-| `111` | Uncertain (features match no class reliably; exact condition to be decided with the decision tree) |
+| `111` | Uncertain (aspect ratio above 2:1) |
 
-Exact thresholds are to be decided by software experiments on sample images.
+All thresholds are module parameters (`TRIM_SHIFT`, `MIN_SIZE`, `Q_MID`, `Q_TOP`, `Q_DIA`, `Q_OCT`) and equal `DECISION_PARAMS` in `golden_model/stage2_golden.py`. They come from experiments on the labeled set (28 real images: 22 GTSRB, 6 VNTS; 8 triangle, 6 circle, 6 square, 4 diamond, 4 octagon): 27 / 28 correct, 26 / 28 in leave-one-out. The only miss is `cir_03` (classified octagon). The circle/octagon threshold has the smallest margin, so treat the accuracy as an estimate from a small set.
+
+### System top (`traffic_sign_top.v`)
+
+`stage1_top` -> `integral_projection_unit` + `multiplierless_extent_unit` (in parallel) -> `hardware_shape_decision` (start = `frame_end`). Ports: `clk`, `reset`, `edge_threshold[4:0]`, `shape_class[2:0]`, `class_valid` (1-clock pulse), `decision_done`, `acc_busy`. One frame takes about 16,436 clocks after reset (about 164 us at 100 MHz).
 
 ## Repository layout
 
 Active sources are in the repository root; retired code is in `archive/`. Comments in the source are in Vietnamese.
 
 ```
+System top            traffic_sign_top.v
 Stage 1 (active)      stage1_top.v  FSM.v  image_bram.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
                       gradient_cross_engine.v  stage1_edge_pipeline.v
-Testbenches (active)  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v  TestConvolutionEngine.v
-                      TestGradientEngine.v  TestEdgePipeline.v
-Golden model          golden_model/stage1_golden.py  golden_model/test_stage1_golden.py
-                      golden_model/gen_vectors.py  golden_model/vectors/ (generated golden vectors)
+Stage 2 (active)      integral_projection_unit.v  multiplierless_extent_unit.v  hardware_shape_decision.v
+Testbenches (active)  TestTrafficSignTop.v  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v
+                      TestConvolutionEngine.v  TestGradientEngine.v  TestEdgePipeline.v
+Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.py  golden_model/stage2_explore.py
+                      golden_model/gen_dataset_expected.py  golden_model/test_stage1_golden.py
+                      golden_model/test_stage2_golden.py  golden_model/gen_vectors.py  golden_model/vectors/
+Labeled image set     dataset/ (local only, not in the repository: hex/<name>.hex, labels.txt, tb_expected.txt)
 Project docs           README.md  CLAUDE.md (AI agent guidance)
 Test data             Test.hex      128x128 4-bit image, one hex pixel per line (16,384 lines)
 archive/ (deprecated)  MMIO.v  tb_MMIO.v  Top_Module.v  RISCV.v  Program_Counter.v  PcPlus4.v  Adder.v
@@ -194,6 +218,7 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 
 | Testbench | Unit | What it does |
 |-----------|------|--------------|
+| `TestTrafficSignTop` | `traffic_sign_top` | Self-checking system test: loops over `dataset/tb_expected.txt`, loads each image into the BRAM, resets, waits for `class_valid`; checks `shape_class` and the decision features (`x0, x1, y0, y1, r1, r2, r4, r8`) bit-exact with the golden model and prints Classification Accuracy (%) against the labels |
 | `TestFSM` | `accelerator_fsm` | Self-checking: starts after reset, `rd_addr` 0..16,383 without gaps and matching (x, y), `pix_valid` = `rd_en` delayed 1 clock, PREFILL = 256 clocks, one `frame_end` pulse after `edge_last`, stays in DONE |
 | `TestStage1Top` | `stage1_top` | Self-checking end to end from the image BRAM: edge stream (x, y, `grad_mag`, `edge_pixel`, 15,376 pixels) vs golden, one `frame_end` exactly one clock after the last edge, no restart |
 | `TestLineBuffer` | `line_buffer_pool` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks `lb0`/`lb1`/`lb2` = same column of rows i-2, i-1, i (16,128 pixels) |
@@ -204,6 +229,8 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 
 ```sh
 # run from the repository root
+python golden_model/gen_dataset_expected.py      # needs the local dataset/ folder; writes dataset/tb_expected.txt
+iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
 iverilog -g2012 -o tb_fsm TestFSM.v FSM.v && vvp tb_fsm
 iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
@@ -215,7 +242,7 @@ iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1
 
 `TestLineBuffer.v`, `Test_LBuffWinGen.v` and `TestEdgePipeline.v` load `Test.hex`, and the engine testbenches load `golden_model/vectors/*.txt`, by relative path, so run the simulator from the repository root. In Vivado XSim, add `Test.hex` to the simulation sources or set the working directory accordingly.
 
-Python golden model (Stage 1), run from the repository root (`python` on Windows):
+Python golden model, run from the repository root (`python` on Windows):
 
 ```sh
 python -m unittest discover golden_model                              # unit tests
@@ -223,6 +250,7 @@ python golden_model/stage1_golden.py Test.hex --sweep                 # edge cou
 python golden_model/stage1_golden.py Test.hex -t 4 --quantify --preview
 python golden_model/stage1_golden.py Test.hex -t 4 --out expected_edges.txt   # 'x y edge' stream for testbenches
 python golden_model/gen_vectors.py                                     # regenerate golden_model/vectors/ (T = 4 for the test stream only)
+python golden_model/stage2_golden.py dataset/hex/tri_01.hex -t 3      # Stage 2 features and shape_class for one image
 ```
 
 `--grad-border none` (default) gives a 124 x 124 valid region; `zero` or `replicate` gives 126 x 126. `--cmp ge|gt` selects `d >= T` or `d > T`. `--gauss round` (default, approved) or `trunc` (comparison only).
@@ -237,11 +265,11 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 2 | Rework `Convolution_Engine` to multiplier-less shift-and-negate, fixed kernels, add testbench | Done: Gaussian cross + gradient cross + threshold edge pipeline, self-checking against golden vectors (2026-12-01) |
 | 3 | Rework `FSM.v` into master FSM: `x`/`y` counters, `frame_end`, no MMIO | Done (self-checking `TestFSM`, 2026-12-01) |
 | 4 | Image BRAM wrapper (`$readmemh`) and Stage 1 top level; fix pipeline/address alignment and borders | Done (`stage1_top`, end-to-end match with golden model, 2026-12-01) |
-| 5 | Software golden model (Python) for edges, projections, extent, thresholds | In progress: Stage 1 done (`golden_model/`), Stage 2 to do |
-| 6 | Integral Projection Unit | To do |
-| 7 | Multiplier-less Extent Unit | To do |
-| 8 | Shape decision tree and system top level with `shape_class[2:0]` | To do |
-| 9 | Self-checking testbenches against the golden model | To do |
+| 5 | Software golden model (Python) for edges, projections, extent, thresholds | Done (`golden_model/`, 2026-12-02) |
+| 6 | Integral Projection Unit | Done (2026-12-02) |
+| 7 | Multiplier-less Extent Unit | Done (2026-12-02) |
+| 8 | Shape decision tree and system top level with `shape_class[2:0]` | Done (`hardware_shape_decision`, `traffic_sign_top`, 2026-12-02) |
+| 9 | Self-checking testbenches against the golden model | Done (`TestTrafficSignTop`: 27 / 28, bit-exact with golden, 2026-12-02) |
 | 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
 
@@ -252,16 +280,22 @@ Decided (2026-12-01):
 * Edge path: Gaussian cross smoothing, then gradient cross `|p12 - p10| + |p21 - p01|`, then a configurable threshold comparator; `edge_pixel` is 1-bit.
 * Border handling: crop, no padding. The two cascaded 3x3 stages give a 124 x 124 valid edge region (x, y = 2..125).
 * `shape_class` is widened to 3 bits: `000` none, `001` triangle, `010` circle, `011` square/rectangle, `100` diamond, `101` octagon, `110` reserved, `111` uncertain.
-* Test images: a Python script generates a labeled set (15 to 30 images: triangle, circle, square/rectangle, diamond, octagon) as `.hex` files plus `labels.txt`; a looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
+* Test images: real traffic sign images (GTSRB and VNTS, no synthetic images), converted to 128 x 128 4-bit `.hex` by the author's `rgb2gray_hex` script, with `labels.txt`. The set (28 images) is kept locally and not committed. A looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
 * Gaussian cross uses rounding: `g = (s + 4) >> 3`, where `s = (p11 << 2) + p01 + p10 + p12 + p21` (one extra constant add).
 * All thresholds come from experiments on the Python golden model, not from theory.
 
-Open decisions: edge threshold value; exact condition for `111` uncertain (with the decision tree design).
+Decided (2026-12-02):
+
+* Edge threshold `T = 3`.
+* Stage 2 design: integral projection trimming (`>> 3`), row-width samples at 1/16, 1/8, 1/4, 1/2 height and the decision tree above (`Q_MID = 13`, `Q_TOP = 11`, `Q_DIA = 7`, `Q_OCT = 14`, `MIN_SIZE = 16`).
+* `000` = no edges or `W`/`H` < 16 px; `111` uncertain = aspect ratio above 2:1.
 
 ## Known issues
 
-* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `stage1_top`: 0 DSP, 2 `RAMB36E1` (image), 16 `RAM128X1S` (line buffers), about 135 LUTs, 300 flip-flops.
-* `edge_threshold` is a top-level input port; its value is still an open decision.
+* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `traffic_sign_top` (2026-12-02): 0 DSP, 2 `RAMB36E1` (image), LUTRAM 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` (line buffers and Stage 2 arrays), about 595 LUTs, 475 flip-flops, 104 `CARRY4`.
+* Thresholds were tuned on only 28 images; the circle/octagon threshold (`Q_OCT`) has the smallest margin and may need retuning on a larger set. Leave-one-out accuracy is 26 / 28.
+* `TestTrafficSignTop` needs the local `dataset/` folder (not in the repository); run `gen_dataset_expected.py` first.
+* `edge_threshold` is a top-level input port; the decided value is 3.
 
 ## References
 

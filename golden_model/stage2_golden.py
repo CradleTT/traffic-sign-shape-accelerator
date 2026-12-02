@@ -109,6 +109,78 @@ def run(img, t, rnd=True):
     return e, f, profiles(f)
 
 
+# ---------------------------------------------------------------------------
+# Hardware shape decision (thiet ke da duyet 2026-12-02, nguong la tham so)
+# ---------------------------------------------------------------------------
+# Ma shape_class 3-bit
+CLS_NONE, CLS_TRI, CLS_CIR, CLS_SQ, CLS_DIA, CLS_OCT, CLS_UNC = 0b000, 0b001, 0b010, 0b011, 0b100, 0b101, 0b111
+
+DECISION_PARAMS = {
+    "trim_shift": 3,    # giu dong/cot co P >= max(P) >> 3 (loc nen bang integral projection)
+    "min_size": 16,     # W hoac H < 16 px -> 000 none
+    "q_mid": 13,        # r8 < 13/16 W -> tam giac
+    "q_top": 11,        # r1 >= 11/16 W -> vuong
+    "q_dia": 7,         # r2 < 7/16 W -> thoi
+    "q_oct": 14,        # r4 < 14/16 W -> bat giac, nguoc lai tron
+    "band": 2,          # lay max do rong trong +-2 dong quanh diem lay mau
+}
+
+
+def trimmed_bounds(f, shift):
+    """Bien da loc nen: dong dau/cuoi co P_H >= max(P_H) >> shift (toi thieu 1), tuong tu cot."""
+    mh, mv = max(f["ph"]), max(f["pv"])
+    if mh == 0:
+        return None
+    th, tv = max(1, mh >> shift), max(1, mv >> shift)
+    ys = [y for y, v in enumerate(f["ph"]) if v >= th]
+    xs = [x for x, v in enumerate(f["pv"]) if v >= tv]
+    return xs[0], xs[-1], ys[0], ys[-1]
+
+
+def clamped_width(f, y, x0, x1):
+    """Do rong dong y kep trong [x0, x1] (0 neu dong khong co edge hoac ngoai khoang)."""
+    if f["rl"][y] is None:
+        return 0
+    l, r = max(f["rl"][y], x0), min(f["rr"][y], x1)
+    return r - l + 1 if r >= l else 0
+
+
+def decide(f, prm=DECISION_PARAMS):
+    """Tra ve (shape_class, debug dict). Giong het hardware_shape_decision.v."""
+    b = trimmed_bounds(f, prm["trim_shift"])
+    if b is None:
+        return CLS_NONE, {}
+    x0, x1, y0, y1 = b
+    w, h = x1 - x0 + 1, y1 - y0 + 1
+    dbg = {"x0": x0, "x1": x1, "y0": y0, "y1": y1, "w": w, "h": h}
+    if w < prm["min_size"] or h < prm["min_size"]:
+        return CLS_NONE, dbg
+    if w > (h << 1) or h > (w << 1):
+        return CLS_UNC, dbg
+    r = {}
+    for k, s in ((1, 4), (2, 3), (4, 2), (8, 1)):          # y0 + (H*k)>>4 = y0 + (H >> s)
+        yc = y0 + (h >> s)
+        r[k] = max(clamped_width(f, min(max(yc + j, y0), y1), x0, x1)
+                   for j in range(-prm["band"], prm["band"] + 1))
+    dbg.update({"r1": r[1], "r2": r[2], "r4": r[4], "r8": r[8]})
+    # So sanh r/W < q/16  <=>  (r << 4) < q*W  (q*W la hang so * bien, lam bang shift-add)
+    if (r[8] << 4) < prm["q_mid"] * w:
+        return CLS_TRI, dbg
+    if (r[1] << 4) >= prm["q_top"] * w:
+        return CLS_SQ, dbg
+    if (r[2] << 4) < prm["q_dia"] * w:
+        return CLS_DIA, dbg
+    if (r[4] << 4) < prm["q_oct"] * w:
+        return CLS_OCT, dbg
+    return CLS_CIR, dbg
+
+
+def classify(img, t=3, prm=DECISION_PARAMS):
+    """Stage 1 + Stage 2 day du cho mot anh -> (shape_class, debug)."""
+    _, f, _ = run(img, t)
+    return decide(f, prm)
+
+
 def main(argv=None):
     import argparse
     ap = argparse.ArgumentParser(description="Stage 2 feature extraction golden model")
@@ -123,6 +195,8 @@ def main(argv=None):
     print("bbox x=%d..%d y=%d..%d  W=%d H=%d  N=%d" % (f["xmin"], f["xmax"], f["ymin"], f["ymax"], p["w"], p["h"], p["n"]))
     print("row width at k/8 H :", p["row_w"])
     print("col height at k/8 W:", p["col_h"])
+    c, dbg = decide(f)
+    print("shape_class = %s  %s" % (format(c, "03b"), dbg))
     return 0
 
 

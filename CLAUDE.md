@@ -15,9 +15,10 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 
 ## File status (active files in root, retired code in `archive/`)
 
-* **Active:** `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
-  * `golden_model/stage1_golden.py` (+ `test_stage1_golden.py`): Python golden model for Stage 1. Extend it for Stage 2; RTL testbenches compare against its output. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/`.
-  * Stage 1 is complete (README roadmap items 1 to 4). Next: Stage 2 golden model, then the integral projection unit and multiplierless extent unit.
+* **Active:** `traffic_sign_top.v`, `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `TestTrafficSignTop.v`, `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
+  * `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py` (+ `test_stage*_golden.py`): Python golden model for Stage 1 and Stage 2 (`decide()` = hardware shape decision, `DECISION_PARAMS` = RTL parameters). RTL testbenches compare against its output. `golden_model/gen_dataset_expected.py` writes `dataset/tb_expected.txt` for `TestTrafficSignTop`. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/`.
+  * Roadmap items 1 to 9 are complete (Stage 1, Stage 2, system top, self-checking TBs; 27 / 28 on the labeled set, bit-exact with golden). Next: Vivado synthesis report (item 10).
+  * `dataset/` (labeled GTSRB/VNTS `.hex` images) is local only: never commit or push it.
 * **Archived in `archive/` (deprecated, do not extend, fix or build):** `MMIO.v`, `tb_MMIO.v`, `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v`.
 * Never delete, move or rename files without asking. Archived files stay in `archive/` unless the user asks to delete them.
 * Never compile `archive/RISCV.v` together with the split RISC-V files (duplicate module names).
@@ -49,6 +50,8 @@ iverilog -g2012 -o tb_ce  TestConvolutionEngine.v Convolution_Engine.v && vvp tb
 iverilog -g2012 -o tb_ge  TestGradientEngine.v gradient_cross_engine.v && vvp tb_ge
 iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_s1
 iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_top
+python golden_model/gen_dataset_expected.py   # needs local dataset/
+iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
 ```
 
 * All testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
