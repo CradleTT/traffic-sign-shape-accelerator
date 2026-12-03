@@ -143,6 +143,8 @@ Resource estimate from **Yosys** `synth_xilinx` (not Vivado, 2026-12-01): 0 DSP,
 
 ## Stage 2: shape analysis and classification
 
+Block-level design (ports, datapath, control FSM, timing, resources): [`docs/stage2_design.md`](docs/stage2_design.md).
+
 **Parallel shape recognition:** the integral projection unit and the multiplierless extent unit consume the same `edge_pixel` stream concurrently, in one pass, with no edge-frame storage. Only per-row and per-column arrays (128 entries each) are kept. Confirmed scope: one sign per frame. Edge threshold `T = 3` (chosen from golden-model experiments). All arithmetic is shifts, adds and comparators; 0 multipliers.
 
 ### Integral projection unit (`integral_projection_unit.v`)
@@ -213,7 +215,7 @@ Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.
                       golden_model/gen_dataset_expected.py  golden_model/test_stage1_golden.py
                       golden_model/test_stage2_golden.py  golden_model/gen_vectors.py  golden_model/vectors/
 Labeled image set     dataset/ (local only, not in the repository: hex/<name>.hex, labels.txt, tb_expected.txt)
-Project docs           README.md  CLAUDE.md (AI agent guidance)
+Project docs           README.md  CLAUDE.md (AI agent guidance)  docs/stage2_design.md (Stage 2 block design)
 Test data             Test.hex      128x128 4-bit image, one hex pixel per line (16,384 lines)
 archive/ (deprecated)  MMIO.v  tb_MMIO.v  Top_Module.v  RISCV.v  Program_Counter.v  PcPlus4.v  Adder.v
                       PC_Source.v  Instruction_Memory.v  Control_Unit.v  ALU_Control.v  ALU_Unit.v
