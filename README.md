@@ -43,6 +43,10 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 
 ## Target architecture
 
+Detailed RTL block diagram (every sub-block, main signals and bit widths): [`docs/block_diagram.png`](docs/block_diagram.png) (vector: [`docs/block_diagram.svg`](docs/block_diagram.svg), regenerate with `python docs/gen_block_diagram.py`).
+
+![Block diagram](docs/block_diagram.png)
+
 ```
                 +---------------------------- standalone accelerator ----------------------------+
  Master FSM &   |  STAGE 1: pre-process + edges                                                   |
@@ -217,7 +221,7 @@ Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.
                       golden_model/gen_dataset_expected.py  golden_model/test_stage1_golden.py
                       golden_model/test_stage2_golden.py  golden_model/gen_vectors.py  golden_model/vectors/
 Labeled image set     dataset/ (local only, not in the repository: hex/<name>.hex, labels.txt, tb_expected.txt)
-Project docs           README.md  CLAUDE.md (AI agent guidance)  docs/stage2_design.md (Stage 2 block design)
+Project docs           README.md  CLAUDE.md (AI agent guidance)  docs/stage2_design.md (Stage 2 block design)  docs/block_diagram.svg/.png + gen_block_diagram.py (overall block diagram)
 Test data             Test.hex      128x128 4-bit image, one hex pixel per line (16,384 lines)
 archive/ (deprecated)  MMIO.v  tb_MMIO.v  Top_Module.v  RISCV.v  Program_Counter.v  PcPlus4.v  Adder.v
                       PC_Source.v  Instruction_Memory.v  Control_Unit.v  ALU_Control.v  ALU_Unit.v
