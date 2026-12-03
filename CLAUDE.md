@@ -7,16 +7,18 @@ Guidance for AI agents working in this repository. Keep this file and `README.md
 **Design and Implementation of a Accelerator Traffic Sign Shape Recognition System.** Standalone, pure-hardware Verilog accelerator (no CPU, no RISC-V, no MMIO). A master FSM streams a 128 x 128, 4-bit image in raster order through:
 
 1. **Stage 1:** Image BRAM -> line buffer pool -> 3x3 window generator (shift registers) -> approximate multiplierless cross-mask convolution engine -> `edge_pixel, valid, x, y`.
-2. **Stage 2 (parallel shape recognition, one pass):** Integral Projection Unit (`P_H[y]`, `P_V[x]`) + Multiplierless Extent Unit (`Xmin/Xmax/Ymin/Ymax`, `N_pixels`) -> hardwired decision tree on `frame_end` -> `shape_class[1:0]` (`00` none, `01` triangle, `10` circle, `11` square/rect).
+2. **Stage 2 (parallel shape recognition, one pass):** Integral Projection Unit (`P_H[y]`, `P_V[x]`) + Multiplierless Extent Unit (`Xmin/Xmax/Ymin/Ymax`, `N_pixels`) -> hardwired decision tree on `frame_end` -> `shape_class[2:0]` (`000` none, `001` triangle, `010` circle, `011` square/rect, `100` diamond, `101` octagon, `110` reserved, `111` uncertain).
 
-Goals: 1 pixel/clock, **0 DSP**, low LUT/FF/BRAM/power, compared against a CPU-based approach. Target tool: Xilinx Vivado (FPGA board not yet chosen). Full detail, roadmap and known issues are in `README.md`. The original architecture notes (Vietnamese, with paper references) are kept outside the repository by the author.
+Goals: 1 pixel/clock, **0 DSP**, low LUT/FF/BRAM/power, compared against a CPU-based approach. Target tool: Xilinx Vivado; part Kintex-7 `xc7k70tfbv676-1` clock 100 MHz. Full detail, roadmap and known issues are in `README.md`. The original architecture notes (Vietnamese, with paper references) are kept outside the repository by the author.
 
 Confirmed scope: one sign per frame; "parallel" means the integral projection unit and multiplierless extent unit run in parallel, not multi-sign. Keywords (use these exact terms in code and docs): approximate calculating, hardware accelerator, integral projection unit, multiplierless extent, approximate multiplierless convolution engine, hardware shape decision, parallel shape recognition, shift register (3x3 window grid), status management (master FSM), coordinate counters (x, y) / bo dem toa do (x, y).
 
 ## File status (active files in root, retired code in `archive/`)
 
-* **Active:** `FSM.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `TestFSM.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `Test.hex`.
-  * `FSM.v` and `Convolution_Engine.v` still need rework toward the target (see README roadmap items 2 and 3).
+* **Active:** `traffic_sign_top.v` (= `stage1_top` + `stage2_top`), `stage2_top.v`, `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `TestTrafficSignTop.v`, `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`, `sim/run_xsim.tcl` (batch XSim, all testbenches), `sim/create_vivado_project.tcl` (Vivado GUI project in `vivado/tsa/`).
+  * `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py` (+ `test_stage*_golden.py`): Python golden model for Stage 1 and Stage 2 (`decide()` = hardware shape decision, `DECISION_PARAMS` = RTL parameters). RTL testbenches compare against its output. `golden_model/gen_dataset_expected.py` writes `dataset/tb_expected.txt` for `TestTrafficSignTop`. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/` (Stage 1); `golden_model/gen_stage2_vectors.py` regenerates `golden_model/vectors/s2_*.txt` (Stage 2 unit tests).
+  * Roadmap items 1 to 9 are complete (Stage 1, Stage 2, system top, self-checking TBs; 34 / 40 on the clean-background test set, bit-exact with golden; textured backgrounds are out of scope, see README). Next: Vivado synthesis report (item 10).
+  * `dataset/` (labeled GTSRB/VNTS `.hex` images) is local only: never commit or push it.
 * **Archived in `archive/` (deprecated, do not extend, fix or build):** `MMIO.v`, `tb_MMIO.v`, `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v`.
 * Never delete, move or rename files without asking. Archived files stay in `archive/` unless the user asks to delete them.
 * Never compile `archive/RISCV.v` together with the split RISC-V files (duplicate module names).
@@ -41,12 +43,23 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 * Run with Icarus Verilog if available, otherwise say it was not run (no simulator is confirmed installed on this PC; check before claiming a result):
 
 ```sh
+iverilog -g2012 -o tb_ipu TestIntegralProjection.v integral_projection_unit.v && vvp tb_ipu
+iverilog -g2012 -o tb_meu TestExtentUnit.v multiplierless_extent_unit.v && vvp tb_meu
+iverilog -g2012 -o tb_hsd TestShapeDecision.v hardware_shape_decision.v && vvp tb_hsd
 iverilog -g2012 -o tb_fsm TestFSM.v FSM.v && vvp tb_fsm
 iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
+iverilog -g2012 -o tb_ce  TestConvolutionEngine.v Convolution_Engine.v && vvp tb_ce
+iverilog -g2012 -o tb_ge  TestGradientEngine.v gradient_cross_engine.v && vvp tb_ge
+iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_s1
+iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_top
+python golden_model/gen_dataset_expected.py   # needs local dataset/
+iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v stage2_top.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
 ```
 
-* `TestLineBuffer.v` and `Test_LBuffWinGen.v` read `Test.hex` by relative path; run simulators from the repository root.
+* All testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
+* Golden model: `python -m unittest discover golden_model` and `python golden_model/stage1_golden.py Test.hex --sweep` (see README Simulation).
+* Testbenches open data files through `tb_path()` (finds the repository root from the root, `sim/xsim_run/` or a Vivado `.sim/sim_1/behav/xsim/` directory); keep that function in new testbenches that read files. Vivado steps: `docs/vivado_simulation.md`.
 * Be honest about verification: state exactly what was simulated, synthesised or only read.
 
 ## Working agreement
