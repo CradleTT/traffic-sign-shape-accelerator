@@ -1,0 +1,95 @@
+`timescale 1ns / 1ps
+
+// Testbench tu kiem tra cho multiplierless_extent_unit (Stage 2)
+// Vector: golden_model/vectors/s2_edges.txt va s2_features.txt (golden_model/gen_stage2_vectors.py).
+// Voi moi case: reset, day luong edge theo raster (co chen nhip in_valid = 0), roi kiem tra
+//   Xmin, Xmax, Ymin, Ymax, N_pixels va mang HAS[y], RL[y], RR[y] (RL/RR chi so khi HAS = 1).
+module TestExtentUnit();
+
+    localparam W = 128, H = 128, NV = 124;
+
+    reg clk, reset;
+    reg in_valid, in_edge;
+    reg [6:0] in_x, in_y, rd_row;
+    wire [6:0] x_min, x_max, y_min, y_max, rl_out, rr_out;
+    wire [14:0] n_pixels;
+    wire has_out;
+
+    multiplierless_extent_unit #(.IMG_WIDTH(W), .IMG_HEIGHT(H)) uut (
+        .clk(clk), .reset(reset), .in_valid(in_valid), .in_edge(in_edge), .in_x(in_x), .in_y(in_y),
+        .x_min(x_min), .x_max(x_max), .y_min(y_min), .y_max(y_max), .n_pixels(n_pixels),
+        .rd_row(rd_row), .rl_out(rl_out), .rr_out(rr_out), .has_out(has_out));
+
+    always #10 clk = ~clk;
+
+    reg [NV-1:0] emap [0:NV-1];
+    integer fe, ff, r, ncase, c, xi, yi, i, errors, checks, gap, err0;
+    integer e_mph, e_mpv, e_xmin, e_xmax, e_ymin, e_ymax, e_n;
+    integer idx, e_ph, e_pv, e_has, e_rl, e_rr;
+    integer d0, d1, d2, d3, d4, d5, d6, d7, d8;
+
+    initial begin
+        clk = 0; reset = 1; in_valid = 0; in_edge = 0; in_x = 0; in_y = 0; rd_row = 0;
+        errors = 0; checks = 0; gap = 0;
+        fe = $fopen("golden_model/vectors/s2_edges.txt", "r");
+        ff = $fopen("golden_model/vectors/s2_features.txt", "r");
+        if (fe == 0 || ff == 0) begin $display("FAIL: khong mo duoc golden_model/vectors/s2_*.txt"); $finish; end
+        r = $fscanf(fe, "%d\n", ncase);
+        for (c = 0; c < ncase; c = c + 1) begin
+            err0 = errors;
+            for (yi = 0; yi < NV; yi = yi + 1) r = $fscanf(fe, "%h\n", emap[yi]);
+            r = $fscanf(ff, "%d %d %d %d %d %d %d\n", e_mph, e_mpv, e_xmin, e_xmax, e_ymin, e_ymax, e_n);
+
+            reset = 1; repeat (2) @(negedge clk); reset = 0; @(negedge clk);
+            for (yi = 0; yi < NV; yi = yi + 1)
+                for (xi = 0; xi < NV; xi = xi + 1) begin
+                    gap = gap + 1;
+                    if (gap % 29 == 0) begin in_valid = 0; @(negedge clk); end   // chen nhip trong
+                    in_valid = 1; in_x = xi + 2; in_y = yi + 2; in_edge = emap[yi][xi];
+                    @(negedge clk);
+                end
+            in_valid = 0; @(negedge clk);
+
+            // Khung bao toan cuc va so pixel edge
+            checks = checks + 1;
+            if (n_pixels !== e_n) begin
+                errors = errors + 1; $display("FAIL case %0d: N_pixels=%0d (golden %0d)", c, n_pixels, e_n);
+            end
+            if (e_n > 0) begin
+                checks = checks + 4;
+                if (x_min !== e_xmin || x_max !== e_xmax || y_min !== e_ymin || y_max !== e_ymax) begin
+                    errors = errors + 1;
+                    $display("FAIL case %0d: bbox x=%0d..%0d y=%0d..%0d (golden x=%0d..%0d y=%0d..%0d)",
+                             c, x_min, x_max, y_min, y_max, e_xmin, e_xmax, e_ymin, e_ymax);
+                end
+            end
+            // Mang mep dong (cac dong 2..125 duoc ghi; dong ngoai vung hop le khong dung)
+            for (i = 0; i < 128; i = i + 1) begin
+                r = $fscanf(ff, "%d %d %d %d %d %d\n", idx, e_ph, e_pv, e_has, e_rl, e_rr);
+                if (i >= 2 && i <= 125) begin
+                    rd_row = i; #1;
+                    checks = checks + 1;
+                    if (has_out !== e_has[0]) begin
+                        errors = errors + 1;
+                        if (errors < 20) $display("FAIL case %0d y=%0d: HAS=%0d (golden %0d)", c, i, has_out, e_has);
+                    end else if (e_has) begin
+                        checks = checks + 2;
+                        if (rl_out !== e_rl || rr_out !== e_rr) begin
+                            errors = errors + 1;
+                            if (errors < 20) $display("FAIL case %0d y=%0d: RL=%0d RR=%0d (golden %0d %0d)", c, i, rl_out, rr_out, e_rl, e_rr);
+                        end
+                    end
+                end
+            end
+            r = $fscanf(ff, "%d %d %d %d %d %d %d %d %d\n", d0, d1, d2, d3, d4, d5, d6, d7, d8);
+            $display("case %0d: N=%0d bbox x=%0d..%0d y=%0d..%0d  %s", c, n_pixels, x_min, x_max, y_min, y_max,
+                     (errors == err0) ? "ok" : "co loi");
+        end
+        if (errors == 0)
+            $display("PASS: TestExtentUnit, %0d case, %0d phep so sanh khop golden model", ncase, checks);
+        else
+            $display("FAIL: TestExtentUnit, %0d loi / %0d phep so sanh", errors, checks);
+        $finish;
+    end
+
+endmodule

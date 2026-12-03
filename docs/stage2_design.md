@@ -225,9 +225,16 @@ The decision unit is the largest block, mainly the clamp/compare logic of the sa
 | Level | Testbench | Result |
 |-------|-----------|--------|
 | Golden model | `python -m unittest discover golden_model` | Pass |
+| Integral projection unit | `TestIntegralProjection`: 14 edge maps streamed with `in_valid` gaps; `max_ph`, `max_pv`, all 128 `P_H` and `P_V` entries | PASS, 3,612 comparisons (Icarus, 2026-12-03) |
+| Multiplierless extent unit | `TestExtentUnit`: same 14 edge maps; global box, `N_pixels`, `HAS/RL/RR` of rows 2..125 | PASS, 3,936 comparisons (Icarus, 2026-12-03) |
+| Hardware shape decision | `TestShapeDecision`: the testbench holds the golden arrays and answers the read ports; `shape_class`, `x0..y1`, `r1..r8`, one `class_valid` pulse, `decision_done` held | PASS, 14 cases covering all 7 codes (Icarus, 2026-12-03) |
 | System | `TestTrafficSignTop` (all 40 test images): `shape_class` and the internal features `x0, x1, y0, y1, r1, r2, r4, r8` compared with the golden model | PASS, bit-exact; 34 / 40 = 85.0 % correct (Icarus, 2026-12-03) |
 
-The Stage 2 blocks have no separate unit testbenches: they are checked through the system testbench, which compares every intermediate value the decision uses. A fault in the `P_V` accumulation was injected on 2026-12-02 and the testbench failed (4 / 28), which shows that the check catches such errors.
+Unit test vectors come from `golden_model/gen_stage2_vectors.py` (`golden_model/vectors/s2_edges.txt`, `s2_features.txt`). The 14 cases are: `Test.hex` at T = 3, an empty frame, a small object, a flat bar and a tall bar (`000` paths), a long rectangle (`111`), thick-outline triangle, circle, square, diamond, regular octagon and cut-corner octagon, random noise (30 %) and an all-edge frame (counter maximum 124). The drawn shapes only exercise the blocks; accuracy is measured on real images.
+
+A regular drawn octagon is classified as circle by the golden model and the RTL (`r4` = 0.94 `W`, above `Q_OCT/16`); the cut-corner octagon covers the `101` branch. This matches the small circle/octagon margin noted in section 8.
+
+Fault injection (2026-12-03), each caught by its unit testbench: `P_V` not cleared on the first row (1,115 mismatches), `RL` taking the latest instead of the first edge (1,011 mismatches), `Q_OCT` 14 -> 13 (1 case), and removing the `W < MIN_SIZE` or the `H < MIN_SIZE` check (1 case each).
 
 ## 8. Limits
 

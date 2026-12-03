@@ -74,8 +74,8 @@ Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame af
 | **Active, matches target** | `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v` and testbenches `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v` | Approximate multiplierless convolution engine (Gaussian cross with rounding), gradient cross engine with configurable threshold, and the Stage 1 edge pipeline with coordinate counters. 0 multipliers. All three testbenches pass against golden vectors in Icarus (2026-12-01). |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
-| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbench `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 34 / 40 correct on the clean-background test set (Icarus, 2026-12-03). |
-| **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/tune_decision.py`, `golden_model/select_clean.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench; `tune_decision.py` grid-searches the decision thresholds with cross-validation; `select_clean.py` applies the clean-background criterion. |
+| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbenches `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Each block has a self-checking unit testbench against golden vectors (14 cases, all 7 class codes, PASS in Icarus, 2026-12-03). Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 34 / 40 correct on the clean-background test set (Icarus, 2026-12-03). |
+| **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/gen_stage2_vectors.py`, `golden_model/tune_decision.py`, `golden_model/select_clean.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench; `tune_decision.py` grid-searches the decision thresholds with cross-validation; `select_clean.py` applies the clean-background criterion. |
 
 ## Stage 1: pre-processing and edge detection
 
@@ -209,7 +209,7 @@ System top            traffic_sign_top.v
 Stage 1 (active)      stage1_top.v  FSM.v  image_bram.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
                       gradient_cross_engine.v  stage1_edge_pipeline.v
 Stage 2 (active)      integral_projection_unit.v  multiplierless_extent_unit.v  hardware_shape_decision.v
-Testbenches (active)  TestTrafficSignTop.v  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v
+Testbenches (active)  TestTrafficSignTop.v  TestIntegralProjection.v  TestExtentUnit.v  TestShapeDecision.v  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v
                       TestConvolutionEngine.v  TestGradientEngine.v  TestEdgePipeline.v
 Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.py  golden_model/stage2_explore.py
                       golden_model/gen_dataset_expected.py  golden_model/test_stage1_golden.py
@@ -229,6 +229,9 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 | Testbench | Unit | What it does |
 |-----------|------|--------------|
 | `TestTrafficSignTop` | `traffic_sign_top` | Self-checking system test: loops over `dataset/tb_expected.txt`, loads each image into the BRAM, resets, waits for `class_valid`; checks `shape_class` and the decision features (`x0, x1, y0, y1, r1, r2, r4, r8`) bit-exact with the golden model and prints Classification Accuracy (%) against the labels |
+| `TestIntegralProjection` | `integral_projection_unit` | Self-checking: 14 edge maps from `golden_model/vectors/s2_edges.txt` streamed with `in_valid` gaps; checks `max_ph`, `max_pv` and all 128 entries of `P_H` and `P_V` |
+| `TestExtentUnit` | `multiplierless_extent_unit` | Self-checking: same 14 edge maps; checks `Xmin/Xmax/Ymin/Ymax`, `N_pixels`, and `HAS`, `RL`, `RR` of rows 2..125 |
+| `TestShapeDecision` | `hardware_shape_decision` | Self-checking: the testbench holds the golden arrays and answers `rd_row`/`rd_col`; checks `shape_class`, `x0, x1, y0, y1, r1, r2, r4, r8`, a single `class_valid` pulse and `decision_done`; the 14 cases cover all 7 codes |
 | `TestFSM` | `accelerator_fsm` | Self-checking: starts after reset, `rd_addr` 0..16,383 without gaps and matching (x, y), `pix_valid` = `rd_en` delayed 1 clock, PREFILL = 256 clocks, one `frame_end` pulse after `edge_last`, stays in DONE |
 | `TestStage1Top` | `stage1_top` | Self-checking end to end from the image BRAM: edge stream (x, y, `grad_mag`, `edge_pixel`, 15,376 pixels) vs golden, one `frame_end` exactly one clock after the last edge, no restart |
 | `TestLineBuffer` | `line_buffer_pool` | Self-checking: streams `Test.hex` with one `in_valid` gap, checks `lb0`/`lb1`/`lb2` = same column of rows i-2, i-1, i (16,128 pixels) |
@@ -241,6 +244,9 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 # run from the repository root
 python golden_model/gen_dataset_expected.py      # needs the local dataset/ folder; writes dataset/tb_expected.txt
 iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
+iverilog -g2012 -o tb_ipu TestIntegralProjection.v integral_projection_unit.v && vvp tb_ipu
+iverilog -g2012 -o tb_meu TestExtentUnit.v multiplierless_extent_unit.v && vvp tb_meu
+iverilog -g2012 -o tb_hsd TestShapeDecision.v hardware_shape_decision.v && vvp tb_hsd
 iverilog -g2012 -o tb_fsm TestFSM.v FSM.v && vvp tb_fsm
 iverilog -g2012 -o tb_lb  TestLineBuffer.v "Line Buffer.v" && vvp tb_lb
 iverilog -g2012 -o tb_lbw Test_LBuffWinGen.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_lbw
@@ -260,6 +266,7 @@ python golden_model/stage1_golden.py Test.hex --sweep                 # edge cou
 python golden_model/stage1_golden.py Test.hex -t 4 --quantify --preview
 python golden_model/stage1_golden.py Test.hex -t 4 --out expected_edges.txt   # 'x y edge' stream for testbenches
 python golden_model/gen_vectors.py                                     # regenerate golden_model/vectors/ (T = 4 for the test stream only)
+python golden_model/gen_stage2_vectors.py                              # regenerate golden_model/vectors/s2_*.txt (Stage 2 unit tests)
 python golden_model/stage2_golden.py dataset/hex/tri_01.hex -t 3      # Stage 2 features and shape_class for one image
 ```
 
