@@ -65,7 +65,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 
 ## Code status
 
-Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame after reset and outputs `shape_class[2:0]`; it matches the Python golden model bit-exactly on the 28-image labeled set (Icarus, 2026-12-02). Remaining: Vivado synthesis report (roadmap item 10).
+Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame after reset and outputs `shape_class[2:0]`; it matches the Python golden model bit-exactly on the 40-image clean-background test set, 34 / 40 = 85 % correct (Icarus, 2026-12-03). Remaining: Vivado synthesis report (roadmap item 10).
 
 | Status | Files | Notes |
 |--------|-------|-------|
@@ -74,8 +74,8 @@ Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame af
 | **Active, matches target** | `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v` and testbenches `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v` | Approximate multiplierless convolution engine (Gaussian cross with rounding), gradient cross engine with configurable threshold, and the Stage 1 edge pipeline with coordinate counters. 0 multipliers. All three testbenches pass against golden vectors in Icarus (2026-12-01). |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
-| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbench `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 27 / 28 correct (Icarus, 2026-12-02). |
-| **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench. |
+| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbench `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 34 / 40 correct on the clean-background test set (Icarus, 2026-12-03). |
+| **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/tune_decision.py`, `golden_model/select_clean.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench; `tune_decision.py` grid-searches the decision thresholds with cross-validation; `select_clean.py` applies the clean-background criterion. |
 
 ## Stage 1: pre-processing and edge detection
 
@@ -184,7 +184,15 @@ A small FSM starts on `frame_end` and gives `shape_class` about 40 clocks later 
 | `110` | Reserved (unused) |
 | `111` | Uncertain (aspect ratio above 2:1) |
 
-All thresholds are module parameters (`TRIM_SHIFT`, `MIN_SIZE`, `Q_MID`, `Q_TOP`, `Q_DIA`, `Q_OCT`) and equal `DECISION_PARAMS` in `golden_model/stage2_golden.py`. They come from experiments on the labeled set (28 real images: 22 GTSRB, 6 VNTS; 8 triangle, 6 circle, 6 square, 4 diamond, 4 octagon): 27 / 28 correct, 26 / 28 in leave-one-out. The only miss is `cir_03` (classified octagon). The circle/octagon threshold has the smallest margin, so treat the accuracy as an estimate from a small set.
+All thresholds are module parameters (`TRIM_SHIFT`, `MIN_SIZE`, `Q_MID`, `Q_TOP`, `Q_DIA`, `Q_OCT`) and equal `DECISION_PARAMS` in `golden_model/stage2_golden.py`. They come from experiments on real images (GTSRB and VNTS) with `golden_model/tune_decision.py` (grid search over q = 1..16 plus cross-validation):
+
+| Image set | Images | Correct | Leave-one-out |
+|-----------|--------|---------|---------------|
+| **Clean-background test set (official)** | 40 (10 tri, 9 cir, 9 sq, 5 dia, 7 oct) | **34 / 40 = 85.0 %** | 82.5 % |
+| All 80 collected images (16 per class) | 80 | 45 / 80 = 56 % (best tuning) | 55 % |
+| Original first set | 28 | 27 / 28 | 26 / 28 |
+
+The same thresholds are optimal on all three sets. **Scope limit:** the design assumes a plain background around the sign. Textured backgrounds (trees, buildings) put edges everywhere, so the trimmed box and the row extents `RL/RR` cover the whole frame and most such images are classified as square. Raising the edge threshold, using a saturation channel instead of gray, or cropping tighter to the sign were tried and did not help (2026-12-02). The official test set keeps the images whose edge density in the 8 px border band of the valid region is at most 0.20 at `T = 3` (`golden_model/select_clean.py`, label-free). Misses on that set: `cir_03`, `dia_16` -> octagon; `cir_13`, `oct_04` -> square; `cir_09`, `sq_08` -> triangle; `tri_13` -> uncertain (sign cut by the frame edge).
 
 ### System top (`traffic_sign_top.v`)
 
@@ -269,7 +277,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 6 | Integral Projection Unit | Done (2026-12-02) |
 | 7 | Multiplier-less Extent Unit | Done (2026-12-02) |
 | 8 | Shape decision tree and system top level with `shape_class[2:0]` | Done (`hardware_shape_decision`, `traffic_sign_top`, 2026-12-02) |
-| 9 | Self-checking testbenches against the golden model | Done (`TestTrafficSignTop`: 27 / 28, bit-exact with golden, 2026-12-02) |
+| 9 | Self-checking testbenches against the golden model | Done (`TestTrafficSignTop`: 34 / 40 on the clean-background test set, bit-exact with golden, 2026-12-03) |
 | 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
 
@@ -280,7 +288,7 @@ Decided (2026-12-01):
 * Edge path: Gaussian cross smoothing, then gradient cross `|p12 - p10| + |p21 - p01|`, then a configurable threshold comparator; `edge_pixel` is 1-bit.
 * Border handling: crop, no padding. The two cascaded 3x3 stages give a 124 x 124 valid edge region (x, y = 2..125).
 * `shape_class` is widened to 3 bits: `000` none, `001` triangle, `010` circle, `011` square/rectangle, `100` diamond, `101` octagon, `110` reserved, `111` uncertain.
-* Test images: real traffic sign images (GTSRB and VNTS, no synthetic images), converted to 128 x 128 4-bit `.hex` by the author's `rgb2gray_hex` script, with `labels.txt`. The set (28 images) is kept locally and not committed. A looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
+* Test images: real traffic sign images (GTSRB and VNTS, no synthetic images), converted to 128 x 128 4-bit `.hex` by the author's `rgb2gray_hex` script, with `labels.txt`. 80 images were collected (16 per class); the official test set is the 40 with a clean background (decided 2026-12-03, criterion above). The images are kept locally and not committed. A looping testbench reports classification accuracy. `Test.hex` is only for early waveform debugging.
 * Gaussian cross uses rounding: `g = (s + 4) >> 3`, where `s = (p11 << 2) + p01 + p10 + p12 + p21` (one extra constant add).
 * All thresholds come from experiments on the Python golden model, not from theory.
 
@@ -293,7 +301,7 @@ Decided (2026-12-02):
 ## Known issues
 
 * **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `traffic_sign_top` (2026-12-02): 0 DSP, 2 `RAMB36E1` (image), LUTRAM 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` (line buffers and Stage 2 arrays), about 595 LUTs, 475 flip-flops, 104 `CARRY4`.
-* Thresholds were tuned on only 28 images; the circle/octagon threshold (`Q_OCT`) has the smallest margin and may need retuning on a larger set. Leave-one-out accuracy is 26 / 28.
+* **Textured backgrounds are out of scope:** 85 % on the 40 clean-background images, about 56 % on all 80 collected images. Diamond has only 5 clean images. The smallest threshold margin is 0.14/16 of `W`.
 * `TestTrafficSignTop` needs the local `dataset/` folder (not in the repository); run `gen_dataset_expected.py` first.
 * `edge_threshold` is a top-level input port; the decided value is 3.
 
