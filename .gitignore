@@ -49,3 +49,7 @@ dataset/
 # Python
 __pycache__/
 *.pyc
+
+# Vivado project / XSim run folders (sim/*.tcl)
+vivado/
+sim/xsim_run/

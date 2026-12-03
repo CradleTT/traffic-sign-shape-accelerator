@@ -198,7 +198,7 @@ All thresholds are module parameters (`TRIM_SHIFT`, `MIN_SIZE`, `Q_MID`, `Q_TOP`
 | All 80 collected images (16 per class) | 80 | 45 / 80 = 56 % (best tuning) | 55 % |
 | Original first set | 28 | 27 / 28 | 26 / 28 |
 
-The same thresholds are optimal on all three sets. **Scope limit:** the design assumes a plain background around the sign. Textured backgrounds (trees, buildings) put edges everywhere, so the trimmed box and the row extents `RL/RR` cover the whole frame and most such images are classified as square. Raising the edge threshold, using a saturation channel instead of gray, or cropping tighter to the sign were tried and did not help (2026-12-02). The official test set keeps the images whose edge density in the 8 px border band of the valid region is at most 0.20 at `T = 3` (`golden_model/select_clean.py`, label-free). Misses on that set: `cir_03`, `dia_16` -> octagon; `cir_13`, `oct_04` -> square; `cir_09`, `sq_08` -> triangle; `tri_13` -> uncertain (sign cut by the frame edge).
+The same thresholds are optimal on all three sets. **Scope limit:** the design assumes a plain background around the sign. Textured backgrounds (trees, buildings) put edges everywhere, so the trimmed box and the row extents `RL/RR` cover the whole frame and most such images are classified as square. Raising the edge threshold, using a saturation channel instead of gray, or cropping tighter to the sign were tried and did not help (2026-12-02). The official test set keeps the images whose edge density in the 8 px border band of the valid region is at most 0.20 at `T = 3` (`golden_model/select_clean.py`, label-free). Misses on that set: `cir_03`, `dia_16` -> octagon; `cir_13` -> square; `cir_09`, `sq_08` -> triangle; `tri_13` -> uncertain (sign cut by the frame edge).
 
 ### Stage 2 top (`stage2_top.v`) and system top (`traffic_sign_top.v`)
 
@@ -262,7 +262,13 @@ iverilog -g2012 -o tb_s1  TestEdgePipeline.v stage1_edge_pipeline.v Convolution_
 iverilog -g2012 -o tb_top TestStage1Top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v && vvp tb_top
 ```
 
-`TestLineBuffer.v`, `Test_LBuffWinGen.v` and `TestEdgePipeline.v` load `Test.hex`, and the engine testbenches load `golden_model/vectors/*.txt`, by relative path, so run the simulator from the repository root. In Vivado XSim, add `Test.hex` to the simulation sources or set the working directory accordingly.
+Testbenches open `Test.hex`, `golden_model/vectors/*.txt` and `dataset/` through a small `tb_path()` function that finds the repository root (marker `golden_model/stage2_golden.py`) from the run directory: the root itself (Icarus), `sim/xsim_run/` (batch XSim) or `<project>.sim/sim_1/behav/xsim/` of a Vivado project created in the root or in `vivado/<name>/`. No file copying or absolute paths are needed.
+
+**Vivado XSim** (full steps in [`docs/vivado_simulation.md`](docs/vivado_simulation.md)):
+
+* Batch, all 11 testbenches with a PASS/FAIL summary: in the Vivado Tcl Console, `source {D:/CAPSTONE PROJECT/CODE/sim/run_xsim.tcl}` (or `vivado -mode batch -source sim/run_xsim.tcl` from the root). Logs go to `sim/xsim_run/`.
+* GUI project: `source .../sim/create_vivado_project.tcl` creates `vivado/tsa/tsa.xpr` (part `xc7k70tfbv676-1`, sim top `TestTrafficSignTop`, run time `-all`); then Run Behavioral Simulation.
+* Run `python golden_model/gen_dataset_expected.py` first so `dataset/tb_expected.txt` matches the local images.
 
 Python golden model, run from the repository root (`python` on Windows):
 

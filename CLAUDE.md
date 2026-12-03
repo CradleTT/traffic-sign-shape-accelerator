@@ -15,7 +15,7 @@ Confirmed scope: one sign per frame; "parallel" means the integral projection un
 
 ## File status (active files in root, retired code in `archive/`)
 
-* **Active:** `traffic_sign_top.v` (= `stage1_top` + `stage2_top`), `stage2_top.v`, `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `TestTrafficSignTop.v`, `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`.
+* **Active:** `traffic_sign_top.v` (= `stage1_top` + `stage2_top`), `stage2_top.v`, `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `TestTrafficSignTop.v`, `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `stage1_top.v`, `FSM.v`, `image_bram.v`, `Line Buffer.v`, `Window_Gen.v`, `LBuffer_WinGen.v`, `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v`, `TestFSM.v`, `TestStage1Top.v`, `TestLineBuffer.v`, `Test_LBuffWinGen.v`, `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v`, `Test.hex`, `sim/run_xsim.tcl` (batch XSim, all testbenches), `sim/create_vivado_project.tcl` (Vivado GUI project in `vivado/tsa/`).
   * `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py` (+ `test_stage*_golden.py`): Python golden model for Stage 1 and Stage 2 (`decide()` = hardware shape decision, `DECISION_PARAMS` = RTL parameters). RTL testbenches compare against its output. `golden_model/gen_dataset_expected.py` writes `dataset/tb_expected.txt` for `TestTrafficSignTop`. `golden_model/gen_vectors.py` regenerates `golden_model/vectors/` (Stage 1); `golden_model/gen_stage2_vectors.py` regenerates `golden_model/vectors/s2_*.txt` (Stage 2 unit tests).
   * Roadmap items 1 to 9 are complete (Stage 1, Stage 2, system top, self-checking TBs; 34 / 40 on the clean-background test set, bit-exact with golden; textured backgrounds are out of scope, see README). Next: Vivado synthesis report (item 10).
   * `dataset/` (labeled GTSRB/VNTS `.hex` images) is local only: never commit or push it.
@@ -59,7 +59,7 @@ iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v F
 
 * All testbenches above are self-checking, end with `$finish` and print `PASS`/`FAIL`.
 * Golden model: `python -m unittest discover golden_model` and `python golden_model/stage1_golden.py Test.hex --sweep` (see README Simulation).
-* Testbenches read `Test.hex` and `golden_model/vectors/*.txt` by relative path; run simulators from the repository root.
+* Testbenches open data files through `tb_path()` (finds the repository root from the root, `sim/xsim_run/` or a Vivado `.sim/sim_1/behav/xsim/` directory); keep that function in new testbenches that read files. Vivado steps: `docs/vivado_simulation.md`.
 * Be honest about verification: state exactly what was simulated, synthesised or only read.
 
 ## Working agreement

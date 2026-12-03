@@ -5,6 +5,28 @@
 // Moi vector vao 1 nhip (1 pixel/clock); x = chi so vector de kiem tra valid/x di kem du lieu.
 module TestConvolutionEngine();
 
+    // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
+    // Dau hieu goc repo: golden_model/stage2_golden.py (Vivado co the chep Test.hex vao thu muc xsim).
+    //   ""                  : chay tu goc repo (iverilog, xsim batch)
+    //   "../../"            : sim/xsim_run (sim/run_xsim.tcl)
+    //   "../../../../../"   : project Vivado tao truc tiep trong thu muc goc
+    //   "../../../../../../": project Vivado vivado/<ten>/ (sim/create_vivado_project.tcl)
+    //   Thu muc chay cua xsim trong project: <ten>.sim/sim_1/behav/xsim
+    function [8*256-1:0] tb_path;
+        input [8*128-1:0] rel;
+        reg [8*256-1:0] p;
+        integer f;
+        begin
+            $sformat(p, "%0s", rel);
+            f = $fopen("golden_model/stage2_golden.py", "r");
+            if (f == 0) begin $sformat(p, "../../%0s", rel); f = $fopen("../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../%0s", rel); f = $fopen("../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../../%0s", rel); f = $fopen("../../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f != 0) $fclose(f);
+            tb_path = p;
+        end
+    endfunction
+
     localparam MAXV = 4096;
 
     reg clk, reset, in_valid;
@@ -25,7 +47,7 @@ module TestConvolutionEngine();
                             .out_valid(out_valid), .out_x(out_x), .out_y(out_y), .out_pixel(out_pixel));
 
     initial begin
-        fd = $fopen("golden_model/vectors/gauss_vectors.txt", "r");
+        fd = $fopen(tb_path("golden_model/vectors/gauss_vectors.txt"), "r");
         if (fd == 0) begin $display("FAIL: khong mo duoc gauss_vectors.txt"); $finish; end
         n = 0;
         while (!$feof(fd) && n < MAXV) begin

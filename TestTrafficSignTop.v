@@ -8,6 +8,28 @@
 //   - Tinh Classification Accuracy (%) so voi nhan that.
 module TestTrafficSignTop();
 
+    // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
+    // Dau hieu goc repo: golden_model/stage2_golden.py (Vivado co the chep Test.hex vao thu muc xsim).
+    //   ""                  : chay tu goc repo (iverilog, xsim batch)
+    //   "../../"            : sim/xsim_run (sim/run_xsim.tcl)
+    //   "../../../../../"   : project Vivado tao truc tiep trong thu muc goc
+    //   "../../../../../../": project Vivado vivado/<ten>/ (sim/create_vivado_project.tcl)
+    //   Thu muc chay cua xsim trong project: <ten>.sim/sim_1/behav/xsim
+    function [8*256-1:0] tb_path;
+        input [8*128-1:0] rel;
+        reg [8*256-1:0] p;
+        integer f;
+        begin
+            $sformat(p, "%0s", rel);
+            f = $fopen("golden_model/stage2_golden.py", "r");
+            if (f == 0) begin $sformat(p, "../../%0s", rel); f = $fopen("../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../%0s", rel); f = $fopen("../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../../%0s", rel); f = $fopen("../../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f != 0) $fclose(f);
+            tb_path = p;
+        end
+    endfunction
+
     localparam MAXIMG = 64;
     localparam T = 3;    // Edge threshold da duyet
 
@@ -23,14 +45,14 @@ module TestTrafficSignTop();
     always #10 clk = ~clk;
 
     reg [8*16-1:0] name;
-    reg [8*64-1:0] fname;
+    reg [8*128-1:0] fname;
     integer fd, r, n, i, lab, gc, ex0, ex1, ey0, ey1, er1, er2, er4, er8;
     integer correct = 0, mismatch = 0, cyc, cyc_total = 0;
     reg ok_feat;
 
     initial begin
         clk = 0; reset = 1; edge_threshold = T;
-        fd = $fopen("dataset/tb_expected.txt", "r");
+        fd = $fopen(tb_path("dataset/tb_expected.txt"), "r");
         if (fd == 0) begin $display("FAIL: khong mo duoc dataset/tb_expected.txt (chay gen_dataset_expected.py)"); $finish; end
         n = 0;
         while (!$feof(fd) && n < MAXIMG) begin
@@ -40,7 +62,7 @@ module TestTrafficSignTop();
                 // Nap anh moi vao Image BRAM roi reset he thong
                 $sformat(fname, "dataset/hex/%0s.hex", name);
                 reset = 1;
-                $readmemh(fname, uut.s1.bram.mem);
+                $readmemh(tb_path(fname), uut.s1.bram.mem);
                 repeat (3) @(negedge clk);
                 reset = 0;
                 cyc = 0;

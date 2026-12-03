@@ -6,6 +6,28 @@
 // Chi kiem tra cua so day du ben trong anh: y >= 2 va x >= 2 (126 x 126 cua so).
 module Test_LBuffWinGen();
 
+    // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
+    // Dau hieu goc repo: golden_model/stage2_golden.py (Vivado co the chep Test.hex vao thu muc xsim).
+    //   ""                  : chay tu goc repo (iverilog, xsim batch)
+    //   "../../"            : sim/xsim_run (sim/run_xsim.tcl)
+    //   "../../../../../"   : project Vivado tao truc tiep trong thu muc goc
+    //   "../../../../../../": project Vivado vivado/<ten>/ (sim/create_vivado_project.tcl)
+    //   Thu muc chay cua xsim trong project: <ten>.sim/sim_1/behav/xsim
+    function [8*256-1:0] tb_path;
+        input [8*128-1:0] rel;
+        reg [8*256-1:0] p;
+        integer f;
+        begin
+            $sformat(p, "%0s", rel);
+            f = $fopen("golden_model/stage2_golden.py", "r");
+            if (f == 0) begin $sformat(p, "../../%0s", rel); f = $fopen("../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../%0s", rel); f = $fopen("../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../../%0s", rel); f = $fopen("../../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f != 0) $fclose(f);
+            tb_path = p;
+        end
+    endfunction
+
     localparam W = 128;
     localparam H = 128;
     localparam N = W * H;
@@ -32,7 +54,7 @@ always forever #10 clk = ~clk;
 
 initial begin
 
-$readmemh("Test.hex", image_mem);
+$readmemh(tb_path("Test.hex"), image_mem);
 
 clk = 0; reset = 0; in_valid = 0; in_pixel=0;
 #10 reset = 1; #10 reset = 0;

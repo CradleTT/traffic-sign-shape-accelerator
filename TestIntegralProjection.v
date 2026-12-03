@@ -7,6 +7,28 @@
 //   roi kiem tra max_ph, max_pv va toan bo mang P_H[0..127], P_V[0..127] qua cong doc bat dong bo.
 module TestIntegralProjection();
 
+    // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
+    // Dau hieu goc repo: golden_model/stage2_golden.py (Vivado co the chep Test.hex vao thu muc xsim).
+    //   ""                  : chay tu goc repo (iverilog, xsim batch)
+    //   "../../"            : sim/xsim_run (sim/run_xsim.tcl)
+    //   "../../../../../"   : project Vivado tao truc tiep trong thu muc goc
+    //   "../../../../../../": project Vivado vivado/<ten>/ (sim/create_vivado_project.tcl)
+    //   Thu muc chay cua xsim trong project: <ten>.sim/sim_1/behav/xsim
+    function [8*256-1:0] tb_path;
+        input [8*128-1:0] rel;
+        reg [8*256-1:0] p;
+        integer f;
+        begin
+            $sformat(p, "%0s", rel);
+            f = $fopen("golden_model/stage2_golden.py", "r");
+            if (f == 0) begin $sformat(p, "../../%0s", rel); f = $fopen("../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../%0s", rel); f = $fopen("../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../../%0s", rel); f = $fopen("../../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f != 0) $fclose(f);
+            tb_path = p;
+        end
+    endfunction
+
     localparam W = 128, H = 128, NV = 124;
 
     reg clk, reset;
@@ -29,8 +51,8 @@ module TestIntegralProjection();
     initial begin
         clk = 0; reset = 1; in_valid = 0; in_edge = 0; in_x = 0; in_y = 0; rd_row = 0; rd_col = 0;
         errors = 0; checks = 0; gap = 0;
-        fe = $fopen("golden_model/vectors/s2_edges.txt", "r");
-        ff = $fopen("golden_model/vectors/s2_features.txt", "r");
+        fe = $fopen(tb_path("golden_model/vectors/s2_edges.txt"), "r");
+        ff = $fopen(tb_path("golden_model/vectors/s2_features.txt"), "r");
         if (fe == 0 || ff == 0) begin $display("FAIL: khong mo duoc golden_model/vectors/s2_*.txt"); $finish; end
         r = $fscanf(fe, "%d\n", ncase);
         for (c = 0; c < ncase; c = c + 1) begin

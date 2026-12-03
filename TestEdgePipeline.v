@@ -7,6 +7,28 @@
 //   golden_model/vectors/test_edge.txt   x y e   (124 x 124, edge_pixel voi T = 4, chi de kiem tra)
 module TestEdgePipeline();
 
+    // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
+    // Dau hieu goc repo: golden_model/stage2_golden.py (Vivado co the chep Test.hex vao thu muc xsim).
+    //   ""                  : chay tu goc repo (iverilog, xsim batch)
+    //   "../../"            : sim/xsim_run (sim/run_xsim.tcl)
+    //   "../../../../../"   : project Vivado tao truc tiep trong thu muc goc
+    //   "../../../../../../": project Vivado vivado/<ten>/ (sim/create_vivado_project.tcl)
+    //   Thu muc chay cua xsim trong project: <ten>.sim/sim_1/behav/xsim
+    function [8*256-1:0] tb_path;
+        input [8*128-1:0] rel;
+        reg [8*256-1:0] p;
+        integer f;
+        begin
+            $sformat(p, "%0s", rel);
+            f = $fopen("golden_model/stage2_golden.py", "r");
+            if (f == 0) begin $sformat(p, "../../%0s", rel); f = $fopen("../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../%0s", rel); f = $fopen("../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f == 0) begin $sformat(p, "../../../../../../%0s", rel); f = $fopen("../../../../../../golden_model/stage2_golden.py", "r"); end
+            if (f != 0) $fclose(f);
+            tb_path = p;
+        end
+    endfunction
+
     localparam W = 128;
     localparam H = 128;
     localparam N = W * H;
@@ -33,17 +55,17 @@ module TestEdgePipeline();
                               .edge_valid(edge_valid), .edge_pixel(edge_pixel), .edge_x(edge_x), .edge_y(edge_y));
 
     initial begin
-        $readmemh("Test.hex", image_mem);
+        $readmemh(tb_path("Test.hex"), image_mem);
         // Doc golden
-        fd = $fopen("golden_model/vectors/test_gauss.txt", "r"); ng = 0;
+        fd = $fopen(tb_path("golden_model/vectors/test_gauss.txt"), "r"); ng = 0;
         if (fd == 0) begin $display("FAIL: khong mo duoc test_gauss.txt"); $finish; end
         while (!$feof(fd) && ng < NG) begin r = $fscanf(fd, "%d %d %d\n", a, b, c); if (r == 3) begin gx[ng] = a; gy[ng] = b; gv[ng] = c; ng = ng + 1; end end
         $fclose(fd);
-        fd = $fopen("golden_model/vectors/test_grad.txt", "r"); nd = 0;
+        fd = $fopen(tb_path("golden_model/vectors/test_grad.txt"), "r"); nd = 0;
         if (fd == 0) begin $display("FAIL: khong mo duoc test_grad.txt"); $finish; end
         while (!$feof(fd) && nd < NE) begin r = $fscanf(fd, "%d %d %d\n", a, b, c); if (r == 3) begin dv[nd] = c; nd = nd + 1; end end
         $fclose(fd);
-        fd = $fopen("golden_model/vectors/test_edge.txt", "r"); ne = 0;
+        fd = $fopen(tb_path("golden_model/vectors/test_edge.txt"), "r"); ne = 0;
         if (fd == 0) begin $display("FAIL: khong mo duoc test_edge.txt"); $finish; end
         while (!$feof(fd) && ne < NE) begin r = $fscanf(fd, "%d %d %d\n", a, b, c); if (r == 3) begin ex[ne] = a; ey[ne] = b; ev[ne] = c; ne = ne + 1; end end
         $fclose(fd);
