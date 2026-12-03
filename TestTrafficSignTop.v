@@ -48,12 +48,12 @@ module TestTrafficSignTop();
                 cyc_total = cyc_total + cyc;
 
                 ok_feat = 1;
-                if (ex0 >= 0 && (uut.hsd.x0 !== ex0 || uut.hsd.x1 !== ex1 || uut.hsd.y0 !== ey0 || uut.hsd.y1 !== ey1)) ok_feat = 0;
-                if (er1 >= 0 && (uut.hsd.r1 !== er1 || uut.hsd.r2 !== er2 || uut.hsd.r4 !== er4 || uut.hsd.r8 !== er8)) ok_feat = 0;
+                if (ex0 >= 0 && (uut.s2.hsd.x0 !== ex0 || uut.s2.hsd.x1 !== ex1 || uut.s2.hsd.y0 !== ey0 || uut.s2.hsd.y1 !== ey1)) ok_feat = 0;
+                if (er1 >= 0 && (uut.s2.hsd.r1 !== er1 || uut.s2.hsd.r2 !== er2 || uut.s2.hsd.r4 !== er4 || uut.s2.hsd.r8 !== er8)) ok_feat = 0;
                 if (cyc >= 40000 || shape_class !== gc || !ok_feat) begin
                     mismatch = mismatch + 1;
                     $display("FAIL %0s: RTL class=%b (x0=%0d x1=%0d y0=%0d y1=%0d r=%0d,%0d,%0d,%0d), golden class=%b (x0=%0d x1=%0d y0=%0d y1=%0d r=%0d,%0d,%0d,%0d)",
-                             name, shape_class, uut.hsd.x0, uut.hsd.x1, uut.hsd.y0, uut.hsd.y1, uut.hsd.r1, uut.hsd.r2, uut.hsd.r4, uut.hsd.r8,
+                             name, shape_class, uut.s2.hsd.x0, uut.s2.hsd.x1, uut.s2.hsd.y0, uut.s2.hsd.y1, uut.s2.hsd.r1, uut.s2.hsd.r2, uut.s2.hsd.r4, uut.s2.hsd.r8,
                              gc[2:0], ex0, ex1, ey0, ey1, er1, er2, er4, er8);
                 end
                 if (shape_class === lab) correct = correct + 1;

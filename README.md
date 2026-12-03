@@ -74,7 +74,7 @@ Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame af
 | **Active, matches target** | `Convolution_Engine.v`, `gradient_cross_engine.v`, `stage1_edge_pipeline.v` and testbenches `TestConvolutionEngine.v`, `TestGradientEngine.v`, `TestEdgePipeline.v` | Approximate multiplierless convolution engine (Gaussian cross with rounding), gradient cross engine with configurable threshold, and the Stage 1 edge pipeline with coordinate counters. 0 multipliers. All three testbenches pass against golden vectors in Icarus (2026-12-01). |
 | **Archived (deprecated)** | `archive/MMIO.v`, `archive/tb_MMIO.v` | Register bridge for the retired CPU. Reference only. |
 | **Archived (deprecated)** | `Top_Module.v`, `RISCV.v`, `Program_Counter.v`, `PcPlus4.v`, `Adder.v`, `PC_Source.v`, `Instruction_Memory.v`, `Control_Unit.v`, `ALU_Control.v`, `ALU_Unit.v`, `Immediate_Generator.v`, `Register_File.v`, `Data_Memory.v`, `Mux1.v`, `Mux2.v`, `Mux3.v` | RISC-V core (all in `archive/`). Do not extend or fix. |
-| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `traffic_sign_top.v` and testbenches `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Each block has a self-checking unit testbench against golden vectors (14 cases, all 7 class codes, PASS in Icarus, 2026-12-03). Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 34 / 40 correct on the clean-background test set (Icarus, 2026-12-03). |
+| **Active, matches target** | `integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, `stage2_top.v`, `traffic_sign_top.v` and testbenches `TestIntegralProjection.v`, `TestExtentUnit.v`, `TestShapeDecision.v`, `TestTrafficSignTop.v` | Stage 2 (parallel shape recognition) and the system top level. Each block has a self-checking unit testbench against golden vectors (14 cases, all 7 class codes, PASS in Icarus, 2026-12-03). Self-checking system testbench over the labeled image set: shape class and all decision features bit-exact with the golden model, 34 / 40 correct on the clean-background test set (Icarus, 2026-12-03). |
 | **Active, matches target** | `golden_model/stage1_golden.py`, `golden_model/stage2_golden.py`, `golden_model/stage2_explore.py`, `golden_model/gen_dataset_expected.py`, `golden_model/gen_stage2_vectors.py`, `golden_model/tune_decision.py`, `golden_model/select_clean.py`, `golden_model/test_stage*_golden.py`, `golden_model/gen_vectors.py`, `golden_model/vectors/` | Python golden model for Stage 1 and Stage 2 (one-pass features + hardware shape decision), bit-accurate to the RTL, unit-tested. `gen_dataset_expected.py` writes the expected results for the system testbench; `tune_decision.py` grid-searches the decision thresholds with cross-validation; `select_clean.py` applies the clean-background criterion. |
 
 ## Stage 1: pre-processing and edge detection
@@ -196,19 +196,21 @@ All thresholds are module parameters (`TRIM_SHIFT`, `MIN_SIZE`, `Q_MID`, `Q_TOP`
 
 The same thresholds are optimal on all three sets. **Scope limit:** the design assumes a plain background around the sign. Textured backgrounds (trees, buildings) put edges everywhere, so the trimmed box and the row extents `RL/RR` cover the whole frame and most such images are classified as square. Raising the edge threshold, using a saturation channel instead of gray, or cropping tighter to the sign were tried and did not help (2026-12-02). The official test set keeps the images whose edge density in the 8 px border band of the valid region is at most 0.20 at `T = 3` (`golden_model/select_clean.py`, label-free). Misses on that set: `cir_03`, `dia_16` -> octagon; `cir_13`, `oct_04` -> square; `cir_09`, `sq_08` -> triangle; `tri_13` -> uncertain (sign cut by the frame edge).
 
-### System top (`traffic_sign_top.v`)
+### Stage 2 top (`stage2_top.v`) and system top (`traffic_sign_top.v`)
 
-`stage1_top` -> `integral_projection_unit` + `multiplierless_extent_unit` (in parallel) -> `hardware_shape_decision` (start = `frame_end`). Ports: `clk`, `reset`, `edge_threshold[4:0]`, `shape_class[2:0]`, `class_valid` (1-clock pulse), `decision_done`, `acc_busy`. One frame takes about 16,436 clocks after reset (about 164 us at 100 MHz).
+`stage2_top` mirrors `stage1_top`: it wraps `integral_projection_unit` + `multiplierless_extent_unit` (in parallel on the edge stream) and `hardware_shape_decision` (start = `frame_end`), with the shared array read ports inside. Ports: `edge_valid`, `edge_pixel`, `edge_x`, `edge_y`, `frame_end` in; `shape_class[2:0]`, `class_valid`, `decision_done` out.
+
+`traffic_sign_top` = `stage1_top` -> `stage2_top`. Ports: `clk`, `reset`, `edge_threshold[4:0]`, `shape_class[2:0]`, `class_valid` (1-clock pulse), `decision_done`, `acc_busy`. One frame takes about 16,436 clocks after reset (about 164 us at 100 MHz).
 
 ## Repository layout
 
 Active sources are in the repository root; retired code is in `archive/`. Comments in the source are in Vietnamese.
 
 ```
-System top            traffic_sign_top.v
+System top            traffic_sign_top.v  (stage1_top + stage2_top)
 Stage 1 (active)      stage1_top.v  FSM.v  image_bram.v  "Line Buffer.v"  Window_Gen.v  LBuffer_WinGen.v  Convolution_Engine.v
                       gradient_cross_engine.v  stage1_edge_pipeline.v
-Stage 2 (active)      integral_projection_unit.v  multiplierless_extent_unit.v  hardware_shape_decision.v
+Stage 2 (active)      stage2_top.v  integral_projection_unit.v  multiplierless_extent_unit.v  hardware_shape_decision.v
 Testbenches (active)  TestTrafficSignTop.v  TestIntegralProjection.v  TestExtentUnit.v  TestShapeDecision.v  TestFSM.v  TestStage1Top.v  TestLineBuffer.v  Test_LBuffWinGen.v
                       TestConvolutionEngine.v  TestGradientEngine.v  TestEdgePipeline.v
 Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.py  golden_model/stage2_explore.py
@@ -243,7 +245,7 @@ Developed in Xilinx Vivado. Any Verilog-2005 simulator works (XSim, ModelSim/Que
 ```sh
 # run from the repository root
 python golden_model/gen_dataset_expected.py      # needs the local dataset/ folder; writes dataset/tb_expected.txt
-iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
+iverilog -g2012 -o tb_sys TestTrafficSignTop.v traffic_sign_top.v stage1_top.v FSM.v image_bram.v stage1_edge_pipeline.v Convolution_Engine.v gradient_cross_engine.v LBuffer_WinGen.v "Line Buffer.v" Window_Gen.v stage2_top.v integral_projection_unit.v multiplierless_extent_unit.v hardware_shape_decision.v && vvp tb_sys
 iverilog -g2012 -o tb_ipu TestIntegralProjection.v integral_projection_unit.v && vvp tb_ipu
 iverilog -g2012 -o tb_meu TestExtentUnit.v multiplierless_extent_unit.v && vvp tb_meu
 iverilog -g2012 -o tb_hsd TestShapeDecision.v hardware_shape_decision.v && vvp tb_hsd
@@ -285,7 +287,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 5 | Software golden model (Python) for edges, projections, extent, thresholds | Done (`golden_model/`, 2026-12-02) |
 | 6 | Integral Projection Unit | Done (2026-12-02) |
 | 7 | Multiplier-less Extent Unit | Done (2026-12-02) |
-| 8 | Shape decision tree and system top level with `shape_class[2:0]` | Done (`hardware_shape_decision`, `traffic_sign_top`, 2026-12-02) |
+| 8 | Shape decision tree and system top level with `shape_class[2:0]` | Done (`hardware_shape_decision`, `stage2_top` (2026-12-03), `traffic_sign_top`, 2026-12-02) |
 | 9 | Self-checking testbenches against the golden model | Done (`TestTrafficSignTop`: 34 / 40 on the clean-background test set, bit-exact with golden, 2026-12-03) |
 | 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
@@ -309,7 +311,7 @@ Decided (2026-12-02):
 
 ## Known issues
 
-* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `traffic_sign_top` (2026-12-02): 0 DSP, 2 `RAMB36E1` (image), LUTRAM 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` (line buffers and Stage 2 arrays), about 595 LUTs, 475 flip-flops, 104 `CARRY4`.
+* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `traffic_sign_top` (2026-12-03, with `stage2_top`): 0 DSP, 2 `RAMB36E1` (image), LUTRAM 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` (line buffers and Stage 2 arrays), about 592 LUTs, 475 flip-flops, 104 `CARRY4`.
 * **Textured backgrounds are out of scope:** 85 % on the 40 clean-background images, about 56 % on all 80 collected images. Diamond has only 5 clean images. The smallest threshold margin is 0.14/16 of `W`.
 * `TestTrafficSignTop` needs the local `dataset/` folder (not in the repository); run `gen_dataset_expected.py` first.
 * `edge_threshold` is a top-level input port; the decided value is 3.

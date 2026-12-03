@@ -1,6 +1,6 @@
 # Stage 2 block design: parallel shape recognition
 
-Detailed design of the Stage 2 blocks as implemented in RTL (`integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, top level `traffic_sign_top.v`). The Python reference is `golden_model/stage2_golden.py` (`extract_features`, `decide`). The RTL matches it bit-exactly on the 40-image test set (Icarus, 2026-12-03).
+Detailed design of the Stage 2 blocks as implemented in RTL (`integral_projection_unit.v`, `multiplierless_extent_unit.v`, `hardware_shape_decision.v`, Stage 2 wrapper `stage2_top.v`, system top `traffic_sign_top.v`). The Python reference is `golden_model/stage2_golden.py` (`extract_features`, `decide`). The RTL matches it bit-exactly on the 40-image test set (Icarus, 2026-12-03).
 
 Rules that apply to every block: no `*` or `/` in the datapath (shifts, adds, comparators only), 0 DSP, one pass over the edge stream, no edge-frame buffer, async active-high `reset`.
 
@@ -97,7 +97,7 @@ on in_valid:
 | `HAS[y]` | Row `y` has at least one edge | `row_has` flag, written at the row end |
 | `Xmin, Xmax, Ymin, Ymax`, `N_pixels` | Global bounding box and edge count | Four comparators and a counter |
 
-The global bounding box and `N_pixels` are not used by the current decision tree, because background clutter makes them unreliable; the trimmed box from the integral projection unit is used instead. They are kept as outputs for debug and reporting. In `traffic_sign_top` they are not connected to anything, so synthesis removes them.
+The global bounding box and `N_pixels` are not used by the current decision tree, because background clutter makes them unreliable; the trimmed box from the integral projection unit is used instead. They are kept as outputs for debug and reporting. In `stage2_top` they are not connected to anything. Yosys keeps them when the hierarchy is not flattened (included in the numbers below); a flattening synthesis such as the Vivado default can remove them.
 
 ### 3.2 Ports
 
@@ -203,6 +203,8 @@ Defaults (from `golden_model/tune_decision.py`, confirmed on the 40-image set): 
 
 ## 5. Status management and integration
 
+* `stage2_top` wraps the three blocks, mirroring `stage1_top`: inputs `edge_valid`, `edge_pixel`, `edge_x`, `edge_y`, `frame_end`; outputs `shape_class[2:0]`, `class_valid`, `decision_done`. The shared read ports (`rd_row`, `rd_col`) and the array outputs stay inside it. `traffic_sign_top` only connects `stage1_top` to `stage2_top`.
+
 * `accelerator_fsm` (master FSM) generates `frame_end` one clock after the last edge pixel; `hardware_shape_decision` uses it as `start`. No other handshake is needed because Stage 2 accumulates during the stream.
 * One frame per reset: after the result the decision FSM stays in `S_DONE` and the master FSM stays in `DONE`. A new image needs a reset (arrays need no clearing: `P_V` is overwritten in the first row, `P_H/RL/RR/HAS` are overwritten at every row end).
 * Top-level outputs: `shape_class[2:0]`, `class_valid`, `decision_done`, `acc_busy`. Input: `edge_threshold[4:0]`.
@@ -216,7 +218,7 @@ From **Yosys** `synth_xilinx -family xc7` (not Vivado, 2026-12-03). Each block w
 | Integral projection unit | 46 + 6 MUXF7 | 24 | 6 | 8 `RAM128X1D` + 6 `RAM64M` | 0 |
 | Multiplierless extent unit | 64 | 58 | 8 | 1 `RAM128X1D` + 12 `RAM64M` | 0 |
 | Hardware shape decision | 346 + 17 MUXF | 93 | 52 | 0 | 0 |
-| Whole `traffic_sign_top` | about 595 | about 475 | 104 | 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` | **0** |
+| Whole `traffic_sign_top` | about 592 | about 475 | 104 | 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` | **0** |
 
 The decision unit is the largest block, mainly the clamp/compare logic of the sampling step and the four constant `q*W` adder chains. The Vivado report is roadmap item 10.
 
