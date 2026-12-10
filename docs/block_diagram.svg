@@ -1,239 +1,337 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1300" viewBox="0 0 1900 1300" font-family="Arial, Helvetica, sans-serif" xml:space="preserve">
-<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker><marker id="arrs" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto"><path d="M10,0 L0,4 L10,8 z" fill="context-stroke"/></marker></defs>
+<svg xmlns="http://www.w3.org/2000/svg" width="2040" height="1690" viewBox="0 0 2040 1690" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="950" y="32" font-size="22" fill="#111" text-anchor="middle" font-weight="bold">Traffic Sign Shape Recognition Hardware Accelerator: overall block diagram (RTL)</text>
-<text x="950" y="54" font-size="13.5" fill="#444" text-anchor="middle" font-weight="normal">128 x 128 x 4-bit image, 1 pixel/clock, 0 DSP, no CPU. Bit widths for IMG_WIDTH = IMG_HEIGHT = 128.</text>
-<rect x="110" y="68" width="1680" height="1195" rx="6" fill="#fbfbfb" stroke="#111" stroke-width="1.6"/>
-<text x="118" y="90" font-size="17" font-weight="bold" fill="#111">traffic_sign_top</text>
-<polyline points="20,120 110,120" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="20" y="113" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">clk</text>
-<polyline points="20,150 110,150" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="20" y="143" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">reset</text>
-<polyline points="20,180 110,180" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="14" y="173" font-size="11" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">edge_threshold[4:0]</text>
-<rect x="140" y="100" width="1620" height="560" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="148" y="121" font-size="16" font-weight="bold" fill="#2f6db3">stage1_top  (Stage 1: status management + edge detection)</text>
-<rect x="165" y="140" width="280" height="300" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="173" y="160" font-size="15" font-weight="bold" fill="#111">accelerator_fsm  (master FSM)</text>
-<text x="175" y="179" font-size="12.5" fill="#222">Status management:</text>
-<text x="175" y="197" font-size="12.5" fill="#222">  IDLE -&gt; PREFILL -&gt; COMPUTE</text>
-<text x="175" y="214" font-size="12.5" fill="#222">  -&gt; FLUSH -&gt; DONE (1 frame / reset)</text>
-<text x="175" y="232" font-size="12.5" fill="#222">Coordinate counters (x, y):</text>
-<text x="175" y="249" font-size="12.5" fill="#222">  x_cnt[6:0], y_cnt[6:0]</text>
-<text x="175" y="267" font-size="12.5" fill="#222">Read address counter rd_addr[13:0]</text>
-<text x="175" y="284" font-size="12.5" fill="#222">  (+1 per pixel, no y*W multiplier)</text>
-<text x="175" y="302" font-size="12.5" fill="#222">pix_valid = rd_en delayed 1 clock</text>
-<text x="175" y="319" font-size="12.5" fill="#222">frame_end: 1-clock pulse after</text>
-<text x="175" y="337" font-size="12.5" fill="#222">  edge_last</text>
-<rect x="165" y="495" width="280" height="140" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
-<text x="173" y="515" font-size="15" font-weight="bold" fill="#111">image_bram</text>
-<text x="175" y="534" font-size="12" fill="#222">16,384 x 4-bit (block RAM, 2 x RAMB36)</text>
-<text x="175" y="551" font-size="12" fill="#222">$readmemh(INIT_FILE), raster order</text>
-<text x="175" y="568" font-size="12" fill="#222">Synchronous read, latency 1 clock</text>
-<polyline points="230,440 230,495" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="238" y="472" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">rd_en</text>
-<polyline points="320,440 320,495" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="328" y="485" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">rd_addr[13:0]</text>
-<rect x="500" y="130" width="1065" height="505" rx="6" fill="#f5f9ff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="508" y="149" font-size="14" font-weight="bold" fill="#2f6db3">stage1_edge_pipeline  (approximate multiplierless convolution engine path)</text>
-<rect x="515" y="175" width="200" height="280" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="523" y="192" font-size="12.5" font-weight="bold" fill="#111">LBuffer_WinGen #1 (W = 128)</text>
-<rect x="525" y="205" width="180" height="110" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
-<text x="533" y="222" font-size="12" font-weight="bold" fill="#111">line_buffer_pool</text>
-<text x="535" y="240" font-size="11" fill="#222">2 x line_buffer_ram</text>
-<text x="535" y="256" font-size="11" fill="#222">  128 x 4-bit (LUTRAM)</text>
-<text x="535" y="272" font-size="11" fill="#222">rows i-2, i-1, i aligned</text>
-<text x="535" y="288" font-size="11" fill="#222">latency 2 clocks</text>
-<rect x="525" y="330" width="180" height="115" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="533" y="347" font-size="12" font-weight="bold" fill="#111">window_generator_3x3</text>
-<text x="535" y="365" font-size="11" fill="#222">3 x 3 shift registers</text>
-<text x="535" y="381" font-size="11" fill="#222">p00 .. p22 (4-bit each)</text>
-<text x="535" y="397" font-size="11" fill="#222">win_valid = in_valid + 3</text>
-<polyline points="615,315 615,330" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<rect x="515" y="480" width="200" height="145" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="523" y="497" font-size="12" font-weight="bold" fill="#111">Coordinate counters</text>
-<text x="525" y="515" font-size="11" fill="#222">(ax, ay): count win_valid</text>
-<text x="525" y="531" font-size="11" fill="#222">  (7-bit each)</text>
-<text x="525" y="547" font-size="11" fill="#222">full-window mask:</text>
-<text x="525" y="563" font-size="11" fill="#222">  a_full = ax&gt;=2 &amp;&amp; ay&gt;=2</text>
-<text x="525" y="579" font-size="11" fill="#222">centre = (ax-1, ay-1)</text>
-<polyline points="615,455 615,480" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="621" y="472" font-size="10" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">win_valid</text>
-<rect x="775" y="175" width="210" height="280" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="783" y="193" font-size="13" font-weight="bold" fill="#111">Convolution_Engine</text>
-<text x="785" y="211" font-size="11" fill="#222">Gaussian cross (shift-add):</text>
-<text x="785" y="227" font-size="11" fill="#222">s = (p11 &lt;&lt; 2) + p01</text>
-<text x="785" y="243" font-size="11" fill="#222">    + p10 + p12 + p21</text>
-<text x="785" y="259" font-size="11" fill="#222">g = (s + 4) &gt;&gt; 3  (0..15)</text>
-<text x="785" y="275" font-size="11" fill="#222">2 pipeline stages</text>
-<text x="785" y="291" font-size="11" fill="#222">0 multipliers</text>
-<polyline points="715,260 775,260" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="719" y="226" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">p01,p10,</text>
-<text x="719" y="237" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">p11,p12,</text>
-<text x="719" y="248" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">p21 [3:0]</text>
-<polyline points="715,560 905,560 905,455" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="722" y="553" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">a_full, centre (ax-1, ay-1)</text>
-<rect x="1045" y="175" width="200" height="280" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="1053" y="192" font-size="12.5" font-weight="bold" fill="#111">LBuffer_WinGen #2 (W = 126)</text>
-<rect x="1055" y="205" width="180" height="110" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
-<text x="1063" y="222" font-size="12" font-weight="bold" fill="#111">line_buffer_pool</text>
-<text x="1065" y="240" font-size="11" fill="#222">2 x line_buffer_ram</text>
-<text x="1065" y="256" font-size="11" fill="#222">  126 x 4-bit (LUTRAM)</text>
-<text x="1065" y="272" font-size="11" fill="#222">Gaussian image 126x126</text>
-<text x="1065" y="288" font-size="11" fill="#222">latency 2 clocks</text>
-<rect x="1055" y="330" width="180" height="115" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="1063" y="347" font-size="12" font-weight="bold" fill="#111">window_generator_3x3</text>
-<text x="1065" y="365" font-size="11" fill="#222">3 x 3 shift registers</text>
-<text x="1065" y="381" font-size="11" fill="#222">p00 .. p22 (4-bit each)</text>
-<text x="1065" y="397" font-size="11" fill="#222">win_valid = in_valid + 3</text>
-<polyline points="1145,315 1145,330" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<rect x="1045" y="480" width="200" height="145" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="1053" y="497" font-size="12" font-weight="bold" fill="#111">Coordinate counters</text>
-<text x="1055" y="515" font-size="11" fill="#222">(bx, by): count win_valid</text>
-<text x="1055" y="531" font-size="11" fill="#222">  (7-bit each)</text>
-<text x="1055" y="547" font-size="11" fill="#222">full-window mask:</text>
-<text x="1055" y="563" font-size="11" fill="#222">  b_full = bx&gt;=2 &amp;&amp; by&gt;=2</text>
-<text x="1055" y="579" font-size="11" fill="#222">centre = (bx, by) in image</text>
-<polyline points="1145,455 1145,480" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="1151" y="472" font-size="10" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">win_valid</text>
-<polyline points="985,260 1045,260" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="989" y="226" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">g_pixel</text>
-<text x="989" y="237" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">[3:0],</text>
-<text x="989" y="248" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">g_valid</text>
-<rect x="1300" y="175" width="245" height="280" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="1308" y="193" font-size="13" font-weight="bold" fill="#111">gradient_cross_engine</text>
-<text x="1310" y="211" font-size="11.5" fill="#222">d = |p12 - p10| + |p21 - p01|</text>
-<text x="1310" y="228" font-size="11.5" fill="#222">  (L1 gradient, 0..30, 5-bit)</text>
-<text x="1310" y="244" font-size="11.5" fill="#222">edge_pixel = d &gt;= threshold</text>
-<text x="1310" y="261" font-size="11.5" fill="#222">  (decided T = 3)</text>
-<text x="1310" y="277" font-size="11.5" fill="#222">2 pipeline stages</text>
-<text x="1310" y="294" font-size="11.5" fill="#222">0 multipliers</text>
-<polyline points="1245,260 1300,260" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="1248" y="226" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">p01,p10,</text>
-<text x="1248" y="237" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">p12,p21</text>
-<text x="1248" y="248" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">[3:0]</text>
-<polyline points="1245,560 1400,560 1400,455" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="1252" y="553" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">b_full, bx, by</text>
-<polyline points="110,180 136,180 136,97 1470,97" fill="none" stroke="#555" stroke-width="1.3" stroke-dasharray="5,3"/>
-<polyline points="1470,97 1470,175" fill="none" stroke="#555" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="1476" y="165" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">edge_threshold[4:0]</text>
-<polyline points="445,260 515,260" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="450" y="252" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">pix_valid</text>
-<polyline points="445,560 492,560 492,320 515,320" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="450" y="552" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">pixel</text>
-<text x="450" y="575" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">[3:0]</text>
-<rect x="1585" y="480" width="140" height="145" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
-<text x="1593" y="497" font-size="12.5" font-weight="bold" fill="#111">edge_last detect</text>
-<text x="1595" y="516" font-size="11.5" fill="#222">edge_valid &amp;&amp;</text>
-<text x="1595" y="532" font-size="11.5" fill="#222">edge_x == 125 &amp;&amp;</text>
-<text x="1595" y="549" font-size="11.5" fill="#222">edge_y == 125</text>
-<polyline points="1545,320 1655,320 1655,480" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
-<text x="1550" y="300" font-size="11" fill="#b03a2e" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">edge_valid, edge_pixel,</text>
-<text x="1550" y="314" font-size="11" fill="#b03a2e" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">edge_x[6:0], edge_y[6:0]</text>
-<polyline points="1655,625 1655,648 152,648 152,300" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
+<text x="1020" y="30" font-size="22" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Traffic Sign Shape Recognition Hardware Accelerator: overall RTL block diagram</text>
+<text x="1020" y="52" font-size="13.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">128 x 128 x 4-bit image, 1 pixel/clock, 0 DSP, no CPU. Every block is labelled instance_name : module_name #(parameters) exactly as in the RTL. Bit widths for IMG_WIDTH = IMG_HEIGHT = 128.</text>
+<g transform="translate(40,0)">
+<rect x="110" y="66" width="1780" height="1270" rx="6" fill="#fbfbfb" stroke="#111" stroke-width="1.6"/>
+<text x="118" y="87" font-size="16" font-weight="bold" fill="#111">traffic_sign_top  (top module, no instance name)</text>
+<polyline points="-26,122 110,122" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="-26" y="115" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">clk</text>
+<polyline points="-26,150 110,150" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="-26" y="143" font-size="12" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">reset</text>
+<text x="-26" y="166" font-size="9.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">(async, active-high)</text>
+<polyline points="-26,194 110,194" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="-30" y="187" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">edge_threshold[4:0]</text>
+<text x="-26" y="210" font-size="9.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">(approved value: 3)</text>
+<rect x="140" y="98" width="1720" height="595" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="148" y="119" font-size="16" font-weight="bold" fill="#2f6db3">s1 : stage1_top</text>
+<text x="300" y="119" font-size="14" fill="#2f6db3" text-anchor="start" font-weight="normal" xml:space="preserve">(Stage 1: status management + approximate edge detection)</text>
+<rect x="165" y="140" width="300" height="335" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="173" y="159" font-size="14" font-weight="bold" fill="#111">fsm : accelerator_fsm</text>
+<text x="173" y="174" font-size="11.0" fill="#7a3e00" font-family="Consolas, monospace">master FSM, 1 instance</text>
+<text x="175" y="197" font-size="11.5" fill="#222" xml:space="preserve">Status management (master FSM):</text>
+<text x="175" y="214" font-size="11.5" fill="#222" xml:space="preserve">  IDLE -&gt; PREFILL (rows 0-1) -&gt; COMPUTE</text>
+<text x="175" y="230" font-size="11.5" fill="#222" xml:space="preserve">  -&gt; FLUSH -&gt; DONE (1 frame per reset)</text>
+<text x="175" y="247" font-size="11.5" fill="#222" xml:space="preserve">Read address counter rd_addr[13:0]</text>
+<text x="175" y="263" font-size="11.5" fill="#222" xml:space="preserve">  (+1 per pixel, no y*W multiplier)</text>
+<text x="175" y="280" font-size="11.5" fill="#222" xml:space="preserve">Coordinate counters (x, y): x_cnt, y_cnt</text>
+<text x="175" y="296" font-size="11.5" fill="#222" xml:space="preserve">  [6:0] = pixel being read (outputs,</text>
+<text x="175" y="313" font-size="11.5" fill="#222" xml:space="preserve">  not used downstream: edge_x / edge_y</text>
+<text x="175" y="329" font-size="11.5" fill="#222" xml:space="preserve">  come from counters in the pipeline)</text>
+<text x="175" y="346" font-size="11.5" fill="#222" xml:space="preserve">pix_valid = rd_en delayed 1 clock</text>
+<text x="175" y="362" font-size="11.5" fill="#222" xml:space="preserve">frame_end = 1-clock pulse, 1 clock</text>
+<text x="175" y="379" font-size="11.5" fill="#222" xml:space="preserve">  after edge_last (in FLUSH)</text>
+<text x="175" y="395" font-size="11.5" fill="#222" xml:space="preserve">acc_done: stage1_top output, unused</text>
+<rect x="165" y="520" width="300" height="150" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
+<text x="173" y="539" font-size="14" font-weight="bold" fill="#111">bram : image_bram</text>
+<text x="173" y="553" font-size="10.8" fill="#7a3e00" font-family="Consolas, monospace">#(DEPTH = 16384)</text>
+<text x="175" y="577" font-size="11.3" fill="#222" xml:space="preserve">16,384 x 4-bit, $readmemh(INIT_FILE),</text>
+<text x="175" y="593" font-size="11.3" fill="#222" xml:space="preserve">  raster order (addr = y*128 + x by counting)</text>
+<text x="175" y="609" font-size="11.3" fill="#222" xml:space="preserve">Synchronous read, latency 1 clock</text>
+<text x="175" y="625" font-size="11.3" fill="#222" xml:space="preserve">Inferred block RAM (expected 2 x RAMB36;</text>
+<text x="175" y="642" font-size="11.3" fill="#222" xml:space="preserve">  Vivado synthesis not run yet)</text>
+<polyline points="235,475 235,520" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="242" y="500" font-size="11" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">rd_en</text>
+<polyline points="345,475 345,520" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="352" y="500" font-size="11" fill="#1a1a1a" text-anchor="start" font-family="Consolas, monospace">rd_addr[13:0]</text>
+<rect x="505" y="132" width="1155" height="545" rx="6" fill="#f5f9ff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="513" y="151" font-size="14" font-weight="bold" fill="#2f6db3">edges : stage1_edge_pipeline</text>
+<text x="750" y="151" font-size="12.5" fill="#2f6db3" text-anchor="start" font-weight="normal" xml:space="preserve">(approximate multiplierless convolution engine path: Gaussian cross -&gt; gradient cross -&gt; threshold)</text>
+<rect x="520" y="172" width="240" height="305" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="528" y="190" font-size="13" font-weight="bold" fill="#111">win_gauss : LBuffer_WinGen</text>
+<text x="528" y="205" font-size="11" fill="#7a3e00" font-family="Consolas, monospace">#(IMG_WIDTH = 128)</text>
+<text x="528" y="220" font-size="11" fill="#7a3e00" font-family="Consolas, monospace">instance 1 of 2 (same module)</text>
+<rect x="530" y="238" width="220" height="122" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
+<text x="538" y="254" font-size="11" font-weight="bold" fill="#111">line_buffer_pool : line_buffer_pool</text>
+<text x="540" y="276" font-size="10.8" fill="#222" xml:space="preserve">lb1_inst, lb0_inst : line_buffer_ram</text>
+<text x="540" y="292" font-size="10.8" fill="#222" xml:space="preserve">  2 x (128 x 4-bit), #(DEPTH = 128)</text>
+<text x="540" y="308" font-size="10.8" fill="#222" xml:space="preserve">  inferred RAM (LUTRAM or SRL)</text>
+<text x="540" y="324" font-size="10.8" fill="#222" xml:space="preserve">rows i-2, i-1, i aligned per column</text>
+<text x="540" y="340" font-size="10.8" fill="#222" xml:space="preserve">latency 2 clocks</text>
+<rect x="530" y="372" width="220" height="95" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="538" y="388" font-size="11" font-weight="bold" fill="#111">window_generator_3x3 :</text>
+<text x="538" y="403" font-size="11" fill="#111" font-family="Consolas, monospace">  window_generator_3x3</text>
+<text x="540" y="425" font-size="10.6" fill="#222" xml:space="preserve">3 x 3 shift register grid, p00 .. p22 [3:0]</text>
+<text x="540" y="441" font-size="10.6" fill="#222" xml:space="preserve">win_valid = in_valid delayed 3 (in wrapper)</text>
+<polyline points="640,360 640,372" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="520" y="497" width="240" height="165" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="528" y="514" font-size="12" font-weight="bold" fill="#111">Coordinate counters (ax, ay)</text>
+<text x="530" y="536" font-size="10.8" fill="#222" xml:space="preserve">logic inside stage1_edge_pipeline</text>
+<text x="530" y="552" font-size="10.8" fill="#222" xml:space="preserve">count a_valid, wrap at 127 (7-bit each)</text>
+<text x="530" y="568" font-size="10.8" fill="#222" xml:space="preserve">full-window mask:</text>
+<text x="530" y="584" font-size="10.8" fill="#222" xml:space="preserve">  a_full = a_valid &amp;&amp; ax &gt;= 2 &amp;&amp; ay &gt;= 2</text>
+<text x="530" y="599" font-size="10.8" fill="#222" xml:space="preserve">window centre = (ax-1, ay-1)</text>
+<text x="530" y="615" font-size="10.8" fill="#222" xml:space="preserve">  -&gt; Gaussian valid at x, y = 1 .. 126</text>
+<polyline points="640,477 640,497" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="646" y="490" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">a_valid (win_valid)</text>
+<rect x="805" y="172" width="225" height="305" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="813" y="189" font-size="12.5" font-weight="bold" fill="#111">gauss : Convolution_Engine</text>
+<text x="813" y="204" font-size="10.5" fill="#7a3e00" font-family="Consolas, monospace">#(DATA_WIDTH = 4)</text>
+<text x="815" y="227" font-size="11" fill="#222" xml:space="preserve">Gaussian cross, shift-add only:</text>
+<text x="815" y="243" font-size="11" fill="#222" xml:space="preserve">  s = (p11 &lt;&lt; 2) + p01</text>
+<text x="815" y="259" font-size="11" fill="#222" xml:space="preserve">      + p10 + p12 + p21</text>
+<text x="815" y="275" font-size="11" fill="#222" xml:space="preserve">  g = (s + 4) &gt;&gt; 3  (0 .. 15)</text>
+<text x="815" y="291" font-size="11" fill="#222" xml:space="preserve">  max (120+4)&gt;&gt;3 = 15:</text>
+<text x="815" y="307" font-size="11" fill="#222" xml:space="preserve">  no saturation needed</text>
+<text x="815" y="323" font-size="11" fill="#222" xml:space="preserve">uses 5 of 9 window pixels</text>
+<text x="815" y="339" font-size="11" fill="#222" xml:space="preserve">2 pipeline stages, 0 multipliers</text>
+<text x="815" y="355" font-size="11" fill="#222" xml:space="preserve">out_x/out_y (g_x, g_y) pass</text>
+<text x="815" y="371" font-size="11" fill="#222" xml:space="preserve">  through, unused downstream</text>
+<polyline points="760,265 805,265" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="763" y="232" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">p01,p10,</text>
+<text x="763" y="243" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">p11,p12,</text>
+<text x="763" y="254" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">p21</text>
+<polyline points="760,600 917,600 917,477" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="766" y="593" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">a_full, (ax-1, ay-1)</text>
+<rect x="1085" y="172" width="240" height="305" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="1093" y="190" font-size="13" font-weight="bold" fill="#111">win_grad : LBuffer_WinGen</text>
+<text x="1093" y="205" font-size="11" fill="#7a3e00" font-family="Consolas, monospace">#(IMG_WIDTH = 126)</text>
+<text x="1093" y="220" font-size="11" fill="#7a3e00" font-family="Consolas, monospace">instance 2 of 2 (same module)</text>
+<rect x="1095" y="238" width="220" height="122" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.6"/>
+<text x="1103" y="254" font-size="11" font-weight="bold" fill="#111">line_buffer_pool : line_buffer_pool</text>
+<text x="1105" y="276" font-size="10.8" fill="#222" xml:space="preserve">lb1_inst, lb0_inst : line_buffer_ram</text>
+<text x="1105" y="292" font-size="10.8" fill="#222" xml:space="preserve">  2 x (126 x 4-bit), #(DEPTH = 126)</text>
+<text x="1105" y="308" font-size="10.8" fill="#222" xml:space="preserve">  inferred RAM (LUTRAM or SRL)</text>
+<text x="1105" y="324" font-size="10.8" fill="#222" xml:space="preserve">input = Gaussian image 126 x 126</text>
+<text x="1105" y="340" font-size="10.8" fill="#222" xml:space="preserve">latency 2 clocks</text>
+<rect x="1095" y="372" width="220" height="95" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="1103" y="388" font-size="11" font-weight="bold" fill="#111">window_generator_3x3 :</text>
+<text x="1103" y="403" font-size="11" fill="#111" font-family="Consolas, monospace">  window_generator_3x3</text>
+<text x="1105" y="425" font-size="10.6" fill="#222" xml:space="preserve">3 x 3 shift register grid, p00 .. p22 [3:0]</text>
+<text x="1105" y="441" font-size="10.6" fill="#222" xml:space="preserve">win_valid = in_valid delayed 3 (in wrapper)</text>
+<polyline points="1205,360 1205,372" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<rect x="1085" y="497" width="240" height="165" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="1093" y="514" font-size="12" font-weight="bold" fill="#111">Coordinate counters (bx, by)</text>
+<text x="1095" y="536" font-size="10.8" fill="#222" xml:space="preserve">logic inside stage1_edge_pipeline</text>
+<text x="1095" y="552" font-size="10.8" fill="#222" xml:space="preserve">count b_valid, wrap at 125 (7-bit each)</text>
+<text x="1095" y="568" font-size="10.8" fill="#222" xml:space="preserve">full-window mask:</text>
+<text x="1095" y="584" font-size="10.8" fill="#222" xml:space="preserve">  b_full = b_valid &amp;&amp; bx &gt;= 2 &amp;&amp; by &gt;= 2</text>
+<text x="1095" y="599" font-size="10.8" fill="#222" xml:space="preserve">centre in Gaussian image (bx-1, by-1)</text>
+<text x="1095" y="615" font-size="10.8" fill="#222" xml:space="preserve">  = (bx, by) in the original image</text>
+<polyline points="1205,477 1205,497" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1211" y="490" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">b_valid (win_valid)</text>
+<polyline points="1030,265 1085,265" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1034" y="232" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">g_valid,</text>
+<text x="1034" y="243" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">g_pixel</text>
+<text x="1034" y="254" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">[3:0]</text>
+<rect x="1370" y="172" width="270" height="305" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="1378" y="189" font-size="12.5" font-weight="bold" fill="#111">grad : gradient_cross_engine</text>
+<text x="1378" y="204" font-size="10.5" fill="#7a3e00" font-family="Consolas, monospace">#(DATA_WIDTH = 4)</text>
+<text x="1380" y="227" font-size="11" fill="#222" xml:space="preserve">d = |p12 - p10| + |p21 - p01|</text>
+<text x="1380" y="243" font-size="11" fill="#222" xml:space="preserve">  (L1 gradient, 0 .. 30, 5-bit)</text>
+<text x="1380" y="259" font-size="11" fill="#222" xml:space="preserve">  |a-b| by compare + subtract</text>
+<text x="1380" y="275" font-size="11" fill="#222" xml:space="preserve">edge_pixel = (d &gt;= edge_threshold)</text>
+<text x="1380" y="291" font-size="11" fill="#222" xml:space="preserve">  1-bit, threshold port 0 .. 31</text>
+<text x="1380" y="307" font-size="11" fill="#222" xml:space="preserve">2 pipeline stages, 0 multipliers</text>
+<text x="1380" y="323" font-size="11" fill="#222" xml:space="preserve">grad_mag[4:0] = d (debug output,</text>
+<text x="1380" y="339" font-size="11" fill="#222" xml:space="preserve">  not used by Stage 2)</text>
+<polyline points="1325,265 1370,265" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1328" y="232" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">p01,p10,</text>
+<text x="1328" y="243" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">p12,p21</text>
+<text x="1328" y="254" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">[3:0]</text>
+<polyline points="1325,600 1505,600 1505,477" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1331" y="593" font-size="10" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">b_full, (bx, by)</text>
+<polyline points="110,194 128,194 128,93 1600,93" fill="none" stroke="#555" stroke-width="1.3" stroke-dasharray="5,3"/>
+<polyline points="1600,93 1600,172" fill="none" stroke="#555" stroke-width="1.3" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+<text x="1606" y="165" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">edge_threshold[4:0]</text>
+<polyline points="465,265 520,265" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="469" y="257" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">pix_valid</text>
+<polyline points="465,600 490,600 490,320 520,320" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="469" y="592" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">pixel</text>
+<text x="469" y="615" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">[3:0]</text>
+<rect x="1680" y="497" width="165" height="165" rx="6" fill="#ffffff" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="1688" y="514" font-size="12.5" font-weight="bold" fill="#111">edge_last detect</text>
+<text x="1690" y="537" font-size="11.3" fill="#222" xml:space="preserve">logic in stage1_top:</text>
+<text x="1690" y="554" font-size="11.3" fill="#222" xml:space="preserve">edge_valid &amp;&amp;</text>
+<text x="1690" y="570" font-size="11.3" fill="#222" xml:space="preserve">edge_x == 125 &amp;&amp;</text>
+<text x="1690" y="586" font-size="11.3" fill="#222" xml:space="preserve">edge_y == 125</text>
+<text x="1690" y="602" font-size="11.3" fill="#222" xml:space="preserve">(last edge pixel)</text>
+<polyline points="1640,330 1762,330 1762,497" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<circle cx="1762" cy="330" r="3.5" fill="#b03a2e"/>
+<text x="1650" y="301" font-size="10.5" fill="#b03a2e" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">edge_valid, edge_pixel,</text>
+<text x="1650" y="315" font-size="10.5" fill="#b03a2e" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">edge_x[6:0], edge_y[6:0]</text>
+<polyline points="1762,662 1762,684 152,684 152,300" fill="none" stroke="#1a1a1a" stroke-width="1.6"/>
 <polyline points="152,300 165,300" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="900" y="643" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">edge_last (last edge pixel of the frame)</text>
-<rect x="140" y="690" width="1620" height="550" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="148" y="711" font-size="16" font-weight="bold" fill="#2e8b57">stage2_top  (Stage 2: parallel shape recognition, one pass, no frame buffer)</text>
-<polyline points="1655,320 1745,320 1745,672 180,672 180,1000" fill="none" stroke="#b03a2e" stroke-width="2.6"/>
-<text x="1000" y="667" font-size="12" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, monospace">edge stream: edge_valid, edge_pixel, edge_x[6:0], edge_y[6:0]  (x, y = 2..125, 124 x 124, raster)</text>
-<polyline points="180,810 205,810" fill="none" stroke="#b03a2e" stroke-width="2.4" marker-end="url(#arr)"/>
-<polyline points="180,1000 205,1000" fill="none" stroke="#b03a2e" stroke-width="2.4" marker-end="url(#arr)"/>
-<rect x="205" y="730" width="470" height="205" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="213" y="749" font-size="14" font-weight="bold" fill="#111">integral_projection_unit  (ipu)</text>
-<text x="215" y="768" font-size="12" fill="#222">row counter row_cnt[7:0]  -&gt; P_H[y] written at row end</text>
-<text x="215" y="785" font-size="12" fill="#222">P_H[0..127] x 8-bit  (LUTRAM)</text>
-<text x="215" y="802" font-size="12" fill="#222">P_V[0..127] x 8-bit  (LUTRAM, read-modify-write per pixel;</text>
-<text x="215" y="819" font-size="12" fill="#222">   first valid row overwrites, so no clearing needed)</text>
-<text x="215" y="836" font-size="12" fill="#222">max_ph, max_pv [7:0]  (comparator + register)</text>
-<text x="215" y="853" font-size="12" fill="#222">async read ports: ph_out = P_H[rd_row], pv_out = P_V[rd_col]</text>
-<rect x="205" y="950" width="470" height="255" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="213" y="969" font-size="14" font-weight="bold" fill="#111">multiplierless_extent_unit  (meu)</text>
-<text x="215" y="988" font-size="12" fill="#222">row latches: row_l, row_r [6:0], row_has</text>
-<text x="215" y="1005" font-size="12" fill="#222">RL[0..127], RR[0..127] x 7-bit, HAS[0..127] x 1-bit</text>
-<text x="215" y="1022" font-size="12" fill="#222">   (LUTRAM, written at row end)</text>
-<text x="215" y="1039" font-size="12" fill="#222">async read: rl_out, rr_out, has_out at rd_row</text>
-<text x="215" y="1056" font-size="12" fill="#222">global box Xmin/Xmax/Ymin/Ymax [6:0], N_pixels[14:0]</text>
-<text x="215" y="1073" font-size="12" fill="#222">   (comparators + counter; debug only, not used</text>
-<text x="215" y="1090" font-size="12" fill="#222">    by the decision tree)</text>
-<rect x="850" y="720" width="760" height="495" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="858" y="739" font-size="14" font-weight="bold" fill="#111">hardware_shape_decision  (hsd)</text>
-<rect x="870" y="755" width="230" height="440" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="878" y="773" font-size="13" font-weight="bold" fill="#111">Control FSM</text>
-<text x="880" y="791" font-size="11.5" fill="#222">S_IDLE   wait start (frame_end)</text>
-<text x="880" y="808" font-size="11.5" fill="#222">S_LO     scan y0 / x0 upward</text>
-<text x="880" y="824" font-size="11.5" fill="#222">S_HI     scan y1 / x1 downward</text>
-<text x="880" y="841" font-size="11.5" fill="#222">S_CHECK  size + aspect</text>
-<text x="880" y="857" font-size="11.5" fill="#222">S_SAMPLE 4 x 5 row reads</text>
-<text x="880" y="874" font-size="11.5" fill="#222">S_DECIDE comparator chain</text>
-<text x="880" y="890" font-size="11.5" fill="#222">S_DONE   hold result</text>
-<text x="880" y="907" font-size="11.5" fill="#222"></text>
-<text x="880" y="923" font-size="11.5" fill="#222">1 array address / clock</text>
-<text x="880" y="940" font-size="11.5" fill="#222">about 38 clocks after frame_end</text>
-<text x="880" y="956" font-size="11.5" fill="#222">(worst case about 272)</text>
-<text x="880" y="973" font-size="11.5" fill="#222"></text>
-<text x="880" y="989" font-size="11.5" fill="#222">rd_row[6:0] = y0 / y1 / y_smp</text>
-<text x="880" y="1006" font-size="11.5" fill="#222">rd_col[6:0] = x0 / x1</text>
-<rect x="1120" y="755" width="470" height="95" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="1128" y="772" font-size="12.5" font-weight="bold" fill="#111">Background trimming (integral projection)</text>
-<text x="1130" y="790" font-size="11.3" fill="#222">thr = max(1, max &gt;&gt; 3); y0, y1 = first / last row P_H &gt;= thr_h</text>
-<text x="1130" y="807" font-size="11.3" fill="#222">x0, x1 = first / last column P_V &gt;= thr_v</text>
-<text x="1130" y="823" font-size="11.3" fill="#222">W = x1 - x0 + 1, H = y1 - y0 + 1  (8-bit)</text>
-<rect x="1120" y="860" width="470" height="80" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="1128" y="877" font-size="12.5" font-weight="bold" fill="#111">Size / aspect check</text>
-<text x="1130" y="895" font-size="11.3" fill="#222">no edge, W &lt; 16 or H &lt; 16  -&gt; 000 none</text>
-<text x="1130" y="912" font-size="11.3" fill="#222">W &gt; (H &lt;&lt; 1) or H &gt; (W &lt;&lt; 1)  -&gt; 111 uncertain</text>
-<rect x="1120" y="950" width="470" height="105" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="1128" y="967" font-size="12.5" font-weight="bold" fill="#111">Row-width sampler</text>
-<text x="1130" y="985" font-size="11.3" fill="#222">rows y0 + (H &gt;&gt; 4), (H &gt;&gt; 3), (H &gt;&gt; 2), (H &gt;&gt; 1), each +-2 rows</text>
-<text x="1130" y="1002" font-size="11.3" fill="#222">width = min(RR, x1) - max(RL, x0) + 1  (0 if no edge)</text>
-<text x="1130" y="1018" font-size="11.3" fill="#222">r1, r2, r4, r8 = max width per sample  [7:0]</text>
-<rect x="1120" y="1065" width="470" height="140" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
-<text x="1128" y="1082" font-size="12.5" font-weight="bold" fill="#111">Decision tree (shift-add comparators)</text>
-<text x="1130" y="1100" font-size="11.3" fill="#222">(r8 &lt;&lt; 4) &lt;  13W  -&gt; 001 triangle</text>
-<text x="1130" y="1117" font-size="11.3" fill="#222">(r1 &lt;&lt; 4) &gt;= 11W  -&gt; 011 square / rectangle</text>
-<text x="1130" y="1133" font-size="11.3" fill="#222">(r2 &lt;&lt; 4) &lt;   7W  -&gt; 100 diamond</text>
-<text x="1130" y="1149" font-size="11.3" fill="#222">(r4 &lt;&lt; 4) &lt;  14W  -&gt; 101 octagon,  else 010 circle</text>
-<text x="1130" y="1165" font-size="11.3" fill="#222">qW = sum of (W &lt;&lt; b) for set bits of q (13-bit, no *)</text>
-<polyline points="1355,850 1355,860" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<polyline points="1355,940 1355,950" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<polyline points="1355,1055 1355,1065" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<polyline points="675,770 870,770" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="683" y="763" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">max_ph, max_pv [7:0]</text>
-<polyline points="675,805 870,805" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="683" y="798" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">ph_out, pv_out [7:0]</text>
-<polyline points="870,845 675,845" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="683" y="838" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">rd_row[6:0], rd_col[6:0]</text>
-<polyline points="675,1020 870,1020" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="683" y="1013" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">rl/rr_out[6:0], has_out</text>
-<polyline points="870,1060 675,1060" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="683" y="1053" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">rd_row[6:0] (shared)</text>
-<polyline points="165,420 132,420 132,1228 985,1228" fill="none" stroke="#6a1b9a" stroke-width="1.8"/>
-<polyline points="985,1228 985,1195" fill="none" stroke="#6a1b9a" stroke-width="1.8" marker-end="url(#arr)"/>
-<text x="128" y="820" font-size="11.5" fill="#6a1b9a" text-anchor="middle" font-family="Consolas, monospace" transform="rotate(-90 128 820)">frame_end</text>
-<text x="700" y="1223" font-size="11.5" fill="#6a1b9a" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">frame_end -&gt; start</text>
-<polyline points="165,380 122,380 122,1252 1840,1252" fill="none" stroke="#555" stroke-width="1.3" stroke-dasharray="5,3"/>
-<polyline points="1840,1252 1870,1252" fill="none" stroke="#555" stroke-width="1.3" marker-end="url(#arr)"/>
-<text x="118" y="560" font-size="11" fill="#555" text-anchor="middle" font-family="Consolas, monospace" transform="rotate(-90 118 560)">acc_busy</text>
-<text x="1798" y="1246" font-size="11.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">acc_busy</text>
-<polyline points="1610,1100 1870,1100" fill="none" stroke="#1a1a1a" stroke-width="2" marker-end="url(#arr)"/>
-<text x="1620" y="1093" font-size="12" fill="#222" text-anchor="start" font-weight="bold" font-family="Consolas, monospace">shape_class[2:0]</text>
-<polyline points="1610,1140 1870,1140" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="1620" y="1133" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">class_valid (pulse)</text>
-<polyline points="1610,1180 1870,1180" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
-<text x="1620" y="1173" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace">decision_done</text>
-<rect x="1625" y="735" width="130" height="190" fill="#ffffff" stroke="#999"/>
-<text x="1633" y="753" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold">Legend</text>
-<rect x="1633" y="765" width="22" height="14" fill="#fff3d6" stroke="#b8860b"/>
-<text x="1661" y="777" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal">memory</text>
-<rect x="1633" y="787" width="22" height="14" fill="#ffffff" stroke="#2e8b57"/>
-<text x="1661" y="799" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal">logic</text>
-<line x1="1633" y1="821" x2="1655" y2="821" stroke="#b03a2e" stroke-width="2.6"/>
-<text x="1661" y="825" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal">edge stream</text>
-<line x1="1633" y1="843" x2="1655" y2="843" stroke="#6a1b9a" stroke-width="2"/>
-<text x="1661" y="847" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal">control</text>
-<line x1="1633" y1="865" x2="1655" y2="865" stroke="#555" stroke-dasharray="5,3"/>
-<text x="1661" y="869" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal">config/status</text>
-<text x="1633" y="893" font-size="11" fill="#222" text-anchor="start" font-weight="normal">Codes 110: reserved</text>
-<text x="1633" y="911" font-size="11" fill="#222" text-anchor="start" font-weight="normal">Async active-high reset</text>
+<text x="1000" y="680" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">edge_last</text>
+<rect x="140" y="733" width="1720" height="580" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="148" y="754" font-size="16" font-weight="bold" fill="#2e8b57">s2 : stage2_top</text>
+<text x="300" y="754" font-size="14" fill="#2e8b57" text-anchor="start" font-weight="normal" xml:space="preserve">(Stage 2: parallel shape recognition, one pass over the edge stream, no frame buffer)</text>
+<polyline points="1762,330 1875,330 1875,712 180,712 180,1080" fill="none" stroke="#b03a2e" stroke-width="2.6"/>
+<text x="1010" y="707" font-size="12" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">edge stream: edge_valid, edge_pixel, edge_x[6:0], edge_y[6:0]   (x, y = 2 .. 125, 124 x 124 = 15,376 pixels/frame, raster order)</text>
+<polyline points="180,870 205,870" fill="none" stroke="#b03a2e" stroke-width="2.4" marker-end="url(#arr)"/>
+<circle cx="180" cy="870" r="3.5" fill="#b03a2e"/>
+<polyline points="180,1080 205,1080" fill="none" stroke="#b03a2e" stroke-width="2.4" marker-end="url(#arr)"/>
+<rect x="205" y="775" width="500" height="225" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="213" y="794" font-size="14" font-weight="bold" fill="#111">ipu : integral_projection_unit</text>
+<text x="213" y="809" font-size="11.3" fill="#7a3e00" font-family="Consolas, monospace">#(CNT_WIDTH = 8)</text>
+<text x="215" y="833" font-size="11.8" fill="#222" xml:space="preserve">row_cnt[7:0]: edges in current row; P_H[y] written at x = 125</text>
+<text x="215" y="849" font-size="11.8" fill="#222" xml:space="preserve">P_H[0..127] x 8-bit (LUTRAM; rows 2 .. 125 used)</text>
+<text x="215" y="866" font-size="11.8" fill="#222" xml:space="preserve">P_V[0..127] x 8-bit (LUTRAM, read-add-write per pixel;</text>
+<text x="215" y="883" font-size="11.8" fill="#222" xml:space="preserve">   row y = 2 overwrites, so no clearing needed)</text>
+<text x="215" y="900" font-size="11.8" fill="#222" xml:space="preserve">max_ph, max_pv [7:0]: running maximum (comparators)</text>
+<text x="215" y="917" font-size="11.8" fill="#222" xml:space="preserve">async read: ph_out = P_H[rd_row], pv_out = P_V[rd_col]</text>
+<text x="215" y="933" font-size="11.8" fill="#222" xml:space="preserve">adders + comparators only, 0 DSP</text>
+<rect x="205" y="1020" width="500" height="270" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="213" y="1039" font-size="14" font-weight="bold" fill="#111">meu : multiplierless_extent_unit</text>
+<text x="215" y="1062" font-size="11.8" fill="#222" xml:space="preserve">row latches row_l, row_r [6:0], row_has</text>
+<text x="215" y="1079" font-size="11.8" fill="#222" xml:space="preserve">RL[0..127], RR[0..127] x 7-bit, HAS[0..127] x 1-bit</text>
+<text x="215" y="1096" font-size="11.8" fill="#222" xml:space="preserve">   (LUTRAM, written at x = 125: first / last edge x of row y)</text>
+<text x="215" y="1113" font-size="11.8" fill="#222" xml:space="preserve">async read: rl_out, rr_out, has_out = RL/RR/HAS[rd_row]</text>
+<text x="215" y="1129" font-size="11.8" fill="#222" xml:space="preserve">global box x_min, x_max, y_min, y_max [6:0]</text>
+<text x="215" y="1146" font-size="11.8" fill="#222" xml:space="preserve">   and n_pixels[14:0] (comparators + counter):</text>
+<text x="215" y="1163" font-size="11.8" fill="#222" xml:space="preserve">   outputs left unconnected in stage2_top (debug only,</text>
+<text x="215" y="1180" font-size="11.8" fill="#222" xml:space="preserve">   not used by the decision tree; a flattening synthesis</text>
+<text x="215" y="1197" font-size="11.8" fill="#222" xml:space="preserve">   such as the Vivado default can remove them)</text>
+<text x="215" y="1213" font-size="11.8" fill="#222" xml:space="preserve">comparators + counters only, 0 DSP</text>
+<rect x="880" y="765" width="790" height="530" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="888" y="784" font-size="14" font-weight="bold" fill="#111">hsd : hardware_shape_decision</text>
+<text x="1130" y="784" font-size="11" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">#(TRIM_SHIFT = 3, MIN_SIZE = 16, Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)</text>
+<rect x="898" y="800" width="245" height="478" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="906" y="817" font-size="12.5" font-weight="bold" fill="#111">Control FSM (inside hsd)</text>
+<text x="908" y="840" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_IDLE   wait start = frame_end;</text>
+<text x="908" y="855" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">         max_ph == 0 -&gt; 000 none</text>
+<text x="908" y="871" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_LO     y0, x0 count up from 2</text>
+<text x="908" y="886" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">         (first row / column &gt;= thr)</text>
+<text x="908" y="902" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_HI     y1, x1 count down from 125</text>
+<text x="908" y="917" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">         (last row / column &gt;= thr)</text>
+<text x="908" y="933" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_CHECK  size + aspect test</text>
+<text x="908" y="948" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_SAMPLE 4 sample rows x 5 reads</text>
+<text x="908" y="964" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_DECIDE comparator chain</text>
+<text x="908" y="979" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">S_DONE   hold result until reset</text>
+<text x="908" y="995" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace"></text>
+<text x="908" y="1010" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">one array address per clock</text>
+<text x="908" y="1026" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">rows and columns scanned together</text>
+<text x="908" y="1041" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">rd_row[6:0] = y0 / y1 / y_smp</text>
+<text x="908" y="1057" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">rd_col[6:0] = x0 / x1</text>
+<text x="908" y="1072" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace"></text>
+<text x="908" y="1088" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">frame_end -&gt; class_valid:</text>
+<text x="908" y="1103" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  24 .. 70 clocks (mean 38) on</text>
+<text x="908" y="1119" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  the 40-image set; worst case</text>
+<text x="908" y="1134" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  about 272 clocks</text>
+<rect x="1160" y="800" width="490" height="92" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1168" y="817" font-size="12.5" font-weight="bold" fill="#111">1. Background trimming (integral projection)</text>
+<text x="1170" y="840" font-size="11.2" fill="#222" xml:space="preserve">thr_h = max(1, max_ph &gt;&gt; 3), thr_v = max(1, max_pv &gt;&gt; 3)</text>
+<text x="1170" y="856" font-size="11.2" fill="#222" xml:space="preserve">y0 / y1 = first / last row with P_H &gt;= thr_h; x0 / x1 same with P_V</text>
+<text x="1170" y="873" font-size="11.2" fill="#222" xml:space="preserve">W = x1 - x0 + 1, H = y1 - y0 + 1  [7:0]</text>
+<rect x="1160" y="902" width="490" height="76" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1168" y="919" font-size="12.5" font-weight="bold" fill="#111">2. Size / aspect check</text>
+<text x="1170" y="942" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">W &lt; 16 or H &lt; 16                     -&gt; 000 none</text>
+<text x="1170" y="958" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">W &gt; (H &lt;&lt; 1) or H &gt; (W &lt;&lt; 1)         -&gt; 111 uncertain</text>
+<rect x="1160" y="988" width="490" height="112" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1168" y="1005" font-size="12.5" font-weight="bold" fill="#111">3. Row-width sampler (reads RL / RR / HAS)</text>
+<text x="1170" y="1028" font-size="11.2" fill="#222" xml:space="preserve">centre rows yc = y0 + (H &gt;&gt; 4), (H &gt;&gt; 3), (H &gt;&gt; 2), (H &gt;&gt; 1)</text>
+<text x="1170" y="1044" font-size="11.2" fill="#222" xml:space="preserve">each yc - 2 .. yc + 2, clamped to [y0, y1] (5 reads)</text>
+<text x="1170" y="1061" font-size="11.2" fill="#222" xml:space="preserve">width = min(RR, x1) - max(RL, x0) + 1  (0 if no edge)</text>
+<text x="1170" y="1077" font-size="11.2" fill="#222" xml:space="preserve">r1, r2, r4, r8 [7:0] = max width of each group of 5</text>
+<rect x="1160" y="1110" width="490" height="168" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="1168" y="1127" font-size="12.5" font-weight="bold" fill="#111">4. Decision tree (first true condition wins)</text>
+<text x="1170" y="1150" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">(r8 &lt;&lt; 4) &lt;  13W  (r8/W &lt; 13/16)   -&gt; 001 triangle</text>
+<text x="1170" y="1166" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">(r1 &lt;&lt; 4) &gt;= 11W  (r1/W &gt;= 11/16)  -&gt; 011 square / rectangle</text>
+<text x="1170" y="1182" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">(r2 &lt;&lt; 4) &lt;   7W  (r2/W &lt; 7/16)    -&gt; 100 diamond</text>
+<text x="1170" y="1198" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">(r4 &lt;&lt; 4) &lt;  14W  (r4/W &lt; 14/16)   -&gt; 101 octagon</text>
+<text x="1170" y="1214" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">otherwise                          -&gt; 010 circle</text>
+<text x="1170" y="1230" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">qW = sum of (W &lt;&lt; b) for each set bit b of q (13-bit),</text>
+<text x="1170" y="1246" font-size="11" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  so no '*' or '/': shifts, adders, comparators only</text>
+<polyline points="1405,892 1405,902" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1405,978 1405,988" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="1405,1100 1405,1110" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<polyline points="705,815 898,815" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="712" y="808" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">max_ph, max_pv [7:0]</text>
+<polyline points="705,855 898,855" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="712" y="848" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">ph_out, pv_out [7:0]</text>
+<polyline points="898,895 705,895" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="712" y="888" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">rd_row[6:0], rd_col[6:0]</text>
+<polyline points="705,1085 898,1085" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="712" y="1078" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">rl_out, rr_out[6:0], has_out</text>
+<polyline points="898,1125 705,1125" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="712" y="1118" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">rd_row[6:0] (shared)</text>
+<polyline points="165,440 132,440 132,1302 1020,1302" fill="none" stroke="#6a1b9a" stroke-width="1.8"/>
+<polyline points="1020,1302 1020,1278" fill="none" stroke="#6a1b9a" stroke-width="1.8" marker-end="url(#arr)"/>
+<text x="160" y="1000" font-size="11.5" fill="#6a1b9a" text-anchor="middle" font-family="Consolas, monospace" transform="rotate(-90 160 1000)">frame_end (1-clock pulse)</text>
+<text x="760" y="1298" font-size="11.5" fill="#6a1b9a" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">frame_end -&gt; start</text>
+<polyline points="165,400 121,400 121,1322 1890,1322" fill="none" stroke="#555" stroke-width="1.3" stroke-dasharray="5,3"/>
+<polyline points="1890,1322 1975,1322" fill="none" stroke="#555" stroke-width="1.3" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+<text x="113" y="560" font-size="11" fill="#555" text-anchor="middle" font-family="Consolas, monospace" transform="rotate(-90 113 560)">acc_busy</text>
+<text x="1895" y="1316" font-size="11.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">acc_busy</text>
+<polyline points="1670,1170 1975,1170" fill="none" stroke="#1a1a1a" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="1680" y="1163" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" font-family="Consolas, monospace" xml:space="preserve">shape_class[2:0]</text>
+<polyline points="1670,1215 1975,1215" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1680" y="1208" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">class_valid (1-clock pulse)</text>
+<polyline points="1670,1258 1975,1258" fill="none" stroke="#1a1a1a" stroke-width="1.6" marker-end="url(#arr)"/>
+<text x="1680" y="1251" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">decision_done (held 1)</text>
+<rect x="1688" y="768" width="160" height="378" fill="#ffffff" stroke="#999"/>
+<text x="1696" y="786" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" xml:space="preserve">Legend</text>
+<text x="1696" y="804" font-size="11.5" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">inst : module</text>
+<text x="1696" y="819" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">= instance name :</text>
+<text x="1696" y="832" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">  module (definition)</text>
+<text x="1696" y="847" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">#(...) = parameters</text>
+<rect x="1696" y="858" width="22" height="14" fill="#fff3d6" stroke="#b8860b"/>
+<text x="1724" y="870" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">memory</text>
+<rect x="1696" y="878" width="22" height="14" fill="#ffffff" stroke="#2e8b57"/>
+<text x="1724" y="890" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">logic</text>
+<line x1="1696" y1="908" x2="1718" y2="908" stroke="#b03a2e" stroke-width="2.6"/>
+<text x="1724" y="912" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">edge stream</text>
+<line x1="1696" y1="928" x2="1718" y2="928" stroke="#6a1b9a" stroke-width="2"/>
+<text x="1724" y="932" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">control</text>
+<line x1="1696" y1="948" x2="1718" y2="948" stroke="#555" stroke-dasharray="5,3"/>
+<text x="1724" y="952" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">config / status</text>
+<circle cx="1707" cy="968" r="3.5" fill="#1a1a1a"/>
+<text x="1724" y="972" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">wire fan-out</text>
+<text x="1696" y="996" font-size="11.5" fill="#222" text-anchor="start" font-weight="bold" font-family="Consolas, monospace" xml:space="preserve">shape_class[2:0]</text>
+<text x="1700" y="1014" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">000 none</text>
+<text x="1700" y="1029" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">001 triangle</text>
+<text x="1700" y="1044" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">010 circle</text>
+<text x="1700" y="1059" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">011 square / rect</text>
+<text x="1700" y="1074" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">100 diamond</text>
+<text x="1700" y="1089" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">101 octagon</text>
+<text x="1700" y="1104" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">110 reserved</text>
+<text x="1700" y="1119" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">111 uncertain</text>
+<rect x="110" y="1352" width="860" height="325" rx="6" fill="#ffffff" stroke="#777" stroke-width="1.6"/>
+<text x="118" y="1371" font-size="14" font-weight="bold" fill="#111">Module hierarchy (instance : module), from the RTL</text>
+<text x="124" y="1394" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">traffic_sign_top</text>
+<text x="124" y="1409" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|- s1 : stage1_top</text>
+<text x="124" y="1424" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|  |- fsm : accelerator_fsm</text>
+<text x="124" y="1439" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|  |- bram : image_bram                    #(DEPTH = 16384)</text>
+<text x="124" y="1454" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|  '- edges : stage1_edge_pipeline</text>
+<text x="124" y="1470" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |- win_gauss : LBuffer_WinGen        #(IMG_WIDTH = 128)</text>
+<text x="124" y="1485" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |  |- line_buffer_pool : line_buffer_pool</text>
+<text x="124" y="1500" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |  |  '- lb1_inst, lb0_inst : line_buffer_ram   #(DEPTH = 128)</text>
+<text x="124" y="1515" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |  '- window_generator_3x3 : window_generator_3x3</text>
+<text x="124" y="1530" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |- gauss : Convolution_Engine</text>
+<text x="124" y="1546" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |- win_grad : LBuffer_WinGen         #(IMG_WIDTH = 126)   &lt;- same module, 2nd instance</text>
+<text x="124" y="1561" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     |  '- (same contents, line_buffer_ram #(DEPTH = 126))</text>
+<text x="124" y="1576" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">|     '- grad : gradient_cross_engine</text>
+<text x="124" y="1591" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">'- s2 : stage2_top</text>
+<text x="124" y="1606" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">   |- ipu : integral_projection_unit</text>
+<text x="124" y="1622" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">   |- meu : multiplierless_extent_unit</text>
+<text x="124" y="1637" font-size="11.3" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">   '- hsd : hardware_shape_decision</text>
+<text x="124" y="1668" font-size="11" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Instance count: LBuffer_WinGen, line_buffer_pool, window_generator_3x3 x 2; line_buffer_ram x 4; all other modules x 1.</text>
+<rect x="990" y="1352" width="900" height="325" rx="6" fill="#ffffff" stroke="#777" stroke-width="1.6"/>
+<text x="998" y="1371" font-size="14" font-weight="bold" fill="#111">Latency and timing (clock = 10 ns at 100 MHz)</text>
+<text x="1004" y="1394" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Per-stage register latency (clocks):</text>
+<text x="1004" y="1413" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  bram 1 (rd_en -&gt; pix_valid) | win_gauss 3 (line_buffer_pool 2 + window 1)</text>
+<text x="1004" y="1432" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  gauss 2 | win_grad 3 | grad 2   =&gt; pix_valid to edge_valid: 10 clocks</text>
+<text x="1004" y="1451" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  Window geometry: edge (x, y) needs pixel (x+2, y+2);</text>
+<text x="1004" y="1470" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  measured: pixel (4, 4) in -&gt; edge (2, 2) out = 10 clocks.</text>
+<text x="1004" y="1489" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Per frame: 16,384 pixels -&gt; 15,876 Gaussian (126 x 126) -&gt; 15,376 edge (124 x 124)</text>
+<text x="1004" y="1508" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Clock index after reset release (simulated):</text>
+<text x="1004" y="1527" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  first pix_valid 3, first edge_valid 529, last pixel 16,386,</text>
+<text x="1004" y="1546" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  last edge 16,396, frame_end pulse 16,397</text>
+<text x="1004" y="1565" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  frame_end -&gt; class_valid: 24 .. 70 (mean 38); worst case about 272</text>
+<text x="1004" y="1584" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  reset -&gt; class_valid: 16,421 .. 16,467 (mean 16,435) = about 164 us</text>
+<text x="1004" y="1603" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Stage 2 adds no stall: ipu and meu update in the same clock as each edge pixel.</text>
+<text x="1004" y="1622" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Source: Icarus Verilog 12 run of TestTrafficSignTop on the 40-image set</text>
+<text x="1004" y="1641" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  (34 / 40 correct, all 40 bit-exact vs golden model) and Test.hex probe.</text>
+</g>
 </svg>

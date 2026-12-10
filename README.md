@@ -43,7 +43,7 @@ Design goals: 1 pixel per clock, **0 DSP slices** (approximate, multiplierless, 
 
 ## Target architecture
 
-Detailed RTL block diagram (every sub-block, main signals and bit widths): [`docs/block_diagram.png`](docs/block_diagram.png) (vector: [`docs/block_diagram.svg`](docs/block_diagram.svg), regenerate with `python docs/gen_block_diagram.py`).
+Detailed RTL block diagram (every sub-block labelled `instance : module #(parameters)` as in the RTL, main signals, bit widths, module hierarchy and simulated latency; note that `LBuffer_WinGen` is one module instantiated twice, `win_gauss` with `IMG_WIDTH = 128` and `win_grad` with `IMG_WIDTH = 126`): [`docs/block_diagram.png`](docs/block_diagram.png) (vector: [`docs/block_diagram.svg`](docs/block_diagram.svg), regenerate with `python docs/gen_block_diagram.py`).
 
 ![Block diagram](docs/block_diagram.png)
 

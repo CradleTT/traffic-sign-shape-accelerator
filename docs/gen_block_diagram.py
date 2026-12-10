@@ -3,12 +3,17 @@
 
     python docs/gen_block_diagram.py            -> docs/block_diagram.svg
 
+Quy uoc tren so do: moi khoi ghi "ten_instance : ten_module #(tham so)" dung nhu trong RTL,
+de phan biet module (dinh nghia) va instance (ban sao duoc goi). Vi du LBuffer_WinGen la MOT module,
+duoc goi HAI lan trong stage1_edge_pipeline: win_gauss (IMG_WIDTH = 128) va win_grad (IMG_WIDTH = 126).
+
 Chi dung thu vien chuan. Muon co PNG: mo SVG bang trinh duyet / Inkscape roi xuat anh.
 """
 import os
 from xml.sax.saxutils import escape as esc
 
-W, H = 1900, 1300
+W, H = 2040, 1690
+OX = 40   # le trai cho nhan cong vao (toan bo so do dich phai OX)
 out = []
 
 
@@ -17,23 +22,31 @@ def add(s):
 
 
 def box(x, y, w, h, title, lines=(), fill="#ffffff", stroke="#333", tsize=15, lsize=12.5, rx=6, bold=True,
-        dash=None, title_color="#111", mono_from=None):
+        dash=None, title_color="#111", sub=(), sub_color=None, ssize=None, mono=False):
+    """Khoi chu nhat: title (dam) + cac dong sub (mono, mau) + cac dong noi dung."""
     d = ' stroke-dasharray="%s"' % dash if dash else ""
     add('<rect x="%d" y="%d" width="%d" height="%d" rx="%d" fill="%s" stroke="%s" stroke-width="1.6"%s/>'
         % (x, y, w, h, rx, fill, stroke, d))
     add('<text x="%d" y="%d" font-size="%s" font-weight="%s" fill="%s">%s</text>'
         % (x + 8, y + tsize + 5, tsize, "bold" if bold else "normal", title_color, esc(title)))
-    yy = y + tsize + 8 + lsize + 4
+    yy = y + tsize + 5
+    ss = ssize or max(lsize - 0.5, 10.5)
+    for s in sub:
+        yy += ss + 4
+        add('<text x="%d" y="%d" font-size="%s" fill="%s" font-family="Consolas, monospace">%s</text>'
+            % (x + 8, yy, ss, sub_color or title_color, esc(s)))
+    yy += 8 + lsize + 4 - (lsize + 5)
     for ln in lines:
-        add('<text x="%d" y="%d" font-size="%s" fill="#222">%s</text>' % (x + 10, yy, lsize, esc(ln)))
         yy += lsize + 5
+        f = ' font-family="Consolas, monospace"' if mono else ""
+        add('<text x="%d" y="%d" font-size="%s" fill="#222" xml:space="preserve"%s>%s</text>' % (x + 10, yy, lsize, f, esc(ln)))
 
 
-def arrow(pts, label=None, lx=None, ly=None, color="#1a1a1a", width=1.6, anchor="start", lsize=12, both=False):
+def arrow(pts, label=None, lx=None, ly=None, color="#1a1a1a", width=1.6, anchor="start", lsize=12, dash=None):
     p = " ".join("%d,%d" % q for q in pts)
-    m = ' marker-start="url(#arrs)"' if both else ""
+    d = ' stroke-dasharray="%s"' % dash if dash else ""
     add('<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" marker-end="url(#arr)"%s/>'
-        % (p, color, width, m))
+        % (p, color, width, d))
     if label:
         add('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="%s" font-family="Consolas, monospace">%s</text>'
             % (lx, ly, lsize, color, anchor, esc(label)))
@@ -53,291 +66,391 @@ def line(pts, color="#1a1a1a", width=1.6, dash=None):
 
 def text(x, y, s, size=12, anchor="start", color="#222", mono=True, weight="normal"):
     f = ' font-family="Consolas, monospace"' if mono else ""
-    add('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="%s" font-weight="%s"%s>%s</text>'
+    add('<text x="%d" y="%d" font-size="%s" fill="%s" text-anchor="%s" font-weight="%s"%s xml:space="preserve">%s</text>'
         % (x, y, size, color, anchor, weight, f, esc(s)))
+
+
+def dot(x, y, color="#1a1a1a", r=3.5):
+    add('<circle cx="%d" cy="%d" r="%s" fill="%s"/>' % (x, y, r, color))
 
 
 C1, C1S = "#eaf2fb", "#2f6db3"      # Stage 1
 C2, C2S = "#eaf7ee", "#2e8b57"      # Stage 2
-MEM = "#fff3d6"                     # khoi luu tru (BRAM / LUTRAM)
+MEM, MEMS = "#fff3d6", "#b8860b"    # khoi luu tru (BRAM / LUTRAM)
 BUS = "#b03a2e"                     # bus luong edge
+PUR = "#6a1b9a"                     # dieu khien
+GRY = "#555"                        # cau hinh / trang thai / debug
+INST = "#7a3e00"                    # mau ten instance
 
 add('<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" viewBox="0 0 %d %d" '
-    'font-family="Arial, Helvetica, sans-serif" xml:space="preserve">' % (W, H, W, H))
+    'font-family="Arial, Helvetica, sans-serif">' % (W, H, W, H))
 add('<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto">'
-    '<path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker>'
-    '<marker id="arrs" markerWidth="10" markerHeight="8" refX="1" refY="4" orient="auto">'
-    '<path d="M10,0 L0,4 L10,8 z" fill="context-stroke"/></marker></defs>')
+    '<path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>')
 add('<rect width="100%" height="100%" fill="#ffffff"/>')
-text(W // 2, 32, "Traffic Sign Shape Recognition Hardware Accelerator: overall block diagram (RTL)", 22,
+text(W // 2, 30, "Traffic Sign Shape Recognition Hardware Accelerator: overall RTL block diagram", 22,
      "middle", "#111", False, "bold")
-text(W // 2, 54, "128 x 128 x 4-bit image, 1 pixel/clock, 0 DSP, no CPU. Bit widths for IMG_WIDTH = IMG_HEIGHT = 128.",
+text(W // 2, 52, "128 x 128 x 4-bit image, 1 pixel/clock, 0 DSP, no CPU. Every block is labelled "
+     "instance_name : module_name #(parameters) exactly as in the RTL. Bit widths for IMG_WIDTH = IMG_HEIGHT = 128.",
      13.5, "middle", "#444", False)
+add('<g transform="translate(%d,0)">' % OX)
 
 # ---------------- traffic_sign_top ----------------
-box(110, 68, 1680, 1195, "traffic_sign_top", fill="#fbfbfb", stroke="#111", tsize=17)
-# Cong vao / ra cua top
-arrow([(20, 120), (110, 120)], "clk", 20, 113)
-arrow([(20, 150), (110, 150)], "reset", 20, 143)
-arrow([(20, 180), (110, 180)], "edge_threshold[4:0]", 14, 173, lsize=11)
+box(110, 66, 1780, 1270, "traffic_sign_top  (top module, no instance name)", fill="#fbfbfb", stroke="#111", tsize=16)
+# Cong vao cua top
+arrow([(-26, 122), (110, 122)], "clk", -26, 115)
+arrow([(-26, 150), (110, 150)], "reset", -26, 143)
+text(-26, 166, "(async, active-high)", 9.5, color=GRY)
+arrow([(-26, 194), (110, 194)], "edge_threshold[4:0]", -30, 187, lsize=10.5)
+text(-26, 210, "(approved value: 3)", 9.5, color=GRY)
 
 # ================= STAGE 1 =================
-box(140, 100, 1620, 560, "stage1_top  (Stage 1: status management + edge detection)", fill=C1, stroke=C1S,
-    tsize=16, title_color=C1S)
+box(140, 98, 1720, 595, "s1 : stage1_top", fill=C1, stroke=C1S, tsize=16, title_color=C1S)
+text(300, 119, "(Stage 1: status management + approximate edge detection)", 14, color=C1S, mono=False)
 
 # Master FSM
-box(165, 140, 280, 300, "accelerator_fsm  (master FSM)", [
-    "Status management:",
-    "  IDLE -> PREFILL -> COMPUTE",
-    "  -> FLUSH -> DONE (1 frame / reset)",
-    "Coordinate counters (x, y):",
-    "  x_cnt[6:0], y_cnt[6:0]",
+box(165, 140, 300, 335, "fsm : accelerator_fsm", [
+    "Status management (master FSM):",
+    "  IDLE -> PREFILL (rows 0-1) -> COMPUTE",
+    "  -> FLUSH -> DONE (1 frame per reset)",
     "Read address counter rd_addr[13:0]",
     "  (+1 per pixel, no y*W multiplier)",
+    "Coordinate counters (x, y): x_cnt, y_cnt",
+    "  [6:0] = pixel being read (outputs,",
+    "  not used downstream: edge_x / edge_y",
+    "  come from counters in the pipeline)",
     "pix_valid = rd_en delayed 1 clock",
-    "frame_end: 1-clock pulse after",
-    "  edge_last",
-], stroke=C1S)
+    "frame_end = 1-clock pulse, 1 clock",
+    "  after edge_last (in FLUSH)",
+    "acc_done: stage1_top output, unused",
+], sub=("master FSM, 1 instance",), sub_color=INST, stroke=C1S, tsize=14, lsize=11.5)
 
 # Image BRAM
-box(165, 495, 280, 140, "image_bram", [
-    "16,384 x 4-bit (block RAM, 2 x RAMB36)",
-    "$readmemh(INIT_FILE), raster order",
+box(165, 520, 300, 150, "bram : image_bram", [
+    "16,384 x 4-bit, $readmemh(INIT_FILE),",
+    "  raster order (addr = y*128 + x by counting)",
     "Synchronous read, latency 1 clock",
-], fill=MEM, stroke="#b8860b", lsize=12)
-arrow([(230, 440), (230, 495)], "rd_en", 238, 472)
-arrow([(320, 440), (320, 495)], "rd_addr[13:0]", 328, 485)
+    "Inferred block RAM (expected 2 x RAMB36;",
+    "  Vivado synthesis not run yet)",
+], sub=("#(DEPTH = 16384)",), sub_color=INST, fill=MEM, stroke=MEMS, tsize=14, lsize=11.3)
+arrow([(235, 475), (235, 520)], "rd_en", 242, 500, lsize=11)
+arrow([(345, 475), (345, 520)], "rd_addr[13:0]", 352, 500, lsize=11)
 
 # ---- stage1_edge_pipeline ----
-box(500, 130, 1065, 505, "stage1_edge_pipeline  (approximate multiplierless convolution engine path)", fill="#f5f9ff",
-    stroke=C1S, tsize=14, title_color=C1S)
+box(505, 132, 1155, 545, "edges : stage1_edge_pipeline", fill="#f5f9ff", stroke=C1S, tsize=14, title_color=C1S)
+text(750, 151, "(approximate multiplierless convolution engine path: Gaussian cross -> gradient cross -> threshold)",
+     12.5, color=C1S, mono=False)
 
 
-def wingen(x, wlabel, depth, note):
-    box(x, 175, 200, 280, "LBuffer_WinGen " + wlabel, fill="#ffffff", stroke=C1S, tsize=12.5)
-    box(x + 10, 205, 180, 110, "line_buffer_pool", [
-        "2 x line_buffer_ram",
-        "  %s x 4-bit (LUTRAM)" % depth,
+def wingen(x, inst, param, nth, depth, note):
+    box(x, 172, 240, 305, inst + " : LBuffer_WinGen", fill="#ffffff", stroke=C1S, tsize=13,
+        sub=("#(IMG_WIDTH = %d)" % param, "instance %s of 2 (same module)" % nth), sub_color=INST, ssize=11)
+    box(x + 10, 238, 220, 122, "line_buffer_pool : line_buffer_pool", [
+        "lb1_inst, lb0_inst : line_buffer_ram",
+        "  2 x (%d x 4-bit), #(DEPTH = %d)" % (depth, depth),
+        "  inferred RAM (LUTRAM or SRL)",
         note,
         "latency 2 clocks",
-    ], fill=MEM, stroke="#b8860b", tsize=12, lsize=11)
-    box(x + 10, 330, 180, 115, "window_generator_3x3", [
-        "3 x 3 shift registers",
-        "p00 .. p22 (4-bit each)",
-        "win_valid = in_valid + 3",
-    ], stroke=C1S, tsize=12, lsize=11)
-    arrow([(x + 100, 315), (x + 100, 330)])
+    ], fill=MEM, stroke=MEMS, tsize=11, lsize=10.8)
+    box(x + 10, 372, 220, 95, "window_generator_3x3 :", [
+        "3 x 3 shift register grid, p00 .. p22 [3:0]",
+        "win_valid = in_valid delayed 3 (in wrapper)",
+    ], sub=("  window_generator_3x3",), sub_color="#111", stroke=C1S, tsize=11, lsize=10.6, ssize=11)
+    arrow([(x + 120, 360), (x + 120, 372)])
 
 
-# LBuffer_WinGen #1 + bo dem (ax, ay)
-wingen(515, "#1 (W = 128)", 128, "rows i-2, i-1, i aligned")
-box(515, 480, 200, 145, "Coordinate counters", [
-    "(ax, ay): count win_valid",
-    "  (7-bit each)",
+# win_gauss + bo dem (ax, ay)
+wingen(520, "win_gauss", 128, 1, 128, "rows i-2, i-1, i aligned per column")
+box(520, 497, 240, 165, "Coordinate counters (ax, ay)", [
+    "logic inside stage1_edge_pipeline",
+    "count a_valid, wrap at 127 (7-bit each)",
     "full-window mask:",
-    "  a_full = ax>=2 && ay>=2",
-    "centre = (ax-1, ay-1)",
-], stroke=C1S, tsize=12, lsize=11)
-arrow([(615, 455), (615, 480)], "win_valid", 621, 472, lsize=10)
+    "  a_full = a_valid && ax >= 2 && ay >= 2",
+    "window centre = (ax-1, ay-1)",
+    "  -> Gaussian valid at x, y = 1 .. 126",
+], stroke=C1S, tsize=12, lsize=10.8)
+arrow([(640, 477), (640, 497)])
+text(646, 490, "a_valid (win_valid)", 10)
 
-# Convolution_Engine (Gaussian cross)
-box(775, 175, 210, 280, "Convolution_Engine", [
-    "Gaussian cross (shift-add):",
-    "s = (p11 << 2) + p01",
-    "    + p10 + p12 + p21",
-    "g = (s + 4) >> 3  (0..15)",
-    "2 pipeline stages",
-    "0 multipliers",
-], stroke=C1S, tsize=13, lsize=11)
-arrow([(715, 260), (775, 260)])
-for i, s in enumerate(("p01,p10,", "p11,p12,", "p21 [3:0]")):
-    text(719, 226 + 11 * i, s, 10)
-# a_full / tam -> Convolution_Engine (vao tu duoi)
-arrow([(715, 560), (905, 560), (905, 455)])
-text(722, 553, "a_full, centre (ax-1, ay-1)", 10)
+# gauss : Convolution_Engine (Gaussian cross)
+box(805, 172, 225, 305, "gauss : Convolution_Engine", [
+    "Gaussian cross, shift-add only:",
+    "  s = (p11 << 2) + p01",
+    "      + p10 + p12 + p21",
+    "  g = (s + 4) >> 3  (0 .. 15)",
+    "  max (120+4)>>3 = 15:",
+    "  no saturation needed",
+    "uses 5 of 9 window pixels",
+    "2 pipeline stages, 0 multipliers",
+    "out_x/out_y (g_x, g_y) pass",
+    "  through, unused downstream",
+], sub=("#(DATA_WIDTH = 4)",), sub_color=INST, stroke=C1S, tsize=12.5, lsize=11)
+arrow([(760, 265), (805, 265)])
+for i, s in enumerate(("p01,p10,", "p11,p12,", "p21")):
+    text(763, 232 + 11 * i, s, 9.5)
+# a_full / tam -> gauss (vao tu duoi)
+arrow([(760, 600), (917, 600), (917, 477)])
+text(766, 593, "a_full, (ax-1, ay-1)", 10)
 
-# LBuffer_WinGen #2 + bo dem (bx, by)
-wingen(1045, "#2 (W = 126)", 126, "Gaussian image 126x126")
-box(1045, 480, 200, 145, "Coordinate counters", [
-    "(bx, by): count win_valid",
-    "  (7-bit each)",
+# win_grad + bo dem (bx, by)
+wingen(1085, "win_grad", 126, 2, 126, "input = Gaussian image 126 x 126")
+box(1085, 497, 240, 165, "Coordinate counters (bx, by)", [
+    "logic inside stage1_edge_pipeline",
+    "count b_valid, wrap at 125 (7-bit each)",
     "full-window mask:",
-    "  b_full = bx>=2 && by>=2",
-    "centre = (bx, by) in image",
-], stroke=C1S, tsize=12, lsize=11)
-arrow([(1145, 455), (1145, 480)], "win_valid", 1151, 472, lsize=10)
-arrow([(985, 260), (1045, 260)])
-for i, s in enumerate(("g_pixel", "[3:0],", "g_valid")):
-    text(989, 226 + 11 * i, s, 10)
+    "  b_full = b_valid && bx >= 2 && by >= 2",
+    "centre in Gaussian image (bx-1, by-1)",
+    "  = (bx, by) in the original image",
+], stroke=C1S, tsize=12, lsize=10.8)
+arrow([(1205, 477), (1205, 497)])
+text(1211, 490, "b_valid (win_valid)", 10)
+arrow([(1030, 265), (1085, 265)])
+for i, s in enumerate(("g_valid,", "g_pixel", "[3:0]")):
+    text(1034, 232 + 11 * i, s, 9.5)
 
-# gradient_cross_engine
-box(1300, 175, 245, 280, "gradient_cross_engine", [
+# grad : gradient_cross_engine
+box(1370, 172, 270, 305, "grad : gradient_cross_engine", [
     "d = |p12 - p10| + |p21 - p01|",
-    "  (L1 gradient, 0..30, 5-bit)",
-    "edge_pixel = d >= threshold",
-    "  (decided T = 3)",
-    "2 pipeline stages",
-    "0 multipliers",
-], stroke=C1S, tsize=13, lsize=11.5)
-arrow([(1245, 260), (1300, 260)])
+    "  (L1 gradient, 0 .. 30, 5-bit)",
+    "  |a-b| by compare + subtract",
+    "edge_pixel = (d >= edge_threshold)",
+    "  1-bit, threshold port 0 .. 31",
+    "2 pipeline stages, 0 multipliers",
+    "grad_mag[4:0] = d (debug output,",
+    "  not used by Stage 2)",
+], sub=("#(DATA_WIDTH = 4)",), sub_color=INST, stroke=C1S, tsize=12.5, lsize=11)
+arrow([(1325, 265), (1370, 265)])
 for i, s in enumerate(("p01,p10,", "p12,p21", "[3:0]")):
-    text(1248, 226 + 11 * i, s, 10)
-arrow([(1245, 560), (1400, 560), (1400, 455)])
-text(1252, 553, "b_full, bx, by", 10)
+    text(1328, 232 + 11 * i, s, 9.5)
+arrow([(1325, 600), (1505, 600), (1505, 477)])
+text(1331, 593, "b_full, (bx, by)", 10)
 
-# edge_threshold: cong vao top -> gradient_cross_engine (net dut)
-line([(110, 180), (136, 180), (136, 97), (1470, 97)], "#555", 1.3, "5,3")
-arrow([(1470, 97), (1470, 175)], color="#555", width=1.3)
-text(1476, 165, "edge_threshold[4:0]", 10.5, color="#555")
+# edge_threshold: cong vao top -> grad (net dut)
+line([(110, 194), (128, 194), (128, 93), (1600, 93)], GRY, 1.3, "5,3")
+arrow([(1600, 93), (1600, 172)], color=GRY, width=1.3, dash="5,3")
+text(1606, 165, "edge_threshold[4:0]", 10.5, color=GRY)
 
 # BRAM / FSM -> pipeline
-arrow([(445, 260), (515, 260)])
-text(450, 252, "pix_valid", 10.5)
-arrow([(445, 560), (492, 560), (492, 320), (515, 320)])
-text(450, 552, "pixel", 10.5)
-text(450, 575, "[3:0]", 10.5)
+arrow([(465, 265), (520, 265)])
+text(469, 257, "pix_valid", 10.5)
+arrow([(465, 600), (490, 600), (490, 320), (520, 320)])
+text(469, 592, "pixel", 10.5)
+text(469, 615, "[3:0]", 10.5)
 
-# edge_last detect
-box(1585, 480, 140, 145, "edge_last detect", [
+# edge_last detect (logic trong stage1_top)
+box(1680, 497, 165, 165, "edge_last detect", [
+    "logic in stage1_top:",
     "edge_valid &&",
     "edge_x == 125 &&",
     "edge_y == 125",
-], stroke=C1S, tsize=12.5, lsize=11.5)
-# Luong edge ra tu gradient_cross_engine
-arrow([(1545, 320), (1655, 320), (1655, 480)], color=BUS, width=2.2)
-text(1550, 300, "edge_valid, edge_pixel,", 11, color=BUS)
-text(1550, 314, "edge_x[6:0], edge_y[6:0]", 11, color=BUS)
+    "(last edge pixel)",
+], stroke=C1S, tsize=12.5, lsize=11.3)
+# Luong edge ra tu grad
+arrow([(1640, 330), (1762, 330), (1762, 497)], color=BUS, width=2.2)
+dot(1762, 330, BUS)
+text(1650, 301, "edge_valid, edge_pixel,", 10.5, color=BUS)
+text(1650, 315, "edge_x[6:0], edge_y[6:0]", 10.5, color=BUS)
 # edge_last -> FSM (duong vong phia duoi, vao canh trai FSM)
-line([(1655, 625), (1655, 648), (152, 648), (152, 300)])
+line([(1762, 662), (1762, 684), (152, 684), (152, 300)])
 arrow([(152, 300), (165, 300)])
-text(900, 643, "edge_last (last edge pixel of the frame)", 11)
+text(1000, 680, "edge_last", 11)
 
 # ================= STAGE 2 =================
-box(140, 690, 1620, 550, "stage2_top  (Stage 2: parallel shape recognition, one pass, no frame buffer)",
-    fill=C2, stroke=C2S, tsize=16, title_color=C2S)
+box(140, 733, 1720, 580, "s2 : stage2_top", fill=C2, stroke=C2S, tsize=16, title_color=C2S)
+text(300, 754, "(Stage 2: parallel shape recognition, one pass over the edge stream, no frame buffer)", 14,
+     color=C2S, mono=False)
 
 # Bus luong edge tu Stage 1 xuong Stage 2
-line([(1655, 320), (1745, 320), (1745, 672), (180, 672), (180, 1000)], BUS, 2.6)
-text(1000, 667, "edge stream: edge_valid, edge_pixel, edge_x[6:0], edge_y[6:0]  (x, y = 2..125, 124 x 124, raster)",
-     12, "middle", BUS)
-arrow([(180, 810), (205, 810)], color=BUS, width=2.4)
-arrow([(180, 1000), (205, 1000)], color=BUS, width=2.4)
+line([(1762, 330), (1875, 330), (1875, 712), (180, 712), (180, 1080)], BUS, 2.6)
+text(1010, 707, "edge stream: edge_valid, edge_pixel, edge_x[6:0], edge_y[6:0]   "
+     "(x, y = 2 .. 125, 124 x 124 = 15,376 pixels/frame, raster order)", 12, "middle", BUS)
+arrow([(180, 870), (205, 870)], color=BUS, width=2.4)
+dot(180, 870, BUS)
+arrow([(180, 1080), (205, 1080)], color=BUS, width=2.4)
 
 # Integral projection unit
-box(205, 730, 470, 205, "integral_projection_unit  (ipu)", [
-    "row counter row_cnt[7:0]  -> P_H[y] written at row end",
-    "P_H[0..127] x 8-bit  (LUTRAM)",
-    "P_V[0..127] x 8-bit  (LUTRAM, read-modify-write per pixel;",
-    "   first valid row overwrites, so no clearing needed)",
-    "max_ph, max_pv [7:0]  (comparator + register)",
-    "async read ports: ph_out = P_H[rd_row], pv_out = P_V[rd_col]",
-], fill="#ffffff", stroke=C2S, tsize=14, lsize=12)
+box(205, 775, 500, 225, "ipu : integral_projection_unit", [
+    "row_cnt[7:0]: edges in current row; P_H[y] written at x = 125",
+    "P_H[0..127] x 8-bit (LUTRAM; rows 2 .. 125 used)",
+    "P_V[0..127] x 8-bit (LUTRAM, read-add-write per pixel;",
+    "   row y = 2 overwrites, so no clearing needed)",
+    "max_ph, max_pv [7:0]: running maximum (comparators)",
+    "async read: ph_out = P_H[rd_row], pv_out = P_V[rd_col]",
+    "adders + comparators only, 0 DSP",
+], sub=("#(CNT_WIDTH = 8)",), sub_color=INST, fill="#ffffff", stroke=C2S, tsize=14, lsize=11.8)
 
 # Multiplierless extent unit
-box(205, 950, 470, 255, "multiplierless_extent_unit  (meu)", [
-    "row latches: row_l, row_r [6:0], row_has",
+box(205, 1020, 500, 270, "meu : multiplierless_extent_unit", [
+    "row latches row_l, row_r [6:0], row_has",
     "RL[0..127], RR[0..127] x 7-bit, HAS[0..127] x 1-bit",
-    "   (LUTRAM, written at row end)",
-    "async read: rl_out, rr_out, has_out at rd_row",
-    "global box Xmin/Xmax/Ymin/Ymax [6:0], N_pixels[14:0]",
-    "   (comparators + counter; debug only, not used",
-    "    by the decision tree)",
-], fill="#ffffff", stroke=C2S, tsize=14, lsize=12)
+    "   (LUTRAM, written at x = 125: first / last edge x of row y)",
+    "async read: rl_out, rr_out, has_out = RL/RR/HAS[rd_row]",
+    "global box x_min, x_max, y_min, y_max [6:0]",
+    "   and n_pixels[14:0] (comparators + counter):",
+    "   outputs left unconnected in stage2_top (debug only,",
+    "   not used by the decision tree; a flattening synthesis",
+    "   such as the Vivado default can remove them)",
+    "comparators + counters only, 0 DSP",
+], fill="#ffffff", stroke=C2S, tsize=14, lsize=11.8)
 
 # Hardware shape decision
-box(850, 720, 760, 495, "hardware_shape_decision  (hsd)", fill="#ffffff", stroke=C2S, tsize=14)
-box(870, 755, 230, 440, "Control FSM", [
-    "S_IDLE   wait start (frame_end)",
-    "S_LO     scan y0 / x0 upward",
-    "S_HI     scan y1 / x1 downward",
-    "S_CHECK  size + aspect",
-    "S_SAMPLE 4 x 5 row reads",
+box(880, 765, 790, 530, "hsd : hardware_shape_decision", fill="#ffffff", stroke=C2S, tsize=14)
+text(1130, 784, "#(TRIM_SHIFT = 3, MIN_SIZE = 16, Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)", 11, color=INST)
+box(898, 800, 245, 478, "Control FSM (inside hsd)", [
+    "S_IDLE   wait start = frame_end;",
+    "         max_ph == 0 -> 000 none",
+    "S_LO     y0, x0 count up from 2",
+    "         (first row / column >= thr)",
+    "S_HI     y1, x1 count down from 125",
+    "         (last row / column >= thr)",
+    "S_CHECK  size + aspect test",
+    "S_SAMPLE 4 sample rows x 5 reads",
     "S_DECIDE comparator chain",
-    "S_DONE   hold result",
+    "S_DONE   hold result until reset",
     "",
-    "1 array address / clock",
-    "about 38 clocks after frame_end",
-    "(worst case about 272)",
-    "",
+    "one array address per clock",
+    "rows and columns scanned together",
     "rd_row[6:0] = y0 / y1 / y_smp",
     "rd_col[6:0] = x0 / x1",
-], stroke=C2S, tsize=13, lsize=11.5)
-box(1120, 755, 470, 95, "Background trimming (integral projection)", [
-    "thr = max(1, max >> 3); y0, y1 = first / last row P_H >= thr_h",
-    "x0, x1 = first / last column P_V >= thr_v",
-    "W = x1 - x0 + 1, H = y1 - y0 + 1  (8-bit)",
-], stroke=C2S, tsize=12.5, lsize=11.3)
-box(1120, 860, 470, 80, "Size / aspect check", [
-    "no edge, W < 16 or H < 16  -> 000 none",
-    "W > (H << 1) or H > (W << 1)  -> 111 uncertain",
-], stroke=C2S, tsize=12.5, lsize=11.3)
-box(1120, 950, 470, 105, "Row-width sampler", [
-    "rows y0 + (H >> 4), (H >> 3), (H >> 2), (H >> 1), each +-2 rows",
+    "",
+    "frame_end -> class_valid:",
+    "  24 .. 70 clocks (mean 38) on",
+    "  the 40-image set; worst case",
+    "  about 272 clocks",
+], stroke=C2S, tsize=12.5, lsize=10.5, mono=True)
+box(1160, 800, 490, 92, "1. Background trimming (integral projection)", [
+    "thr_h = max(1, max_ph >> 3), thr_v = max(1, max_pv >> 3)",
+    "y0 / y1 = first / last row with P_H >= thr_h; x0 / x1 same with P_V",
+    "W = x1 - x0 + 1, H = y1 - y0 + 1  [7:0]",
+], stroke=C2S, tsize=12.5, lsize=11.2)
+box(1160, 902, 490, 76, "2. Size / aspect check", [
+    "W < 16 or H < 16                     -> 000 none",
+    "W > (H << 1) or H > (W << 1)         -> 111 uncertain",
+], stroke=C2S, tsize=12.5, lsize=11, mono=True)
+box(1160, 988, 490, 112, "3. Row-width sampler (reads RL / RR / HAS)", [
+    "centre rows yc = y0 + (H >> 4), (H >> 3), (H >> 2), (H >> 1)",
+    "each yc - 2 .. yc + 2, clamped to [y0, y1] (5 reads)",
     "width = min(RR, x1) - max(RL, x0) + 1  (0 if no edge)",
-    "r1, r2, r4, r8 = max width per sample  [7:0]",
-], stroke=C2S, tsize=12.5, lsize=11.3)
-box(1120, 1065, 470, 140, "Decision tree (shift-add comparators)", [
-    "(r8 << 4) <  13W  -> 001 triangle",
-    "(r1 << 4) >= 11W  -> 011 square / rectangle",
-    "(r2 << 4) <   7W  -> 100 diamond",
-    "(r4 << 4) <  14W  -> 101 octagon,  else 010 circle",
-    "qW = sum of (W << b) for set bits of q (13-bit, no *)",
-], stroke=C2S, tsize=12.5, lsize=11.3)
-arrow([(1355, 850), (1355, 860)])
-arrow([(1355, 940), (1355, 950)])
-arrow([(1355, 1055), (1355, 1065)])
+    "r1, r2, r4, r8 [7:0] = max width of each group of 5",
+], stroke=C2S, tsize=12.5, lsize=11.2)
+box(1160, 1110, 490, 168, "4. Decision tree (first true condition wins)", [
+    "(r8 << 4) <  13W  (r8/W < 13/16)   -> 001 triangle",
+    "(r1 << 4) >= 11W  (r1/W >= 11/16)  -> 011 square / rectangle",
+    "(r2 << 4) <   7W  (r2/W < 7/16)    -> 100 diamond",
+    "(r4 << 4) <  14W  (r4/W < 14/16)   -> 101 octagon",
+    "otherwise                          -> 010 circle",
+    "qW = sum of (W << b) for each set bit b of q (13-bit),",
+    "  so no '*' or '/': shifts, adders, comparators only",
+], stroke=C2S, tsize=12.5, lsize=11, mono=True)
+arrow([(1405, 892), (1405, 902)])
+arrow([(1405, 978), (1405, 988)])
+arrow([(1405, 1100), (1405, 1110)])
 
 # ipu <-> hsd
-arrow([(675, 770), (870, 770)])
-text(683, 763, "max_ph, max_pv [7:0]", 11)
-arrow([(675, 805), (870, 805)])
-text(683, 798, "ph_out, pv_out [7:0]", 11)
-arrow([(870, 845), (675, 845)])
-text(683, 838, "rd_row[6:0], rd_col[6:0]", 11)
+arrow([(705, 815), (898, 815)])
+text(712, 808, "max_ph, max_pv [7:0]", 11)
+arrow([(705, 855), (898, 855)])
+text(712, 848, "ph_out, pv_out [7:0]", 11)
+arrow([(898, 895), (705, 895)])
+text(712, 888, "rd_row[6:0], rd_col[6:0]", 11)
 # meu <-> hsd
-arrow([(675, 1020), (870, 1020)])
-text(683, 1013, "rl/rr_out[6:0], has_out", 11)
-arrow([(870, 1060), (675, 1060)])
-text(683, 1053, "rd_row[6:0] (shared)", 11)
+arrow([(705, 1085), (898, 1085)])
+text(712, 1078, "rl_out, rr_out[6:0], has_out", 10.5)
+arrow([(898, 1125), (705, 1125)])
+text(712, 1118, "rd_row[6:0] (shared)", 11)
 
 # frame_end: canh trai FSM -> vong trai -> day hsd (start)
-PUR = "#6a1b9a"
-line([(165, 420), (132, 420), (132, 1228), (985, 1228)], PUR, 1.8)
-arrow([(985, 1228), (985, 1195)], color=PUR, width=1.8)
-vtext(128, 820, "frame_end", 11.5, PUR)
-text(700, 1223, "frame_end -> start", 11.5, color=PUR)
+line([(165, 440), (132, 440), (132, 1302), (1020, 1302)], PUR, 1.8)
+arrow([(1020, 1302), (1020, 1278)], color=PUR, width=1.8)
+vtext(160, 1000, "frame_end (1-clock pulse)", 11.5, PUR)
+text(760, 1298, "frame_end -> start", 11.5, color=PUR)
 
 # acc_busy: canh trai FSM -> vong trai -> cong ra cua top (net dut)
-line([(165, 380), (122, 380), (122, 1252), (1840, 1252)], "#555", 1.3, "5,3")
-arrow([(1840, 1252), (1870, 1252)], color="#555", width=1.3)
-vtext(118, 560, "acc_busy", 11, "#555")
-text(1798, 1246, "acc_busy", 11.5, color="#555")
+line([(165, 400), (121, 400), (121, 1322), (1890, 1322)], GRY, 1.3, "5,3")
+arrow([(1890, 1322), (1975, 1322)], color=GRY, width=1.3, dash="5,3")
+vtext(113, 560, "acc_busy", 11, GRY)
+text(1895, 1316, "acc_busy", 11.5, color=GRY)
 
 # Outputs
-arrow([(1610, 1100), (1870, 1100)], width=2)
-text(1620, 1093, "shape_class[2:0]", 12, weight="bold")
-arrow([(1610, 1140), (1870, 1140)])
-text(1620, 1133, "class_valid (pulse)", 11.5)
-arrow([(1610, 1180), (1870, 1180)])
-text(1620, 1173, "decision_done", 11.5)
+arrow([(1670, 1170), (1975, 1170)], width=2.2)
+text(1680, 1163, "shape_class[2:0]", 12.5, weight="bold")
+arrow([(1670, 1215), (1975, 1215)])
+text(1680, 1208, "class_valid (1-clock pulse)", 11.5)
+arrow([(1670, 1258), (1975, 1258)])
+text(1680, 1251, "decision_done (held 1)", 11.5)
 
 # Legend
-lx, ly = 1625, 735
-add('<rect x="%d" y="%d" width="130" height="190" fill="#ffffff" stroke="#999"/>' % (lx, ly))
+lx, ly = 1688, 768
+add('<rect x="%d" y="%d" width="160" height="378" fill="#ffffff" stroke="#999"/>' % (lx, ly))
 text(lx + 8, ly + 18, "Legend", 12.5, mono=False, weight="bold")
-add('<rect x="%d" y="%d" width="22" height="14" fill="%s" stroke="#b8860b"/>' % (lx + 8, ly + 30, MEM))
-text(lx + 36, ly + 42, "memory", 11.5, mono=False)
-add('<rect x="%d" y="%d" width="22" height="14" fill="#ffffff" stroke="%s"/>' % (lx + 8, ly + 52, C2S))
-text(lx + 36, ly + 64, "logic", 11.5, mono=False)
-add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2.6"/>' % (lx + 8, ly + 86, lx + 30, ly + 86, BUS))
-text(lx + 36, ly + 90, "edge stream", 11.5, mono=False)
-add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#6a1b9a" stroke-width="2"/>' % (lx + 8, ly + 108, lx + 30, ly + 108))
-text(lx + 36, ly + 112, "control", 11.5, mono=False)
-add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="#555" stroke-dasharray="5,3"/>' % (lx + 8, ly + 130, lx + 30, ly + 130))
-text(lx + 36, ly + 134, "config/status", 11.5, mono=False)
-text(lx + 8, ly + 158, "Codes 110: reserved", 11, mono=False)
-text(lx + 8, ly + 176, "Async active-high reset", 11, mono=False)
+text(lx + 8, ly + 36, "inst : module", 11.5, color=INST)
+text(lx + 8, ly + 51, "= instance name :", 10.5, mono=False)
+text(lx + 8, ly + 64, "  module (definition)", 10.5, mono=False)
+text(lx + 8, ly + 79, "#(...) = parameters", 10.5, mono=False)
+add('<rect x="%d" y="%d" width="22" height="14" fill="%s" stroke="%s"/>' % (lx + 8, ly + 90, MEM, MEMS))
+text(lx + 36, ly + 102, "memory", 11, mono=False)
+add('<rect x="%d" y="%d" width="22" height="14" fill="#ffffff" stroke="%s"/>' % (lx + 8, ly + 110, C2S))
+text(lx + 36, ly + 122, "logic", 11, mono=False)
+add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2.6"/>' % (lx + 8, ly + 140, lx + 30, ly + 140, BUS))
+text(lx + 36, ly + 144, "edge stream", 11, mono=False)
+add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-width="2"/>' % (lx + 8, ly + 160, lx + 30, ly + 160, PUR))
+text(lx + 36, ly + 164, "control", 11, mono=False)
+add('<line x1="%d" y1="%d" x2="%d" y2="%d" stroke="%s" stroke-dasharray="5,3"/>' % (lx + 8, ly + 180, lx + 30, ly + 180, GRY))
+text(lx + 36, ly + 184, "config / status", 11, mono=False)
+dot(lx + 19, ly + 200, "#1a1a1a")
+text(lx + 36, ly + 204, "wire fan-out", 11, mono=False)
+text(lx + 8, ly + 228, "shape_class[2:0]", 11.5, weight="bold")
+for i, s in enumerate(("000 none", "001 triangle", "010 circle", "011 square / rect", "100 diamond",
+                       "101 octagon", "110 reserved", "111 uncertain")):
+    text(lx + 12, ly + 246 + 15 * i, s, 11)
 
+# ================= Bang phu: phan cap module va thoi gian =================
+py = 1352
+box(110, py, 860, 325, "Module hierarchy (instance : module), from the RTL", fill="#ffffff", stroke="#777", tsize=14)
+hier = [
+    "traffic_sign_top",
+    "|- s1 : stage1_top",
+    "|  |- fsm : accelerator_fsm",
+    "|  |- bram : image_bram                    #(DEPTH = 16384)",
+    "|  '- edges : stage1_edge_pipeline",
+    "|     |- win_gauss : LBuffer_WinGen        #(IMG_WIDTH = 128)",
+    "|     |  |- line_buffer_pool : line_buffer_pool",
+    "|     |  |  '- lb1_inst, lb0_inst : line_buffer_ram   #(DEPTH = 128)",
+    "|     |  '- window_generator_3x3 : window_generator_3x3",
+    "|     |- gauss : Convolution_Engine",
+    "|     |- win_grad : LBuffer_WinGen         #(IMG_WIDTH = 126)   <- same module, 2nd instance",
+    "|     |  '- (same contents, line_buffer_ram #(DEPTH = 126))",
+    "|     '- grad : gradient_cross_engine",
+    "'- s2 : stage2_top",
+    "   |- ipu : integral_projection_unit",
+    "   |- meu : multiplierless_extent_unit",
+    "   '- hsd : hardware_shape_decision",
+]
+for i, s in enumerate(hier):
+    text(124, py + 42 + 15.2 * i, s, 11.3)
+text(124, py + 316, "Instance count: LBuffer_WinGen, line_buffer_pool, window_generator_3x3 x 2; line_buffer_ram x 4; "
+     "all other modules x 1.", 11, mono=False, color="#333")
+
+box(990, py, 900, 325, "Latency and timing (clock = 10 ns at 100 MHz)", fill="#ffffff", stroke="#777", tsize=14)
+tim = [
+    "Per-stage register latency (clocks):",
+    "  bram 1 (rd_en -> pix_valid) | win_gauss 3 (line_buffer_pool 2 + window 1)",
+    "  gauss 2 | win_grad 3 | grad 2   => pix_valid to edge_valid: 10 clocks",
+    "  Window geometry: edge (x, y) needs pixel (x+2, y+2);",
+    "  measured: pixel (4, 4) in -> edge (2, 2) out = 10 clocks.",
+    "Per frame: 16,384 pixels -> 15,876 Gaussian (126 x 126) -> 15,376 edge (124 x 124)",
+    "Clock index after reset release (simulated):",
+    "  first pix_valid 3, first edge_valid 529, last pixel 16,386,",
+    "  last edge 16,396, frame_end pulse 16,397",
+    "  frame_end -> class_valid: 24 .. 70 (mean 38); worst case about 272",
+    "  reset -> class_valid: 16,421 .. 16,467 (mean 16,435) = about 164 us",
+    "Stage 2 adds no stall: ipu and meu update in the same clock as each edge pixel.",
+    "Source: Icarus Verilog 12 run of TestTrafficSignTop on the 40-image set",
+    "  (34 / 40 correct, all 40 bit-exact vs golden model) and Test.hex probe.",
+]
+for i, s in enumerate(tim):
+    text(1004, py + 42 + 19 * i, s, 11.8, mono=not s.startswith(("Per", "Clock", "Stage 2", "Source")))
+
+add("</g>")
 add("</svg>")
 
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "block_diagram.svg")
