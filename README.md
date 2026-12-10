@@ -47,6 +47,8 @@ Detailed RTL block diagram (every sub-block labelled `instance : module #(parame
 
 ![Block diagram](docs/block_diagram.png)
 
+Per-block figures for report section 3.1 (Figure 3.2 to 3.17: master FSM block, state diagram and simulated timing, image memory, line buffer pool, window generator, Stage 1 pipeline, Gaussian and gradient datapaths, integral projection unit, projection example, multiplierless extent unit, width profiles, hardware shape decision block, decision tree and state diagram) are in [`docs/figures/`](docs/figures/) as SVG and PNG; regenerate with `python docs/gen_figures.py --dataset dataset` (Figure 3.12 needs the local dataset; Figure 3.4 reads `docs/figures/data/fsm_trace.csv`, produced by `docs/figures/data/tb_fsm_timing.v`).
+
 ```
                 +---------------------------- standalone accelerator ----------------------------+
  Master FSM &   |  STAGE 1: pre-process + edges                                                   |

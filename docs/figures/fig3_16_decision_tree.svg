@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1050" viewBox="0 0 1000 1050" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="500" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.16: Decision tree of the hardware shape decision</text>
+<text x="500" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Comparators evaluated in this order (first true wins); thresholds are RTL parameters. Grey: pre-checks of S_IDLE / S_CHECK.</text>
+<rect x="260" y="70" width="140" height="30" rx="14" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.5"/>
+<text x="330" y="90" font-size="11" fill="#6a1b9a" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">start (frame_end)</text>
+<polyline points="330,100 330,112" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polygon points="330,116.0 455.0,160 330,204.0 205.0,160" fill="#f4f4f4" stroke="#888" stroke-width="1.6"/>
+<text x="330" y="158" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">max_ph == 0 ?</text>
+<text x="330" y="171" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(no edge pixel)</text>
+<polyline points="455,160 560,160" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="154" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="140" width="170" height="40" rx="18" fill="#eeeeee" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="165" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">000  none</text>
+<polyline points="330,204 330,228" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="222" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<polygon points="330,228.0 455.0,272 330,316.0 205.0,272" fill="#f4f4f4" stroke="#888" stroke-width="1.6"/>
+<text x="330" y="270" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">W &lt; 16 or</text>
+<text x="330" y="283" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">H &lt; 16 ?</text>
+<polyline points="455,272 560,272" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="266" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="252" width="170" height="40" rx="18" fill="#eeeeee" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="277" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">000  none</text>
+<polyline points="330,316 330,340" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="334" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<polygon points="330,340.0 455.0,384 330,428.0 205.0,384" fill="#f4f4f4" stroke="#888" stroke-width="1.6"/>
+<text x="330" y="382" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">W &gt; (H &lt;&lt; 1) or</text>
+<text x="330" y="395" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">H &gt; (W &lt;&lt; 1) ?</text>
+<polyline points="455,384 560,384" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="378" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="364" width="170" height="40" rx="18" fill="#eeeeee" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="389" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">111  uncertain</text>
+<polyline points="330,428 330,502" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="446" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<text x="350" y="464" font-size="10" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">row sampling r1, r2, r4, r8 (S_SAMPLE) happens here;</text>
+<text x="350" y="478" font-size="10" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">trimming (y0, y1, x0, x1, W, H) was done before the size check</text>
+<polygon points="330,502.0 455.0,546 330,590.0 205.0,546" fill="#fff" stroke="#333" stroke-width="1.6"/>
+<text x="330" y="544" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(r8 &lt;&lt; 4) &lt; 13W ?</text>
+<text x="330" y="557" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r8/W &lt; 13/16</text>
+<polyline points="455,546 560,546" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="540" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="526" width="170" height="40" rx="18" fill="#fde0dc" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="551" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">001  triangle</text>
+<polyline points="330,590 330,614" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="608" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<polygon points="330,614.0 455.0,658 330,702.0 205.0,658" fill="#fff" stroke="#333" stroke-width="1.6"/>
+<text x="330" y="656" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(r1 &lt;&lt; 4) &gt;= 11W ?</text>
+<text x="330" y="669" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r1/W &gt;= 11/16</text>
+<polyline points="455,658 560,658" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="652" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="638" width="170" height="40" rx="18" fill="#dbe9f7" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="663" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">011  square / rect</text>
+<polyline points="330,702 330,726" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="720" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<polygon points="330,726.0 455.0,770 330,814.0 205.0,770" fill="#fff" stroke="#333" stroke-width="1.6"/>
+<text x="330" y="768" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(r2 &lt;&lt; 4) &lt; 7W ?</text>
+<text x="330" y="781" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r2/W &lt; 7/16</text>
+<polyline points="455,770 560,770" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="764" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="750" width="170" height="40" rx="18" fill="#eadcf5" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="775" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">100  diamond</text>
+<polyline points="330,814 330,838" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="832" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<polygon points="330,838.0 455.0,882 330,926.0 205.0,882" fill="#fff" stroke="#333" stroke-width="1.6"/>
+<text x="330" y="880" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(r4 &lt;&lt; 4) &lt; 14W ?</text>
+<text x="330" y="893" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r4/W &lt; 14/16</text>
+<polyline points="455,882 560,882" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="470" y="876" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">yes</text>
+<rect x="560" y="862" width="170" height="40" rx="18" fill="#ddf2dd" stroke="#333" stroke-width="1.5"/>
+<text x="645" y="887" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">101  octagon</text>
+<polyline points="330,926 330,972" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="336" y="948" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">no</text>
+<rect x="245" y="972" width="170" height="40" rx="18" fill="#ffe8cc" stroke="#333" stroke-width="1.5"/>
+<text x="330" y="997" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">010  circle</text>
+<text x="560" y="970.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">qW = sum of (W &lt;&lt; b) over the bits b of q that are 1:</text>
+<text x="560" y="985.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">13W = (W&lt;&lt;3)+(W&lt;&lt;2)+W, 11W = (W&lt;&lt;3)+(W&lt;&lt;1)+W,</text>
+<text x="560" y="1000.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">7W = (W&lt;&lt;2)+(W&lt;&lt;1)+W, 14W = (W&lt;&lt;3)+(W&lt;&lt;2)+(W&lt;&lt;1).</text>
+</svg>

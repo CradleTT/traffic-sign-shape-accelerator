@@ -190,8 +190,9 @@ Defaults (from `golden_model/tune_decision.py`, confirmed on the 40-image set): 
 
 ### 4.4 Latency
 
-* Measured: about 38 clocks from `frame_end` to `class_valid` on the test images (16,435 clocks from reset to result on average, `frame_end` at 16,397).
-* Worst case: both scans walk the full 124 rows: about 2 x 124 + 20 + 4 = 272 clocks (2.7 us at 100 MHz). This is still under 2 % of the 16,384-clock frame.
+* Clocks from `frame_end` to `class_valid` = 23 + k1 + k2, where k1 and k2 (at least 1 each) are the clocks of `S_LO` and `S_HI`.
+* Measured (Icarus Verilog, 40-image set): 25 to 71 clocks, mean 39. `frame_end` is high in cycle 16,396 after reset release (TestStage1Top samples it one edge later and prints 16,397); reset to `class_valid` 16,421 to 16,467 clocks, mean 16,435.
+* Upper bound: 250 clocks when one scan walks all 124 rows and the other all 124 columns and the size check then exits with `000`; 241 clocks when the full decision runs (both cases simulated with a directed testbench). 2.5 us at 100 MHz, under 2 % of the 16,384-clock frame.
 
 ### 4.5 Datapath widths
 

@@ -1,0 +1,204 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1110" viewBox="0 0 1240 1110" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="620" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.4: Timing of the master FSM at the start and the end of a frame</text>
+<text x="620" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Simulated waveforms (Icarus Verilog, traffic_sign_top with Test.hex). Cycle n = value after the n-th rising clock edge since reset was released.</text>
+<text x="40" y="80" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" xml:space="preserve">a) Start of frame: automatic start after reset, PREFILL begins, pix_valid 1 clock after rd_en</text>
+<polyline points="190,90 190,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="240.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="290,90 290,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="340.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="390,90 390,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="440.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">1</text>
+<polyline points="490,90 490,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="540.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">2</text>
+<polyline points="590,90 590,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="640.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">3</text>
+<polyline points="690,90 690,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="740.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">4</text>
+<polyline points="790,90 790,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="840.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">5</text>
+<polyline points="890,90 890,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="940.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">6</text>
+<polyline points="990,90 990,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1040.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">7</text>
+<polyline points="1090,90 1090,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1140.0" y="102" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">8</text>
+<polyline points="1190,90 1190,450" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="40" y="102" font-size="10" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">cycle</text>
+<text x="40" y="139" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="190,144 190,126 240.0,126 240.0,144 290,144 290,126 340.0,126 340.0,144 390,144 390,126 440.0,126 440.0,144 490,144 490,126 540.0,126 540.0,144 590,144 590,126 640.0,126 640.0,144 690,144 690,126 740.0,126 740.0,144 790,144 790,126 840.0,126 840.0,144 890,144 890,126 940.0,126 940.0,144 990,144 990,126 1040.0,126 1040.0,144 1090,144 1090,126 1140.0,126 1140.0,144 1190,144" fill="none" stroke="#333" stroke-width="1.3"/>
+<text x="40" y="169" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="190,156 290,156 390,156 390,174 490,174 590,174 690,174 790,174 890,174 990,174 1090,174 1190,174" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="199" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">state</text>
+<polygon points="193,186 387,186 390,195 387,204 193,204 190,195" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="290.0" y="199" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">IDLE</text>
+<polygon points="393,186 1187,186 1190,195 1187,204 393,204 390,195" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="790.0" y="199" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">PREFILL</text>
+<text x="40" y="229" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_en</text>
+<polyline points="190,234 290,234 390,234 390,216 490,216 590,216 690,216 790,216 890,216 990,216 1090,216 1190,216" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="259" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_addr[13:0]</text>
+<polygon points="193,246 487,246 490,255 487,264 193,264 190,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="340.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0</text>
+<polygon points="493,246 587,246 590,255 587,264 493,264 490,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="540.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">1</text>
+<polygon points="593,246 687,246 690,255 687,264 593,264 590,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="640.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">2</text>
+<polygon points="693,246 787,246 790,255 787,264 693,264 690,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="740.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">3</text>
+<polygon points="793,246 887,246 890,255 887,264 793,264 790,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="840.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">4</text>
+<polygon points="893,246 987,246 990,255 987,264 893,264 890,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="940.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">5</text>
+<polygon points="993,246 1087,246 1090,255 1087,264 993,264 990,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1040.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">6</text>
+<polygon points="1093,246 1187,246 1190,255 1187,264 1093,264 1090,255" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1140.0" y="259" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">7</text>
+<text x="40" y="289" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">x_cnt[6:0]</text>
+<polygon points="193,276 487,276 490,285 487,294 193,294 190,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="340.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0</text>
+<polygon points="493,276 587,276 590,285 587,294 493,294 490,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="540.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">1</text>
+<polygon points="593,276 687,276 690,285 687,294 593,294 590,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="640.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">2</text>
+<polygon points="693,276 787,276 790,285 787,294 693,294 690,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="740.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">3</text>
+<polygon points="793,276 887,276 890,285 887,294 793,294 790,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="840.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">4</text>
+<polygon points="893,276 987,276 990,285 987,294 893,294 890,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="940.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">5</text>
+<polygon points="993,276 1087,276 1090,285 1087,294 993,294 990,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1040.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">6</text>
+<polygon points="1093,276 1187,276 1190,285 1187,294 1093,294 1090,285" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1140.0" y="289" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">7</text>
+<text x="40" y="319" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">y_cnt[6:0]</text>
+<polygon points="193,306 1187,306 1190,315 1187,324 193,324 190,315" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="690.0" y="319" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0</text>
+<text x="40" y="349" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pix_valid</text>
+<polyline points="190,354 290,354 390,354 490,354 490,336 590,336 690,336 790,336 890,336 990,336 1090,336 1190,336" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="379" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pixel[3:0]</text>
+<polygon points="193,366 487,366 490,375 487,384 193,384 190,375" fill="#fde0dc" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="340.0" y="379" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">x</text>
+<polygon points="493,366 587,366 590,375 587,384 493,384 490,375" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="540.0" y="379" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">13</text>
+<polygon points="593,366 1187,366 1190,375 1187,384 593,384 590,375" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="890.0" y="379" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">9</text>
+<text x="40" y="409" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_valid</text>
+<polyline points="190,414 290,414 390,414 490,414 590,414 690,414 790,414 890,414 990,414 1090,414 1190,414" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="439" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_busy</text>
+<polyline points="190,444 290,444 390,444 390,426 490,426 590,426 690,426 790,426 890,426 990,426 1090,426 1190,426" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="190" y="466.0" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">rd_en rises in cycle 1 (IDLE lasts one clock). The BRAM output is unknown (x) until the first read completes; pix_valid masks it.</text>
+<text x="40" y="515" font-size="12.5" fill="#222" text-anchor="start" font-weight="bold" xml:space="preserve">b) End of frame: last pixel read, 11-clock FLUSH, edge_last at (125, 125), frame_end pulse, DONE</text>
+<polyline points="190,525 190,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="218.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16382</text>
+<polyline points="247,525 247,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="275.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16383</text>
+<polyline points="304,525 304,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="332.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16384</text>
+<polyline points="361,525 361,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="389.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16385</text>
+<polyline points="418,525 418,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="446.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16386</text>
+<polyline points="475,525 475,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="503.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16387</text>
+<polyline points="532,525 532,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="560.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16388</text>
+<polyline points="589,525 589,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="617.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16389</text>
+<polyline points="646,525 646,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="674.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16390</text>
+<polyline points="703,525 703,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="731.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16391</text>
+<polyline points="760,525 760,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="788.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16392</text>
+<polyline points="817,525 817,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="845.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16393</text>
+<polyline points="874,525 874,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="902.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16394</text>
+<polyline points="931,525 931,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="959.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16395</text>
+<polyline points="988,525 988,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1016.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16396</text>
+<polyline points="1045,525 1045,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1073.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16397</text>
+<polyline points="1102,525 1102,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1130.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16398</text>
+<polyline points="1159,525 1159,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="1187.5" y="537" font-size="9.5" fill="#555" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16399</text>
+<polyline points="1216,525 1216,945" fill="none" stroke="#ddd" stroke-width="1"/>
+<text x="40" y="537" font-size="10" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">cycle</text>
+<text x="40" y="574" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="190,579 190,561 218.5,561 218.5,579 247,579 247,561 275.5,561 275.5,579 304,579 304,561 332.5,561 332.5,579 361,579 361,561 389.5,561 389.5,579 418,579 418,561 446.5,561 446.5,579 475,579 475,561 503.5,561 503.5,579 532,579 532,561 560.5,561 560.5,579 589,579 589,561 617.5,561 617.5,579 646,579 646,561 674.5,561 674.5,579 703,579 703,561 731.5,561 731.5,579 760,579 760,561 788.5,561 788.5,579 817,579 817,561 845.5,561 845.5,579 874,579 874,561 902.5,561 902.5,579 931,579 931,561 959.5,561 959.5,579 988,579 988,561 1016.5,561 1016.5,579 1045,579 1045,561 1073.5,561 1073.5,579 1102,579 1102,561 1130.5,561 1130.5,579 1159,579 1159,561 1187.5,561 1187.5,579 1216,579" fill="none" stroke="#333" stroke-width="1.3"/>
+<text x="40" y="604" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">state</text>
+<polygon points="193,591 358,591 361,600 358,609 193,609 190,600" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="275.5" y="604" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">COMPUTE</text>
+<polygon points="364,591 985,591 988,600 985,609 364,609 361,600" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="674.5" y="604" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">FLUSH</text>
+<polygon points="991,591 1213,591 1216,600 1213,609 991,609 988,600" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1102.0" y="604" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">DONE</text>
+<text x="40" y="634" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_en</text>
+<polyline points="190,621 247,621 304,621 361,621 361,639 418,639 475,639 532,639 589,639 646,639 703,639 760,639 817,639 874,639 931,639 988,639 1045,639 1102,639 1159,639 1216,639" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="664" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_addr[13:0]</text>
+<polygon points="193,651 244,651 247,660 244,669 193,669 190,660" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="218.5" y="664" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16381</text>
+<polygon points="250,651 301,651 304,660 301,669 250,669 247,660" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="275.5" y="664" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16382</text>
+<polygon points="307,651 358,651 361,660 358,669 307,669 304,660" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="332.5" y="664" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">16383</text>
+<polygon points="364,651 1213,651 1216,660 1213,669 364,669 361,660" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="788.5" y="664" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0</text>
+<text x="40" y="694" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">y_cnt[6:0]</text>
+<polygon points="193,681 358,681 361,690 358,699 193,699 190,690" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="275.5" y="694" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">127</text>
+<polygon points="364,681 1213,681 1216,690 1213,699 364,699 361,690" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="788.5" y="694" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0</text>
+<text x="40" y="724" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pix_valid</text>
+<polyline points="190,711 247,711 304,711 361,711 418,711 418,729 475,729 532,729 589,729 646,729 703,729 760,729 817,729 874,729 931,729 988,729 1045,729 1102,729 1159,729 1216,729" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="754" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pixel[3:0]</text>
+<polygon points="193,741 358,741 361,750 358,759 193,759 190,750" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="275.5" y="754" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">8</text>
+<polygon points="364,741 1213,741 1216,750 1213,759 364,759 361,750" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="788.5" y="754" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">13</text>
+<text x="40" y="784" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_valid</text>
+<polyline points="190,771 247,771 304,771 361,771 418,771 475,771 532,771 589,771 646,771 703,771 760,771 817,771 874,771 931,771 988,771 988,789 1045,789 1102,789 1159,789 1216,789" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="814" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_x[6:0]</text>
+<polygon points="193,801 244,801 247,810 244,819 193,819 190,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="218.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">112</text>
+<polygon points="250,801 301,801 304,810 301,819 250,819 247,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="275.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">113</text>
+<polygon points="307,801 358,801 361,810 358,819 307,819 304,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="332.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">114</text>
+<polygon points="364,801 415,801 418,810 415,819 364,819 361,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="389.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">115</text>
+<polygon points="421,801 472,801 475,810 472,819 421,819 418,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="446.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">116</text>
+<polygon points="478,801 529,801 532,810 529,819 478,819 475,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="503.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">117</text>
+<polygon points="535,801 586,801 589,810 586,819 535,819 532,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="560.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">118</text>
+<polygon points="592,801 643,801 646,810 643,819 592,819 589,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="617.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">119</text>
+<polygon points="649,801 700,801 703,810 700,819 649,819 646,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="674.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">120</text>
+<polygon points="706,801 757,801 760,810 757,819 706,819 703,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="731.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">121</text>
+<polygon points="763,801 814,801 817,810 814,819 763,819 760,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="788.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">122</text>
+<polygon points="820,801 871,801 874,810 871,819 820,819 817,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="845.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">123</text>
+<polygon points="877,801 928,801 931,810 928,819 877,819 874,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="902.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">124</text>
+<polygon points="934,801 1213,801 1216,810 1213,819 934,819 931,810" fill="#fff" stroke="#1f4e8c" stroke-width="1.3"/>
+<text x="1073.5" y="814" font-size="9.5" fill="#111" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">125</text>
+<text x="40" y="844" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_last</text>
+<polyline points="190,849 247,849 304,849 361,849 418,849 475,849 532,849 589,849 646,849 703,849 760,849 817,849 874,849 931,849 931,831 988,831 988,849 1045,849 1102,849 1159,849 1216,849" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="874" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">frame_end</text>
+<polyline points="190,879 247,879 304,879 361,879 418,879 475,879 532,879 589,879 646,879 703,879 760,879 817,879 874,879 931,879 988,879 988,861 1045,861 1045,879 1102,879 1159,879 1216,879" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="904" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_busy</text>
+<polyline points="190,891 247,891 304,891 361,891 418,891 475,891 532,891 589,891 646,891 703,891 760,891 817,891 874,891 931,891 988,891 988,909 1045,909 1102,909 1159,909 1216,909" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="40" y="934" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_done</text>
+<polyline points="190,939 247,939 304,939 361,939 418,939 475,939 532,939 589,939 646,939 703,939 760,939 817,939 874,939 931,939 988,939 988,921 1045,921 1102,921 1159,921 1216,921" fill="none" stroke="#1f4e8c" stroke-width="1.8"/>
+<text x="190" y="961.0" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">Last read in cycle 16,384 (rd_addr 16,383), last pix_valid in 16,385; the last edge sample (125, 125) appears 10 clocks later in 16,395 with edge_last;</text>
+<text x="190" y="976.0" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">frame_end is high in cycle 16,396 together with the move to DONE. After the last read rd_addr, x_cnt and y_cnt wrap to 0 (not used any more).</text>
+<text x="190" y="991.0" font-size="10.5" fill="#555" text-anchor="start" font-weight="normal" xml:space="preserve">Cycle numbers count rising edges after reset release; TestStage1Top samples one edge later and so prints frame_end at 16,397.</text>
+</svg>

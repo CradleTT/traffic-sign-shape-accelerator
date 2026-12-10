@@ -216,9 +216,9 @@
 <text x="908" y="1057" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">rd_col[6:0] = x0 / x1</text>
 <text x="908" y="1072" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace"></text>
 <text x="908" y="1088" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">frame_end -&gt; class_valid:</text>
-<text x="908" y="1103" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  24 .. 70 clocks (mean 38) on</text>
-<text x="908" y="1119" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  the 40-image set; worst case</text>
-<text x="908" y="1134" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  about 272 clocks</text>
+<text x="908" y="1103" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  25 .. 71 clocks (mean 39) on</text>
+<text x="908" y="1119" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  the 40-image set; simulated</text>
+<text x="908" y="1134" font-size="10.5" fill="#222" xml:space="preserve" font-family="Consolas, monospace">  upper bound 250 clocks</text>
 <rect x="1160" y="800" width="490" height="92" rx="6" fill="#ffffff" stroke="#2e8b57" stroke-width="1.6"/>
 <text x="1168" y="817" font-size="12.5" font-weight="bold" fill="#111">1. Background trimming (integral projection)</text>
 <text x="1170" y="840" font-size="11.2" fill="#222" xml:space="preserve">thr_h = max(1, max_ph &gt;&gt; 3), thr_v = max(1, max_pv &gt;&gt; 3)</text>
@@ -325,10 +325,10 @@
 <text x="1004" y="1451" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  Window geometry: edge (x, y) needs pixel (x+2, y+2);</text>
 <text x="1004" y="1470" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  measured: pixel (4, 4) in -&gt; edge (2, 2) out = 10 clocks.</text>
 <text x="1004" y="1489" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Per frame: 16,384 pixels -&gt; 15,876 Gaussian (126 x 126) -&gt; 15,376 edge (124 x 124)</text>
-<text x="1004" y="1508" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Clock index after reset release (simulated):</text>
-<text x="1004" y="1527" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  first pix_valid 3, first edge_valid 529, last pixel 16,386,</text>
-<text x="1004" y="1546" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  last edge 16,396, frame_end pulse 16,397</text>
-<text x="1004" y="1565" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  frame_end -&gt; class_valid: 24 .. 70 (mean 38); worst case about 272</text>
+<text x="1004" y="1508" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">Cycle n = value after the n-th rising edge since reset release (simulated):</text>
+<text x="1004" y="1527" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  first pix_valid 2, first edge_valid 528, last pix_valid 16,385,</text>
+<text x="1004" y="1546" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  last edge (edge_last) 16,395, frame_end pulse 16,396</text>
+<text x="1004" y="1565" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  frame_end -&gt; class_valid: 25 .. 71 (mean 39); upper bound 250</text>
 <text x="1004" y="1584" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, monospace" xml:space="preserve">  reset -&gt; class_valid: 16,421 .. 16,467 (mean 16,435) = about 164 us</text>
 <text x="1004" y="1603" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Stage 2 adds no stall: ipu and meu update in the same clock as each edge pixel.</text>
 <text x="1004" y="1622" font-size="11.8" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">Source: Icarus Verilog 12 run of TestTrafficSignTop on the 40-image set</text>
