@@ -9,13 +9,15 @@
 <text x="840" y="118" font-size="12" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">Stage 2 (registers enabled by v1)</text>
 <polyline points="600,85 600,625" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="6,4"/>
 <polyline points="10,140 150,140 150,286" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-<polyline points="10,180 175,180 175,274" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<polyline points="10,180 175,180" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<polyline points="175,162 175,274" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
 <polyline points="10,140 60,140" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="10" y="134" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p12[3:0]</text>
 <polyline points="10,180 60,180" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="10" y="174" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p10[3:0]</text>
 <circle cx="150" cy="140" r="3.2" fill="#1a1a1a"/>
 <circle cx="175" cy="180" r="3.2" fill="#1a1a1a"/>
+<circle cx="150" cy="148" r="3.2" fill="#1a1a1a"/>
 <rect x="220" y="138" width="90" height="34" rx="5" fill="#fff" stroke="#333" stroke-width="1.5"/>
 <text x="265.0" y="154.5" font-size="10.5" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">a &gt;= b ?</text>
 <polyline points="150,148 220,148" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
@@ -47,13 +49,15 @@
 <polyline points="400,255 450,255" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="450" y="295" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">|p12 - p10|  0 .. 15</text>
 <polyline points="10,335 150,335 150,481" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
-<polyline points="10,375 175,375 175,469" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<polyline points="10,375 175,375" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
+<polyline points="175,357 175,469" fill="none" stroke="#1a1a1a" stroke-width="1.5"/>
 <polyline points="10,335 60,335" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="10" y="329" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p21[3:0]</text>
 <polyline points="10,375 60,375" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
 <text x="10" y="369" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p01[3:0]</text>
 <circle cx="150" cy="335" r="3.2" fill="#1a1a1a"/>
 <circle cx="175" cy="375" r="3.2" fill="#1a1a1a"/>
+<circle cx="150" cy="343" r="3.2" fill="#1a1a1a"/>
 <rect x="220" y="333" width="90" height="34" rx="5" fill="#fff" stroke="#333" stroke-width="1.5"/>
 <text x="265.0" y="349.5" font-size="10.5" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">a &gt;= b ?</text>
 <polyline points="150,343 220,343" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>

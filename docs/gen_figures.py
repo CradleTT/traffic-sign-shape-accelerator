@@ -699,11 +699,14 @@ def fig_gauss():
 def absdiff(s, y, a, b, reg_name):
     """|a - b| = (a >= b) ? a - b : b - a, dung nhu RTL."""
     s.line([(10, y), (150, y), (150, y + 146)])
-    s.line([(10, y + 40), (175, y + 40), (175, y + 134)])
+    # bus b chay len toi y + 22 de cap ngo vao b cho bo so sanh (truoc day ngo vao nay bi treo)
+    s.line([(10, y + 40), (175, y + 40)])
+    s.line([(175, y + 22), (175, y + 134)])
     s.arrow([(10, y), (60, y)], a + "[3:0]", 10, y - 6, size=10.5)
     s.arrow([(10, y + 40), (60, y + 40)], b + "[3:0]", 10, y + 34, size=10.5)
     s.dot(150, y)
     s.dot(175, y + 40)
+    s.dot(150, y + 8)
     s.box(220, y - 2, 90, 34, "a >= b ?", fill="#fff", stroke="#333", tsize=10.5, center=True)
     s.arrow([(150, y + 8), (220, y + 8)])
     s.arrow([(175, y + 22), (220, y + 22)])
