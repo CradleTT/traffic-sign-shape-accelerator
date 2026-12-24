@@ -71,7 +71,7 @@ Figures for the report: overall block diagram (Figure 3.1, `fig3_01_system_block
 
 ## Code status
 
-Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame after reset and outputs `shape_class[2:0]`; it matches the Python golden model bit-exactly on the 40-image clean-background test set, 34 / 40 = 85 % correct (Icarus, 2026-12-03). Remaining: Vivado synthesis report (roadmap item 10).
+Stage 1 and Stage 2 RTL are complete. `traffic_sign_top` runs the whole frame after reset and outputs `shape_class[2:0]`; it matches the Python golden model bit-exactly on the 40-image clean-background test set, 34 / 40 = 85 % correct (XSim and Icarus, 2026-12-24). Vivado implementation meets 100 MHz (WNS +0.842 ns, 0 DSP, 2026-12-24). Remaining: activity-based power and the CPU comparison (roadmap item 10).
 
 | Status | Files | Notes |
 |--------|-------|-------|
@@ -145,7 +145,7 @@ in_pixel -> LBuffer_WinGen (W) -> Convolution_Engine -> LBuffer_WinGen (W-2) -> 
 
 Each window generator is followed by coordinate counters (x, y) that count `win_valid`, so gaps in `in_valid` are tolerated. Only full interior windows are passed on (no padding): the Gaussian stream covers x, y = 1..126 (126 x 126) and the edge stream covers x, y = 2..125 (124 x 124). `edge_x`, `edge_y` are original-image coordinates. Per-stage latency: window 3 clocks, Gaussian 2, window 3, gradient 2, plus the row delay of each line buffer.
 
-Resource estimate from **Yosys** `synth_xilinx` (not Vivado, 2026-12-01): 0 DSP, 16 `RAM128X1S` (LUTRAM for the four line buffers), about 110 LUTs, 267 flip-flops. The Vivado report is roadmap item 10.
+Resource estimate from **Yosys** `synth_xilinx` (not Vivado, 2026-12-01): 0 DSP, 16 `RAM128X1S` (LUTRAM for the four line buffers), about 110 LUTs, 267 flip-flops. Vivado numbers for the whole design are in [Known issues](#known-issues).
 
 ## Stage 2: shape analysis and classification
 
@@ -301,7 +301,7 @@ In Vivado, add only the active design files and the testbench you need. Never ad
 | 7 | Multiplier-less Extent Unit | Done (2026-12-02) |
 | 8 | Shape decision tree and system top level with `shape_class[2:0]` | Done (`hardware_shape_decision`, `stage2_top` (2026-12-03), `traffic_sign_top`, 2026-12-02) |
 | 9 | Self-checking testbenches against the golden model | Done (`TestTrafficSignTop`: 34 / 40 on the clean-background test set, bit-exact with golden, 2026-12-03) |
-| 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | To do |
+| 10 | Synthesis report: LUT, FF, BRAM, DSP = 0, power; compare with a CPU approach | In progress: timing and resources done (100 MHz met, 2026-12-24); accurate power and CPU comparison to do |
 | 11 | Archive deprecated RISC-V and MMIO files into `archive/` | Done |
 
 Decided (2026-12-01):
@@ -323,7 +323,9 @@ Decided (2026-12-02):
 
 ## Known issues
 
-* **Not yet run in Vivado.** All results so far are from Icarus Verilog, and resource numbers from Yosys `synth_xilinx`. Yosys estimate for `traffic_sign_top` (2026-12-03, with `stage2_top`): 0 DSP, 2 `RAMB36E1` (image), LUTRAM 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` (line buffers and Stage 2 arrays), about 592 LUTs, 475 flip-flops, 104 `CARRY4`.
+* **Vivado implementation (2024.2, routed, 2026-12-24, `xc7k70tfbv676-1`, 10 ns clock):** timing met, WNS +0.842 ns, WHS +0.050 ns, 0 of 2,004 endpoints failing. 625 LUTs (148 as memory), 412 flip-flops, 2 `RAMB36` (image), **0 DSP**. The first run failed (WNS -1.695 ns, 45 endpoints); registering the sample row address in `hardware_shape_decision` fixed it (+1 clock per frame, bit-exact with golden in Icarus).
+* **Vivado power is a rough estimate only:** 0.096 W total (0.015 W dynamic, 0.081 W static) with confidence level Low.
+* **I/O is not constrained yet:** no input/output delays, pin locations or I/O standards (TIMING-18, NSTD-1, UCIO-1), so I/O timing is unchecked and these must be set before a bitstream.
 * **Textured backgrounds are out of scope:** 85 % on the 40 clean-background images, about 56 % on all 80 collected images. Diamond has only 5 clean images. The smallest threshold margin is 0.14/16 of `W`.
 * `TestTrafficSignTop` needs the local `dataset/` folder (not in the repository); run `gen_dataset_expected.py` first.
 * `edge_threshold` is a top-level input port; the decided value is 3.

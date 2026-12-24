@@ -175,7 +175,7 @@ Defaults (from `golden_model/tune_decision.py`, confirmed on the 40-image set): 
   S_CHECK : W, H < MIN_SIZE -> 000 ; aspect > 2:1 -> 111 ---------------+
     |                                                                   |
     v                                                                   |
-  S_SAMPLE : kidx = 0..3, j = 0..4 (20 clocks), best = max(width)       |
+  S_SAMPLE : kidx = 0..3, j = 0..4 (21 clocks), best = max(width)       |
     |        r1, r2, r4, r8 stored when j == 4                          |
     v                                                                   |
   S_DECIDE : comparator chain -> shape_class, class_valid pulse --------+
@@ -185,14 +185,15 @@ Defaults (from `golden_model/tune_decision.py`, confirmed on the 40-image set): 
 |-------|----------|----------|--------|
 | `S_LO` | `y0` | `x0` | max(rows skipped at the top, columns skipped at the left) + 1 |
 | `S_HI` | `y1` | `x1` | max(rows skipped at the bottom, columns skipped at the right) + 1 |
-| `S_SAMPLE` | `clamp(yc + j - 2, y0, y1)` | - | 20 |
+| `S_SAMPLE` | `y_smp_r` = registered `clamp(yc + j - 2, y0, y1)` | - | 21 (20 samples + 1 pipeline register) |
 | `S_IDLE`, `S_CHECK`, `S_DECIDE` | `y0` | `x0` | 1 each |
 
 ### 4.4 Latency
 
-* Clocks from `frame_end` to `class_valid` = 23 + k1 + k2, where k1 and k2 (at least 1 each) are the clocks of `S_LO` and `S_HI`.
-* Measured (Icarus Verilog, 40-image set): 25 to 71 clocks, mean 39. `frame_end` is high in cycle 16,396 after reset release (TestStage1Top samples it one edge later and prints 16,397); reset to `class_valid` 16,421 to 16,467 clocks, mean 16,435.
-* Upper bound: 250 clocks when one scan walks all 124 rows and the other all 124 columns and the size check then exits with `000`; 241 clocks when the full decision runs (both cases simulated with a directed testbench). 2.5 us at 100 MHz, under 2 % of the 16,384-clock frame.
+* Clocks from `frame_end` to `class_valid` = 24 + k1 + k2 when the widths are sampled, where k1 and k2 (at least 1 each) are the clocks of `S_LO` and `S_HI`.
+* Measured (Icarus Verilog, 40-image set): 26 to 71 clocks, mean 40. `frame_end` is high in cycle 16,396 after reset release (TestStage1Top samples it one edge later and prints 16,397); reset to `class_valid` 16,422 to 16,467 clocks, mean 16,436.
+* Upper bound: 250 clocks when one scan walks all 124 rows and the other all 124 columns and the size check then exits with `000`; 242 clocks when the full decision runs (both cases simulated with a directed testbench). 2.5 us at 100 MHz, under 2 % of the 16,384-clock frame.
+* `S_SAMPLE` is a two-step pipeline: the row address is computed and registered (`y_smp_r`, `kidx_r`, `j_r`, `smp_v`), then the arrays are read and the width and maximum computed. Without this register the path did not meet 100 MHz (WNS -1.695 ns); with it, WNS is +0.842 ns (Vivado, routed, 2026-12-24).
 
 ### 4.5 Datapath widths
 
@@ -221,7 +222,7 @@ From **Yosys** `synth_xilinx -family xc7` (not Vivado, 2026-12-03). Each block w
 | Hardware shape decision | 346 + 17 MUXF | 93 | 52 | 0 | 0 |
 | Whole `traffic_sign_top` | about 592 | about 475 | 104 | 16 `RAM128X1S` + 9 `RAM128X1D` + 18 `RAM64M` | **0** |
 
-The decision unit is the largest block, mainly the clamp/compare logic of the sampling step and the four constant `q*W` adder chains. The Vivado report is roadmap item 10.
+The decision unit is the largest block, mainly the clamp/compare logic of the sampling step and the four constant `q*W` adder chains. Vivado (routed, 2026-12-24) for the whole `traffic_sign_top`: 625 LUTs, 412 flip-flops, 2 `RAMB36`, 0 DSP.
 
 ## 7. Verification
 
@@ -230,8 +231,8 @@ The decision unit is the largest block, mainly the clamp/compare logic of the sa
 | Golden model | `python -m unittest discover golden_model` | Pass |
 | Integral projection unit | `TestIntegralProjection`: 14 edge maps streamed with `in_valid` gaps; `max_ph`, `max_pv`, all 128 `P_H` and `P_V` entries | PASS, 3,612 comparisons (Icarus, 2026-12-03) |
 | Multiplierless extent unit | `TestExtentUnit`: same 14 edge maps; global box, `N_pixels`, `HAS/RL/RR` of rows 2..125 | PASS, 3,936 comparisons (Icarus, 2026-12-03) |
-| Hardware shape decision | `TestShapeDecision`: the testbench holds the golden arrays and answers the read ports; `shape_class`, `x0..y1`, `r1..r8`, one `class_valid` pulse, `decision_done` held | PASS, 14 cases covering all 7 codes (Icarus, 2026-12-03) |
-| System | `TestTrafficSignTop` (all 40 test images): `shape_class` and the internal features `x0, x1, y0, y1, r1, r2, r4, r8` compared with the golden model | PASS, bit-exact; 34 / 40 = 85.0 % correct (Icarus, 2026-12-03) |
+| Hardware shape decision | `TestShapeDecision`: the testbench holds the golden arrays and answers the read ports; `shape_class`, `x0..y1`, `r1..r8`, one `class_valid` pulse, `decision_done` held | PASS, 14 cases covering all 7 codes (Icarus, 2026-12-24) |
+| System | `TestTrafficSignTop` (all 40 test images): `shape_class` and the internal features `x0, x1, y0, y1, r1, r2, r4, r8` compared with the golden model | PASS, bit-exact; 34 / 40 = 85.0 % correct (XSim and Icarus, 2026-12-24) |
 
 Unit test vectors come from `golden_model/gen_stage2_vectors.py` (`golden_model/vectors/s2_edges.txt`, `s2_features.txt`). The 14 cases are: `Test.hex` at T = 3, an empty frame, a small object, a flat bar and a tall bar (`000` paths), a long rectangle (`111`), thick-outline triangle, circle, square, diamond, regular octagon and cut-corner octagon, random noise (30 %) and an all-edge frame (counter maximum 124). The drawn shapes only exercise the blocks; accuracy is measured on real images.
 

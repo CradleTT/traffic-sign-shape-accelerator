@@ -14,7 +14,7 @@
 //       r4 < Q_OCT/16  -> 101 bat giac
 //       con lai        -> 010 tron
 // Nguong mac dinh lay tu thuc nghiem golden model (golden_model/stage2_golden.py, DECISION_PARAMS).
-// Thoi gian: <= (Y_LAST - Y_FIRST + 1) nhip moi lan quet x 2 + 20 nhip lay mau + vai nhip (< 300 nhip).
+// Thoi gian: <= (Y_LAST - Y_FIRST + 1) nhip moi lan quet x 2 + 21 nhip lay mau + vai nhip (< 300 nhip).
 module hardware_shape_decision #(
     parameter IMG_WIDTH  = 128,
     parameter IMG_HEIGHT = 128,
@@ -83,6 +83,11 @@ module hardware_shape_decision #(
     reg [2:0]           j;                 // 0..4 -> dong yc-2 .. yc+2
     reg [DW-1:0]        best;
     reg [DW-1:0]        r1, r2, r4, r8;
+    // Thanh ghi pipeline cat path: dia chi dong lay mau | doc LUTRAM + do rong + max
+    reg [Y_WIDTH-1:0]   y_smp_r;
+    reg                 smp_v;             // y_smp_r hop le
+    reg [1:0]           kidx_r;
+    reg [2:0]           j_r;
 
     wire [DW-1:0] w = x1 - x0 + 1'b1;
     wire [DW-1:0] h = y1 - y0 + 1'b1;
@@ -106,7 +111,7 @@ module hardware_shape_decision #(
 
     // Dia chi doc
     always @(*) begin
-        rd_row = (state == S_SAMPLE) ? y_smp : (state == S_HI) ? y1 : y0;
+        rd_row = (state == S_SAMPLE) ? y_smp_r : (state == S_HI) ? y1 : y0;
         rd_col = (state == S_HI) ? x1 : x0;
     end
 
@@ -116,6 +121,7 @@ module hardware_shape_decision #(
             thr_h <= 0; thr_v <= 0; fy <= 1'b0; fx <= 1'b0;
             y0 <= 0; y1 <= 0; x0 <= 0; x1 <= 0; kidx <= 0; j <= 0; best <= 0;
             r1 <= 0; r2 <= 0; r4 <= 0; r8 <= 0;
+            y_smp_r <= 0; smp_v <= 1'b0; kidx_r <= 0; j_r <= 0;
         end else begin
             class_valid <= 1'b0;
             case (state)
@@ -149,21 +155,28 @@ module hardware_shape_decision #(
                     end else if (w > (h << 1) || h > (w << 1)) begin
                         shape_class <= CLS_UNC; state <= S_DONE; class_valid <= 1'b1; decision_done <= 1'b1;
                     end else begin
-                        kidx <= 0; j <= 0; best <= 0; state <= S_SAMPLE;
+                        kidx <= 0; j <= 0; best <= 0; smp_v <= 1'b0; state <= S_SAMPLE;
                     end
                 end
                 S_SAMPLE: begin
-                    if (j == 3'd4) begin
-                        case (kidx)
-                            2'd0: r1 <= best_n;
-                            2'd1: r2 <= best_n;
-                            2'd2: r4 <= best_n;
-                            2'd3: r8 <= best_n;
-                        endcase
-                        best <= 0; j <= 0; kidx <= kidx + 1'b1;
-                        if (kidx == 2'd3) state <= S_DECIDE;
-                    end else begin
-                        best <= best_n; j <= j + 1'b1;
+                    // Tang 1: tinh dia chi dong va chot vao y_smp_r
+                    y_smp_r <= y_smp; kidx_r <= kidx; j_r <= j; smp_v <= 1'b1;
+                    if (j == 3'd4) begin j <= 0; kidx <= kidx + 1'b1; end
+                    else j <= j + 1'b1;
+                    // Tang 2: doc RL/RR/HAS tai y_smp_r, tinh do rong va max
+                    if (smp_v) begin
+                        if (j_r == 3'd4) begin
+                            case (kidx_r)
+                                2'd0: r1 <= best_n;
+                                2'd1: r2 <= best_n;
+                                2'd2: r4 <= best_n;
+                                2'd3: r8 <= best_n;
+                            endcase
+                            best <= 0;
+                            if (kidx_r == 2'd3) state <= S_DECIDE;
+                        end else begin
+                            best <= best_n;
+                        end
                     end
                 end
                 S_DECIDE: begin
