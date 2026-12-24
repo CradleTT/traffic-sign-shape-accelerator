@@ -28,6 +28,8 @@ module TestStage1Top();
         end
     endfunction
 
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
+
     localparam W  = 128;
     localparam H  = 128;
     localparam NE = (W - 4) * (H - 4);
@@ -52,11 +54,11 @@ module TestStage1Top();
     initial begin
         // Nap lai Test.hex theo duong dan da tim (INIT_FILE tuong doi co the khong mo duoc trong project Vivado)
         $readmemh(tb_path("Test.hex"), uut.bram.mem);
-        fd = $fopen(tb_path("golden_model/vectors/test_grad.txt"), "r"); nd = 0;
+        fpath = tb_path("golden_model/vectors/test_grad.txt"); fd = $fopen(fpath, "r"); nd = 0;
         if (fd == 0) begin $display("FAIL: khong mo duoc test_grad.txt"); $finish; end
         while (!$feof(fd) && nd < NE) begin r = $fscanf(fd, "%d %d %d\n", a, b, c); if (r == 3) begin dv[nd] = c; nd = nd + 1; end end
         $fclose(fd);
-        fd = $fopen(tb_path("golden_model/vectors/test_edge.txt"), "r"); ne = 0;
+        fpath = tb_path("golden_model/vectors/test_edge.txt"); fd = $fopen(fpath, "r"); ne = 0;
         if (fd == 0) begin $display("FAIL: khong mo duoc test_edge.txt"); $finish; end
         while (!$feof(fd) && ne < NE) begin r = $fscanf(fd, "%d %d %d\n", a, b, c); if (r == 3) begin ex[ne] = a; ey[ne] = b; ev[ne] = c; ne = ne + 1; end end
         $fclose(fd);

@@ -32,6 +32,8 @@ module TestShapeDecision();
         end
     endfunction
 
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
+
     localparam W = 128, H = 128, TMAX = 400;
 
     reg clk, reset, start;
@@ -65,8 +67,8 @@ module TestShapeDecision();
     initial begin
         clk = 0; reset = 1; start = 0; max_ph = 0; max_pv = 0;
         errors = 0; seen = 0;
-        fe = $fopen(tb_path("golden_model/vectors/s2_edges.txt"), "r");
-        ff = $fopen(tb_path("golden_model/vectors/s2_features.txt"), "r");
+        fpath = tb_path("golden_model/vectors/s2_edges.txt"); fe = $fopen(fpath, "r");
+        fpath = tb_path("golden_model/vectors/s2_features.txt"); ff = $fopen(fpath, "r");
         if (fe == 0 || ff == 0) begin $display("FAIL: khong mo duoc golden_model/vectors/s2_*.txt"); $finish; end
         r = $fscanf(fe, "%d\n", ncase);
         $fclose(fe);

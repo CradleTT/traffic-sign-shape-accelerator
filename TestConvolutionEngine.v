@@ -37,6 +37,7 @@ module TestConvolutionEngine();
     wire [3:0] out_pixel;
 
     reg [3:0] v01 [0:MAXV-1], v10 [0:MAXV-1], v11 [0:MAXV-1], v12 [0:MAXV-1], v21 [0:MAXV-1], vg [0:MAXV-1];
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
     integer fd, n, i, r, a, b, c, d, e, g;
     integer k = 0, errors = 0;
 
@@ -47,7 +48,7 @@ module TestConvolutionEngine();
                             .out_valid(out_valid), .out_x(out_x), .out_y(out_y), .out_pixel(out_pixel));
 
     initial begin
-        fd = $fopen(tb_path("golden_model/vectors/gauss_vectors.txt"), "r");
+        fpath = tb_path("golden_model/vectors/gauss_vectors.txt"); fd = $fopen(fpath, "r");
         if (fd == 0) begin $display("FAIL: khong mo duoc gauss_vectors.txt"); $finish; end
         n = 0;
         while (!$feof(fd) && n < MAXV) begin

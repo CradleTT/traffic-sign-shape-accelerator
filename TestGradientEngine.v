@@ -27,6 +27,8 @@ module TestGradientEngine();
         end
     endfunction
 
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
+
     localparam MAXV = 8192;
 
     reg clk, reset, in_valid;
@@ -51,7 +53,7 @@ module TestGradientEngine();
                                .grad_mag(grad_mag), .edge_pixel(edge_pixel));
 
     initial begin
-        fd = $fopen(tb_path("golden_model/vectors/grad_vectors.txt"), "r");
+        fpath = tb_path("golden_model/vectors/grad_vectors.txt"); fd = $fopen(fpath, "r");
         if (fd == 0) begin $display("FAIL: khong mo duoc grad_vectors.txt"); $finish; end
         n = 0;
         while (!$feof(fd) && n < MAXV) begin

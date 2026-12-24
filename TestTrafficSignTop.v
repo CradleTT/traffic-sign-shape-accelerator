@@ -6,6 +6,9 @@
 // Voi moi anh: nap dataset/hex/<name>.hex vao Image BRAM, reset, chay den class_valid.
 //   - Kiem tra bit-exact voi golden model: shape_class, bien da loc nen (x0..y1), do rong r1..r8.
 //   - Tinh Classification Accuracy (%) so voi nhan that.
+// Chon 1 anh de kiem tra ky (xem song): +IMG=<ten> (vd +IMG=cir_03), hoac sua IMG_DEFAULT ben duoi.
+//   Vivado GUI: xsim.simulate.xsim.more_options = -testplusarg IMG=cir_03
+//   Khong co +IMG va IMG_DEFAULT = "": chay ca bo anh nhu cu.
 module TestTrafficSignTop();
 
     // Tim thu muc goc repo truoc khi mo file du lieu (Test.hex, golden_model/, dataset/).
@@ -30,8 +33,11 @@ module TestTrafficSignTop();
         end
     endfunction
 
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
+
     localparam MAXIMG = 64;
     localparam T = 3;    // Edge threshold da duyet
+    localparam [8*16-1:0] IMG_DEFAULT = "";   // Ten anh mac dinh khi khong co +IMG ("" = ca bo anh)
 
     reg clk, reset;
     reg [4:0] edge_threshold;
@@ -49,15 +55,21 @@ module TestTrafficSignTop();
     integer fd, r, n, i, lab, gc, ex0, ex1, ey0, ey1, er1, er2, er4, er8;
     integer correct = 0, mismatch = 0, cyc, cyc_total = 0;
     reg ok_feat;
+    reg [8*16-1:0] img_sel;   // Ten anh duoc chon (rong = chay ca bo anh)
+    reg one_img;
 
     initial begin
         clk = 0; reset = 1; edge_threshold = T;
-        fd = $fopen(tb_path("dataset/tb_expected.txt"), "r");
+        img_sel = 0;
+        if (!$value$plusargs("IMG=%s", img_sel)) img_sel = IMG_DEFAULT;
+        one_img = (img_sel != 0);
+        if (one_img) $display("Chi chay 1 anh: %0s", img_sel);
+        fpath = tb_path("dataset/tb_expected.txt"); fd = $fopen(fpath, "r");
         if (fd == 0) begin $display("FAIL: khong mo duoc dataset/tb_expected.txt (chay gen_dataset_expected.py)"); $finish; end
         n = 0;
         while (!$feof(fd) && n < MAXIMG) begin
             r = $fscanf(fd, "%s %d %d %d %d %d %d %d %d %d %d\n", name, lab, gc, ex0, ex1, ey0, ey1, er1, er2, er4, er8);
-            if (r == 11) begin
+            if (r == 11 && (!one_img || name == img_sel)) begin
                 n = n + 1;
                 // Nap anh moi vao Image BRAM roi reset he thong
                 $sformat(fname, "dataset/hex/%0s.hex", name);
@@ -83,6 +95,7 @@ module TestTrafficSignTop();
             end
         end
         $fclose(fd);
+        if (n == 0) begin $display("FAIL: khong tim thay anh %0s trong dataset/tb_expected.txt", img_sel); $finish; end
 
         $display("Classification Accuracy: %0d / %0d = %0d.%0d %%", correct, n, (correct * 100) / n, ((correct * 1000) / n) % 10);
         $display("Trung binh %0d nhip / anh (tu reset den class_valid)", cyc_total / n);

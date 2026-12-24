@@ -29,6 +29,8 @@ module TestIntegralProjection();
         end
     endfunction
 
+    reg [8*256-1:0] fpath;   // XSim 2024.2 crash khi $fopen(tb_path(...)) long nhau: gan duong dan vao reg truoc
+
     localparam W = 128, H = 128, NV = 124;
 
     reg clk, reset;
@@ -51,8 +53,8 @@ module TestIntegralProjection();
     initial begin
         clk = 0; reset = 1; in_valid = 0; in_edge = 0; in_x = 0; in_y = 0; rd_row = 0; rd_col = 0;
         errors = 0; checks = 0; gap = 0;
-        fe = $fopen(tb_path("golden_model/vectors/s2_edges.txt"), "r");
-        ff = $fopen(tb_path("golden_model/vectors/s2_features.txt"), "r");
+        fpath = tb_path("golden_model/vectors/s2_edges.txt"); fe = $fopen(fpath, "r");
+        fpath = tb_path("golden_model/vectors/s2_features.txt"); ff = $fopen(fpath, "r");
         if (fe == 0 || ff == 0) begin $display("FAIL: khong mo duoc golden_model/vectors/s2_*.txt"); $finish; end
         r = $fscanf(fe, "%d\n", ncase);
         for (c = 0; c < ncase; c = c + 1) begin
