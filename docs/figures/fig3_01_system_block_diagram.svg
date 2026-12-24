@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="640" viewBox="0 0 1500 640" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="750" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.1: Overall block diagram of the traffic sign shape recognition accelerator</text>
+<text x="750" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">traffic_sign_top: 128 x 128 x 4-bit image, 1 pixel / clock, 0 DSP, no CPU. Blocks: instance : module.</text>
+<rect x="110" y="70" width="1260" height="500" rx="5" fill="#fbfbfb" stroke="#333" stroke-width="1.5"/>
+<text x="118" y="90" font-size="14" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">traffic_sign_top</text>
+<polyline points="5,140 128,140" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="4" y="136" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="5,165 128,165" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="4" y="161" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="5,190 128,190" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="4" y="186" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_threshold[4:0]</text>
+<rect x="130" y="105" width="1220" height="210" rx="5" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="138" y="123.5" font-size="12.5" fill="#2f6db3" text-anchor="start" font-weight="bold" xml:space="preserve">s1 : stage1_top  (Stage 1: approximate edge detection)</text>
+<rect x="150" y="140" width="170" height="70" rx="5" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.5"/>
+<text x="235.0" y="158" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">fsm</text>
+<text x="235.0" y="169" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">accelerator_fsm</text>
+<text x="235.0" y="190" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">master FSM, x / y</text>
+<rect x="150" y="240" width="170" height="60" rx="5" fill="#fff3d6" stroke="#b8860b" stroke-width="1.5"/>
+<text x="235.0" y="258" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">bram</text>
+<text x="235.0" y="269" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">image_bram</text>
+<text x="235.0" y="290" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">16,384 x 4 bit</text>
+<polyline points="235,210 235,238" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="242" y="228" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_en, rd_addr</text>
+<rect x="370" y="140" width="960" height="160" rx="5" fill="#f6faff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="378" y="158" font-size="12" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">edges : stage1_edge_pipeline</text>
+<rect x="390" y="180" width="210" height="80" rx="5" fill="#fff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="495.0" y="198" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">win_gauss</text>
+<text x="495.0" y="209" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">LBuffer_WinGen</text>
+<text x="495.0" y="229.5" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">3x3 window (W=128)</text>
+<polyline points="600,220 618,220" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="620" y="180" width="210" height="80" rx="5" fill="#fff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="725.0" y="198" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">gauss</text>
+<text x="725.0" y="209" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">Convolution_Engine</text>
+<text x="725.0" y="229.5" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">Gaussian cross</text>
+<polyline points="830,220 848,220" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="850" y="180" width="210" height="80" rx="5" fill="#fff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="955.0" y="198" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">win_grad</text>
+<text x="955.0" y="209" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">LBuffer_WinGen</text>
+<text x="955.0" y="229.5" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">3x3 window (W=126)</text>
+<polyline points="1060,220 1078,220" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="1080" y="180" width="210" height="80" rx="5" fill="#fff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="1185.0" y="198" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">grad</text>
+<text x="1185.0" y="209" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">gradient_cross_engine</text>
+<text x="1185.0" y="229.5" font-size="10.5" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">|dx|+|dy| &gt;= T</text>
+<polyline points="320,270 345,270 345,220 388,220" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="326" y="262" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pixel</text>
+<text x="1240" y="290" font-size="10" fill="#666" text-anchor="middle" font-weight="normal" xml:space="preserve">latency 10 clocks</text>
+<polyline points="1290,220 1360,220 1360,330 240,330 240,440" fill="none" stroke="#b03a2e" stroke-width="2.2"/>
+<text x="700" y="324" font-size="11" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_valid, edge_pixel, edge_x, edge_y (124 x 124 per frame)</text>
+<rect x="130" y="370" width="1220" height="185" rx="5" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="138" y="388.5" font-size="12.5" fill="#2e8b57" text-anchor="start" font-weight="bold" xml:space="preserve">s2 : stage2_top  (Stage 2: parallel shape recognition, one pass)</text>
+<rect x="260" y="410" width="270" height="60" rx="5" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="395.0" y="428" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">ipu</text>
+<text x="395.0" y="439" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">integral_projection_unit</text>
+<text x="395.0" y="460" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">P_H[y], P_V[x]</text>
+<rect x="260" y="480" width="270" height="60" rx="5" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="395.0" y="498" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">meu</text>
+<text x="395.0" y="509" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">multiplierless_extent_unit</text>
+<text x="395.0" y="530" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">RL, RR, HAS per row</text>
+<circle cx="240" cy="440" r="3.2" fill="#1a1a1a"/>
+<polyline points="240,440 258,440" fill="none" stroke="#b03a2e" stroke-width="2" marker-end="url(#arr)"/>
+<polyline points="240,440 240,510 258,510" fill="none" stroke="#b03a2e" stroke-width="2" marker-end="url(#arr)"/>
+<rect x="700" y="420" width="300" height="110" rx="5" fill="#fff" stroke="#2e8b57" stroke-width="1.5"/>
+<text x="850.0" y="438" font-size="12" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">hsd</text>
+<text x="850.0" y="449" font-size="9.5" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">hardware_shape_decision</text>
+<text x="850.0" y="470" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">trim, size / aspect,</text>
+<text x="850.0" y="485" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">row widths,</text>
+<text x="850.0" y="500" font-size="11" fill="#222" text-anchor="middle" font-weight="normal" xml:space="preserve">decision tree</text>
+<polyline points="530,440 698,440" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="560" y="433" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">features</text>
+<polyline points="530,510 698,510" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="698,475 532,475" fill="none" stroke="#6a1b9a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="560" y="468" font-size="9.5" fill="#6a1b9a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_row, rd_col</text>
+<polyline points="150,200 120,200 120,398 850,398 850,418" fill="none" stroke="#6a1b9a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="860" y="412" font-size="10" fill="#6a1b9a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">frame_end -&gt; start</text>
+<polyline points="1000,450 1495,450" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1030" y="446" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class[2:0]</text>
+<polyline points="1000,475 1495,475" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1030" y="471" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">class_valid</text>
+<polyline points="1000,500 1495,500" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1030" y="496" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">decision_done</text>
+<polyline points="290,140 290,88 1495,88" fill="none" stroke="#666" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+<text x="1385" y="84" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_busy</text>
+<text x="110" y="600.0" font-size="11.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Reset -&gt; class_valid: 16,422 .. 16,467 clocks (mean 16,436), about 164 us at 100 MHz (XSim and Icarus, 40 test images). Details of each block: Figures 3.2 to 3.17.</text>
+</svg>

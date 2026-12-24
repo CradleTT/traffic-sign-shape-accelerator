@@ -1,39 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="368" viewBox="0 0 1060 368" font-family="Arial, Helvetica, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="350" viewBox="0 0 1020 350" font-family="Arial, Helvetica, sans-serif">
 <defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="530" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.32: traffic_sign_top block (system top)</text>
-<text x="530" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Module symbol with its sub-instances (traffic_sign_top.v).</text>
-<rect x="230" y="80" width="600" height="196" rx="6" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
-<text x="530.0" y="104" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">traffic_sign_top</text>
-<text x="530.0" y="124" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128,</text>
-<text x="530.0" y="141" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">INIT_FILE = "Test.hex")</text>
-<polyline points="230,152 830,152" fill="none" stroke="#333" stroke-width="1"/>
-<text x="530.0" y="72" font-size="12" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance: (top)</text>
+<text x="510" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.32: traffic_sign_top block (system top)</text>
+<text x="510" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Module symbol with its sub-instances (traffic_sign_top.v).</text>
+<rect x="230" y="80" width="560" height="196" rx="6" fill="#f2f2f2" stroke="#333" stroke-width="2"/>
+<text x="510.0" y="104" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">traffic_sign_top</text>
+<text x="510.0" y="124" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128,</text>
+<text x="510.0" y="141" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">INIT_FILE = "Test.hex")</text>
+<polyline points="230,152 790,152" fill="none" stroke="#333" stroke-width="1"/>
+<text x="510.0" y="72" font-size="12" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance: (top)</text>
 <polyline points="110,187.0 228,187.0" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
 <polyline points="230,181.0 238,187.0 230,193.0" fill="none" stroke="#333" stroke-width="1.3"/>
 <text x="244" y="191.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
-<text x="104" y="191.0" font-size="10.5" fill="#666" text-anchor="end" font-weight="normal" xml:space="preserve">100 MHz</text>
 <polyline points="110,214.0 228,214.0" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
 <text x="238" y="218.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
 <polyline points="110,241.0 228,241.0" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
 <text x="238" y="245.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_threshold</text>
 <text x="170" y="236.0" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[4:0]</text>
-<text x="104" y="245.0" font-size="10.5" fill="#666" text-anchor="end" font-weight="normal" xml:space="preserve">T = 3</text>
-<polyline points="830,173.5 948,173.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
-<text x="822" y="177.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class</text>
-<text x="890" y="168.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[2:0]</text>
-<polyline points="830,200.5 948,200.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
-<text x="822" y="204.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">class_valid</text>
-<polyline points="830,227.5 948,227.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
-<text x="822" y="231.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">decision_done</text>
-<polyline points="830,254.5 948,254.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
-<text x="822" y="258.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_busy</text>
-<rect x="380.0" y="170" width="300" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
-<text x="530.0" y="183" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">s1</text>
-<text x="530.0" y="194" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">stage1_top (Figure 3.27)</text>
-<rect x="380.0" y="204" width="300" height="28" rx="3" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.2"/>
-<text x="530.0" y="217" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">s2</text>
-<text x="530.0" y="228" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">stage2_top (Figure 3.31)</text>
-<text x="40" y="318.0" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">s1 -&gt; s2: edge_valid, edge_pixel, edge_x, edge_y, frame_end (acc_done stays internal).</text>
-<text x="40" y="333.8" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Reset -&gt; class_valid: 16,421 .. 16,467 clocks (mean 16,435) on the 40 test images, about 164 us at 100 MHz (simulated).</text>
+<polyline points="790,173.5 908,173.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="177.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class</text>
+<text x="850" y="168.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[2:0]</text>
+<polyline points="790,200.5 908,200.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="204.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">class_valid</text>
+<polyline points="790,227.5 908,227.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="231.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">decision_done</text>
+<polyline points="790,254.5 908,254.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="258.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">acc_busy</text>
+<rect x="380.0" y="170" width="260" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
+<text x="510.0" y="183" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">s1</text>
+<text x="510.0" y="194" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">stage1_top</text>
+<rect x="380.0" y="204" width="260" height="28" rx="3" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.2"/>
+<text x="510.0" y="217" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">s2</text>
+<text x="510.0" y="228" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">stage2_top</text>
+<text x="40" y="318.0" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Reset -&gt; class_valid: 16,422 .. 16,467 clocks (mean 16,436), about 164 us at 100 MHz.</text>
 </svg>

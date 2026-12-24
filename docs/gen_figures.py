@@ -144,6 +144,65 @@ def legend_reg(s, x, y):
 
 
 # ======================================================================
+# Figure 3.1: so do khoi tong the (ban gon)
+# ======================================================================
+def fig_system_overview():
+    s = Svg(1500, 640, "Figure 3.1: Overall block diagram of the traffic sign shape recognition accelerator",
+            "traffic_sign_top: 128 x 128 x 4-bit image, 1 pixel / clock, 0 DSP, no CPU. Blocks: instance : module.")
+    s.box(110, 70, 1260, 500, "traffic_sign_top", fill="#fbfbfb", stroke="#333", tsize=14)
+    for n, y in [("clk", 140), ("reset", 165), ("edge_threshold[4:0]", 190)]:
+        s.arrow([(5, y), (128, y)], n, 4, y - 4, size=9.5)
+    # Stage 1
+    s.box(130, 105, 1220, 210, "s1 : stage1_top  (Stage 1: approximate edge detection)", fill=C1, stroke=C1S,
+          tcolor=C1S, tsize=12.5)
+    s.box(150, 140, 170, 70, "fsm", sub="accelerator_fsm", body=("master FSM, x / y",), fill=CTL, stroke=CTLS,
+          tsize=12, center=True)
+    s.box(150, 240, 170, 60, "bram", sub="image_bram", body=("16,384 x 4 bit",), fill=MEM, stroke=MEMS, tsize=12,
+          center=True)
+    s.arrow([(235, 210), (235, 238)], "rd_en, rd_addr", 242, 228, size=9.5)
+    s.box(370, 140, 960, 160, "edges : stage1_edge_pipeline", fill="#f6faff", stroke=C1S, tsize=12)
+    blk = [("win_gauss", "LBuffer_WinGen", "3x3 window (W=128)"), ("gauss", "Convolution_Engine", "Gaussian cross"),
+           ("win_grad", "LBuffer_WinGen", "3x3 window (W=126)"), ("grad", "gradient_cross_engine", "|dx|+|dy| >= T")]
+    x = 390
+    for i, (a, b, c) in enumerate(blk):
+        s.box(x, 180, 210, 80, a, sub=b, body=(c,), stroke=C1S, tsize=12, bsize=10.5, center=True)
+        if i < 3:
+            s.arrow([(x + 210, 220), (x + 228, 220)])
+        x += 230
+    s.arrow([(320, 270), (345, 270), (345, 220), (388, 220)], "pixel", 326, 262, size=9.5)
+    s.text(1240, 290, "latency 10 clocks", 10, "middle", GRY, False)
+    # luong edge
+    s.line([(1290, 220), (1360, 220), (1360, 330), (240, 330), (240, 440)], color=BUS, sw=2.2)
+    s.text(700, 324, "edge_valid, edge_pixel, edge_x, edge_y (124 x 124 per frame)", 11, "middle", BUS)
+
+    # Stage 2
+    s.box(130, 370, 1220, 185, "s2 : stage2_top  (Stage 2: parallel shape recognition, one pass)", fill=C2,
+          stroke=C2S, tcolor=C2S, tsize=12.5)
+    s.box(260, 410, 270, 60, "ipu", sub="integral_projection_unit", body=("P_H[y], P_V[x]",), stroke=C2S, tsize=12,
+          center=True)
+    s.box(260, 480, 270, 60, "meu", sub="multiplierless_extent_unit", body=("RL, RR, HAS per row",), stroke=C2S,
+          tsize=12, center=True)
+    s.dot(240, 440)
+    s.arrow([(240, 440), (258, 440)], color=BUS, sw=2)
+    s.arrow([(240, 440), (240, 510), (258, 510)], color=BUS, sw=2)
+    s.box(700, 420, 300, 110, "hsd", sub="hardware_shape_decision", body=("trim, size / aspect,", "row widths,",
+                                                                          "decision tree"), stroke=C2S, tsize=12,
+          center=True)
+    s.arrow([(530, 440), (698, 440)], "features", 560, 433, size=9.5)
+    s.arrow([(530, 510), (698, 510)])
+    s.arrow([(698, 475), (532, 475)], "rd_row, rd_col", 560, 468, size=9.5, color=CTLS)
+    s.arrow([(150, 200), (120, 200), (120, 398), (850, 398), (850, 418)], color=CTLS, sw=1.4)
+    s.text(860, 412, "frame_end -> start", 10, color=CTLS)
+    for n, y in [("shape_class[2:0]", 450), ("class_valid", 475), ("decision_done", 500)]:
+        s.arrow([(1000, y), (1495, y)], n, 1030, y - 4, size=10.5)
+    s.arrow([(290, 140), (290, 88), (1495, 88)], color=GRY, dash="5,3", head=True)
+    s.text(1385, 84, "acc_busy", 10.5, color=GRY)
+    s.note(110, 600, ["Reset -> class_valid: 16,422 .. 16,467 clocks (mean 16,436), about 164 us at 100 MHz "
+                      "(XSim and Icarus, 40 test images). Details of each block: Figures 3.2 to 3.17."], 11.5)
+    s.save("fig3_01_system_block_diagram")
+
+
+# ======================================================================
 # Figure 3.2: status management block (master FSM)
 # ======================================================================
 def fig_fsm_block():
@@ -1078,89 +1137,49 @@ def fig_width_profiles():
 # Figure 3.15: hardware shape decision block
 # ======================================================================
 def fig_hsd():
-    s = Svg(1440, 800, "Figure 3.15: Block diagram of the hardware shape decision block",
-            "hsd : hardware_shape_decision #(TRIM_SHIFT = 3, MIN_SIZE = 16, Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14), "
-            "inside s2 : stage2_top")
-    s.box(150, 70, 1130, 680, "hsd : hardware_shape_decision", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=15)
-    ins = [("start", 120, "(frame_end)"), ("max_ph, max_pv [7:0]", 170, "(ipu)"), ("ph_out, pv_out [7:0]", 350, "(ipu)"),
-           ("rl_out, rr_out [6:0]", 520, "(meu)"), ("has_out", 550, "(meu)")]
-    for n, y, c in ins:
-        s.arrow([(10, y), (150, y)], n, 10, y - 5, size=10.5)
-        s.text(10, y + 11, c, 9, color=GRY)
-    s.arrow([(150, 120), (180, 120)])
-    # control FSM
-    s.box(180, 95, 250, 110, "Control FSM", sub="state[2:0], 7 states (Figure 3.17)", body=(
-        "sequences steps 1 to 4", "one array address per clock", "loads registers per state"),
-          fill=CTL, stroke=CTLS, tsize=12.5, bsize=10.5)
-    # step 1
-    s.box(180, 150 + 80, 250, 90, "Trim thresholds (S_IDLE)", body=(
-        "thr_h = max(1, max_ph >> 3)", "thr_v = max(1, max_pv >> 3)", "regs thr_h, thr_v [7:0]"),
-          stroke=C2S, tsize=12, bsize=10.5, mono_body=True)
-    s.arrow([(150, 170), (165, 170), (165, 270), (180, 270)])
-    s.box(470, 230, 290, 150, "1. Boundary scan (S_LO, S_HI)", body=(
-        "ph_out >= thr_h ?   pv_out >= thr_v ?",
-        "S_LO: y0, x0 count up from 2",
-        "S_HI: y1, x1 count down from 125",
-        "each stops at the first row / column",
-        "that reaches the threshold (flags fy, fx)",
-        "regs y0, y1, x0, x1 [6:0]"),
+    s = Svg(1240, 640, "Figure 3.15: Block diagram of the hardware shape decision block",
+            "hsd : hardware_shape_decision, inside s2 : stage2_top. Starts on frame_end, reads ipu / meu one "
+            "address per clock.")
+    s.box(140, 70, 920, 500, "hsd : hardware_shape_decision", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=14)
+    # dau vao
+    for n, y in [("start (frame_end)", 130), ("max_ph, max_pv (ipu)", 220), ("ph_out, pv_out (ipu)", 255)]:
+        s.arrow([(5, y), (170, y)], n, 8, y - 5, size=10.5)
+    s.box(170, 100, 200, 60, "Control FSM", sub="7 states (Figure 3.17)", fill=CTL, stroke=CTLS, tsize=12.5)
+    s.box(170, 195, 250, 80, "1. Background trimming", body=("thr = max >> 3 (min 1)", "scan rows / cols -> y0 y1 x0 x1"),
           stroke=C2S, tsize=12, bsize=10.5)
-    s.arrow([(430, 275), (470, 275)], "thr", 437, 268, size=9.5)
-    s.arrow([(150, 350), (470, 350)])
-    s.box(470, 410, 290, 85, "2. Size and aspect (S_CHECK)", body=(
-        "W = x1 - x0 + 1, H = y1 - y0 + 1  [7:0]",
-        "W < 16 or H < 16          -> 000",
-        "W > (H << 1) or H > (W << 1) -> 111"), stroke=C2S, tsize=12, bsize=10.3, mono_body=True)
-    s.arrow([(615, 380), (615, 410)], "y0, y1, x0, x1", 622, 400, size=9.5)
-    # sampler
-    s.box(800, 230, 300, 150, "3a. Sample row generator (S_SAMPLE)", body=(
-        "kidx[1:0]: 0..3 -> H>>4, H>>3, H>>2, H>>1",
-        "j[2:0]: 0..4 (rows yc-2 .. yc+2)",
-        "y_raw = y0 + (H >> (4-kidx)) + j",
-        "y_smp = clamp(y_raw - 2, y0, y1)",
-        "(+2 offset: no negative index)"), stroke=C2S, tsize=12, bsize=10.3, mono_body=True)
-    s.arrow([(760, 300), (800, 300)], "y0, y1, H", 764, 293, size=9.5)
-    s.box(800, 410, 300, 175, "3b. Clamped row width (S_SAMPLE)", body=(
-        "cl = max(rl_out, x0)",
-        "cr = min(rr_out, x1)",
-        "width = (has_out && cr >= cl) ?",
-        "        cr - cl + 1 : 0",
-        "best <= max(best, width)",
-        "after 5 rows: r1 / r2 / r4 / r8 <= best",
-        "regs best, r1, r2, r4, r8 [7:0]"), stroke=C2S, tsize=12, bsize=10.3, mono_body=True)
-    s.arrow([(150, 520), (790, 520), (800, 520)])
-    s.arrow([(150, 550), (790, 550), (800, 550)])
-    s.arrow([(760, 470), (780, 470), (780, 440), (800, 440)], "x0,x1", 762, 433, size=9)
-    # decision
-    s.box(800, 615, 460, 120, "4. Decision tree (S_DECIDE), first true wins", body=(
-        "(r8 << 4) <  13W -> 001 triangle    (r1 << 4) >= 11W -> 011 square",
-        "(r2 << 4) <   7W -> 100 diamond     (r4 << 4) <  14W -> 101 octagon",
-        "otherwise -> 010 circle",
-        "qW = sum of (W << b) for the set bits b of q (13-bit adders)"), stroke=C2S, tsize=12, bsize=10.3,
+    s.box(470, 195, 230, 80, "2. Size / aspect check", body=("W, H < 16      -> 000", "W > 2H, H > 2W -> 111"),
+          stroke=C2S, tsize=12, bsize=10.5, mono_body=True)
+    s.arrow([(420, 235), (468, 235)])
+    # bo lay mau dong co thanh ghi pipeline
+    s.box(170, 330, 200, 70, "3a. Sample row", body=("y_smp = y0 + (H >> k) + j", "k = 4,3,2,1; j = 5 rows"),
+          stroke=C2S, tsize=12, bsize=10.2)
+    s.reg(400, 345, 70, 40, "y_smp_r", None)
+    s.arrow([(370, 365), (398, 365)])
+    s.box(520, 330, 220, 100, "3b. Row width", body=("width = min(RR, x1)", "      - max(RL, x0) + 1", "r1, r2, r4, r8",
+                                                      "  = max over 5 rows"), stroke=C2S, tsize=12, bsize=10.2,
           mono_body=True)
-    s.arrow([(950, 585), (950, 615)], "r1, r2, r4, r8", 956, 605, size=9.5)
-    s.arrow([(615, 495), (615, 675), (800, 675)], "W", 622, 668, size=9.5)
-    # output regs
-    s.box(1140, 230, 120, 150, "Output regs", body=("shape_class", "  [2:0]", "class_valid", "  (1-clock pulse)",
-                                                    "decision_done", "  (held)"), fill=REG, stroke=REGS, tsize=12, bsize=10.3)
-    s.arrow([(760, 455), (780, 455), (780, 395), (1200, 395), (1200, 380)], color="#555")
-    s.text(1000, 390, "000 / 111 early exit", 9.5, "middle", "#555", False)
-    s.arrow([(1260, 675), (1270, 675), (1270, 360), (1260, 360)], color="#555")
-    s.arrow([(1260, 260), (1435, 260)], "shape_class[2:0]", 1295, 253, size=10.5)
-    s.arrow([(1260, 300), (1435, 300)], "class_valid", 1295, 293, size=10.5)
-    s.arrow([(1260, 340), (1435, 340)], "decision_done", 1295, 333, size=10.5)
-    # rd_row / rd_col
-    s.box(800, 100, 300, 90, "Read address mux (combinational)", body=(
-        "rd_row = S_SAMPLE ? y_smp : S_HI ? y1 : y0",
-        "rd_col = S_HI ? x1 : x0"), stroke=CTLS, fill=CTL, tsize=12, bsize=10.3, mono_body=True)
-    s.arrow([(1100, 130), (1435, 130)], "rd_row[6:0]", 1295, 123, size=10.5)
-    s.text(1295, 145, "-> ipu (P_H) and meu", 9.5, color=GRY)
-    s.arrow([(1100, 170), (1435, 170)], "rd_col[6:0]", 1295, 163, size=10.5)
-    s.text(1295, 185, "-> ipu (P_V)", 9.5, color=GRY)
-    s.arrow([(430, 130), (800, 130)], "state", 437, 123, size=9.5, color=CTLS)
-    s.note(20, 778, ["max_ph == 0 (no edge) gives 000 directly from S_IDLE. Measured on the 40-image set: frame_end to "
-                     "class_valid 25 .. 71 clocks (mean 39); simulated upper bound 250 clocks. 0 multipliers, 0 DSP."],
-           10.8)
+    s.arrow([(5, 470), (630, 470), (630, 432)], "rl_out, rr_out, has_out (meu)", 8, 465, size=10.5)
+    s.arrow([(585, 275), (585, 300), (270, 300), (270, 328)], "W, H, y0, y1", 280, 295, size=9.5)
+    s.box(780, 195, 250, 120, "4. Decision tree", body=("(r8<<4) <  13W -> 001", "(r1<<4) >= 11W -> 011",
+                                                        "(r2<<4) <   7W -> 100", "(r4<<4) <  14W -> 101",
+                                                        "otherwise      -> 010"), stroke=C2S, tsize=12, bsize=10.2,
+          mono_body=True)
+    s.arrow([(740, 380), (905, 380), (905, 317)], "r1 r2 r4 r8", 760, 373, size=9.5)
+    s.box(780, 100, 250, 60, "Output registers", body=("shape_class, class_valid, decision_done",), fill=REG,
+          stroke=REGS, tsize=12, bsize=10)
+    s.arrow([(905, 195), (905, 162)])
+    s.arrow([(700, 220), (740, 220), (740, 130), (778, 130)], color=GRY)
+    s.text(745, 175, "early exit", 9.5, color=GRY, mono=False)
+    for n, y in [("shape_class[2:0]", 115), ("class_valid", 135), ("decision_done", 155)]:
+        s.arrow([(1030, y), (1235, y)], n, 1080, y - 4, size=10.5)
+    # dia chi doc
+    s.text(400, 520, "rd_row = S_SAMPLE ? y_smp_r : (S_HI ? y1 : y0);   rd_col = S_HI ? x1 : x0", 11, color=CTLS)
+    s.arrow([(435, 387), (435, 505)], color=CTLS)
+    s.arrow([(895, 515), (1235, 515)], "rd_row, rd_col [6:0]", 1070, 508, size=10.5, color=CTLS)
+    s.text(1070, 532, "to ipu, meu", 9.5, color=GRY)
+    s.note(20, 600, ["y_smp_r: pipeline register between the row-address adder and the RL / RR / HAS read, "
+                     "so S_SAMPLE takes 21 clocks (20 reads + 1 fill). Shifts, adders and comparators only, 0 DSP."],
+           11)
     s.save("fig3_15_shape_decision")
 
 
@@ -1222,45 +1241,40 @@ def fig_decision_tree():
 # Figure 3.17: state diagram of the hardware shape decision FSM
 # ======================================================================
 def fig_hsd_states():
-    s = Svg(1400, 640, "Figure 3.17: State diagram of the hardware shape decision FSM",
-            "state[2:0] in hardware_shape_decision.v. Clocks per state; measured total frame_end -> class_valid: 25 .. 71 "
-            "clocks on the 40-image set.")
+    s = Svg(1400, 600, "Figure 3.17: State diagram of the hardware shape decision FSM",
+            "state[2:0] in hardware_shape_decision.v, with the clocks spent in each state.")
     RW, RH = 105, 46
     P = {"IDLE": (140, 200), "LO": (480, 200), "HI": (820, 200), "CHECK": (1160, 200),
          "SAMPLE": (1160, 440), "DECIDE": (820, 440), "DONE": (300, 440)}
-    info = {"IDLE": ("S_IDLE (0)", ["wait start", "load thr_h, thr_v"]),
-            "LO": ("S_LO (1)", ["y0++, x0++ until", "P >= thr (k1 clocks)"]),
-            "HI": ("S_HI (2)", ["y1--, x1-- until", "P >= thr (k2 clocks)"]),
-            "CHECK": ("S_CHECK (3)", ["W, H, size, aspect", "1 clock"]),
-            "SAMPLE": ("S_SAMPLE (4)", ["4 x 5 row reads", "20 clocks"]),
-            "DECIDE": ("S_DECIDE (5)", ["comparator chain", "class_valid pulse"]),
-            "DONE": ("S_DONE (6)", ["hold shape_class", "decision_done = 1"])}
+    info = {"IDLE": ("S_IDLE", ["wait start", "1 clock"]),
+            "LO": ("S_LO", ["find y0, x0", "k1 clocks"]),
+            "HI": ("S_HI", ["find y1, x1", "k2 clocks"]),
+            "CHECK": ("S_CHECK", ["size, aspect", "1 clock"]),
+            "SAMPLE": ("S_SAMPLE", ["20 row reads", "21 clocks"]),
+            "DECIDE": ("S_DECIDE", ["decision tree", "1 clock"]),
+            "DONE": ("S_DONE", ["hold result", "decision_done"])}
     for k, (n, l) in info.items():
         state_bubble(s, P[k][0], P[k][1], n, l, rw=RW, rh=RH, fill=C2, stroke=C2S)
 
     def lab(x, y, t, a="middle", c=C2S):
         s.text(x, y, t, 10.5, a, c)
-    s.arrow([(140 + RW, 200), (480 - RW, 200)]); lab(310, 180, "start &&"); lab(310, 193, "max_ph != 0")
-    s.arrow([(480 + RW, 200), (820 - RW, 200)]); lab(650, 180, "first row and"); lab(650, 193, "first col found")
-    s.arrow([(820 + RW, 200), (1160 - RW, 200)]); lab(990, 180, "last row and"); lab(990, 193, "last col found")
-    s.arrow([(1160, 200 + RH), (1160, 440 - RH)]); lab(1170, 330, "W, H >= 16 and", "start")
-    lab(1170, 344, "aspect <= 2:1", "start")
-    s.arrow([(1160 - RW, 440), (820 + RW, 440)]); lab(990, 420, "kidx == 3"); lab(990, 433, "&& j == 4")
-    s.arrow([(820 - RW, 440), (300 + RW, 440)]); lab(560, 430, "always (1 clock)")
-    s.arrow([(140, 200 + RH), (140, 360), (220, 410)]); lab(150, 320, "start && max_ph == 0", "start")
-    s.text(150, 334, "-> 000 none", 10, color=BUS)
+    s.arrow([(140 + RW, 200), (480 - RW, 200)]); lab(310, 190, "start")
+    s.arrow([(480 + RW, 200), (820 - RW, 200)]); lab(650, 190, "found")
+    s.arrow([(820 + RW, 200), (1160 - RW, 200)]); lab(990, 190, "found")
+    s.arrow([(1160, 200 + RH), (1160, 440 - RH)]); lab(1170, 325, "size, aspect OK", "start")
+    s.arrow([(1160 - RW, 440), (820 + RW, 440)]); lab(990, 430, "done")
+    s.arrow([(820 - RW, 440), (300 + RW, 440)]); lab(560, 430, "class_valid")
+    s.arrow([(140, 200 + RH), (140, 360), (220, 410)]); lab(150, 330, "no edge -> 000", "start", BUS)
     s.add('<path d="M%s,%s C%s,%s %s,%s %s,%s" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>'
           % (1100, 200 + RH - 4, 950, 340, 520, 350, 380, 440 - RH + 6))
-    lab(700, 312, "W or H < 16 -> 000;  W > 2H or H > 2W -> 111")
-    self_loop(s, 140, 200, "top", "!start", RW, RH)
-    self_loop(s, 480, 200, "top", "not found yet", RW, RH)
-    self_loop(s, 820, 200, "top", "not found yet", RW, RH)
-    self_loop(s, 1160, 440, "bottom", "until 20 reads done", RW, RH)
-    self_loop(s, 300, 440, "bottom", "until reset", RW, RH)
-    s.note(40, 600, ["Total = 1 (IDLE) + k1 + k2 + 1 + 20 + 1 = 23 + k1 + k2 clocks from frame_end to class_valid; "
-                     "k1, k2 >= 1 depend on the empty rows / columns around the sign.",
-                     "rd_row / rd_col are decoded from the state (Figure 3.15), so the asynchronous array data are used in "
-                     "the same clock."], 10.8)
+    lab(700, 318, "too small -> 000, aspect > 2:1 -> 111", c=BUS)
+    self_loop(s, 140, 200, "top", "", RW, RH)
+    self_loop(s, 480, 200, "top", "", RW, RH)
+    self_loop(s, 820, 200, "top", "", RW, RH)
+    self_loop(s, 1160, 440, "bottom", "", RW, RH)
+    self_loop(s, 300, 440, "bottom", "", RW, RH)
+    s.note(40, 565, ["frame_end -> class_valid = 1 + k1 + k2 + 1 + 21 + 1 = 24 + k1 + k2 clocks: 26 .. 71 (mean 40) on the "
+                     "40 test images, at most 250 clocks (2.5 us) by simulation."], 11.5)
     s.save("fig3_17_shape_decision_states")
 
 
@@ -1591,18 +1605,14 @@ def fig_sym_meu():
 def fig_sym_hsd():
     symbol("fig3_30_sym_hardware_shape_decision", "Figure 3.30: hardware_shape_decision block",
            "Module symbol (hardware_shape_decision.v).", "hardware_shape_decision", "s2.hsd",
-           ["#(CNT_WIDTH = 8, X_FIRST = 2, X_LAST = 125, Y_FIRST = 2, Y_LAST = 125,",
-            "TRIM_SHIFT = 3, MIN_SIZE = 16,", "Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)"],
-           [("clk", ""), ("reset", ""), ("start", "", "= frame_end"), ("max_ph", "[7:0]"), ("max_pv", "[7:0]"),
+           ["#(TRIM_SHIFT = 3, MIN_SIZE = 16,", "Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)"],
+           [("clk", ""), ("reset", ""), ("start", "", "frame_end"), ("max_ph", "[7:0]"), ("max_pv", "[7:0]"),
             ("ph_out", "[7:0]"), ("pv_out", "[7:0]"), ("rl_out", "[6:0]"), ("rr_out", "[6:0]"), ("has_out", "")],
-           [("rd_row", "[6:0]", "to ipu, meu"), ("rd_col", "[6:0]", "to ipu"), None, ("shape_class", "[2:0]"),
-            ("class_valid", "", "1-clock pulse"), ("decision_done", "", "stays high")],
-           body=["trim box (P >= max >> 3)", "row widths r1, r2, r4, r8",
-                 "shift-add threshold tree", "(Figures 3.15 to 3.17)"],
-           notes=["shape_class: 000 none, 001 triangle, 010 circle, 011 square/rect, 100 diamond, 101 octagon, "
-                  "111 uncertain.",
-                  "frame_end -> class_valid = 23 + k1 + k2 clocks (25 .. 71, mean 39 on the 40 test images; "
-                  "bound 250 clocks)."], fill=C2, stroke=C2S, bw=560)
+           [("rd_row", "[6:0]"), ("rd_col", "[6:0]"), None, ("shape_class", "[2:0]"), ("class_valid", ""),
+            ("decision_done", "")],
+           body=["7-state FSM", "(Figures 3.15 to 3.17)"],
+           notes=["frame_end -> class_valid: 24 + k1 + k2 clocks (26 .. 71, mean 40 on the 40 test images; "
+                  "at most 250)."], fill=C2, stroke=C2S, bw=500)
 
 
 def fig_sym_s2():
@@ -1625,13 +1635,11 @@ def fig_sym_top():
     symbol("fig3_32_sym_traffic_sign_top", "Figure 3.32: traffic_sign_top block (system top)",
            "Module symbol with its sub-instances (traffic_sign_top.v).", "traffic_sign_top", "(top)",
            ["#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128,", "INIT_FILE = \"Test.hex\")"],
-           [("clk", "", "100 MHz"), ("reset", ""), ("edge_threshold", "[4:0]", "T = 3")],
+           [("clk", ""), ("reset", ""), ("edge_threshold", "[4:0]")],
            [("shape_class", "[2:0]"), ("class_valid", ""), ("decision_done", ""), ("acc_busy", "")],
-           inner=[("s1", "stage1_top (Figure 3.27)", C1, C1S),
-                  ("s2", "stage2_top (Figure 3.31)", C2, C2S)],
-           notes=["s1 -> s2: edge_valid, edge_pixel, edge_x, edge_y, frame_end (acc_done stays internal).",
-                  "Reset -> class_valid: 16,421 .. 16,467 clocks (mean 16,435) on the 40 test images, "
-                  "about 164 us at 100 MHz (simulated)."], fill="#f2f2f2", stroke="#333", bw=600)
+           inner=[("s1", "stage1_top", C1, C1S), ("s2", "stage2_top", C2, C2S)],
+           notes=["Reset -> class_valid: 16,422 .. 16,467 clocks (mean 16,436), about 164 us at 100 MHz."],
+           fill="#f2f2f2", stroke="#333", bw=560)
 
 
 # ======================================================================
@@ -1746,7 +1754,7 @@ def fig_test_images(dataset):
     s.save("fig3_34_test_images")
 
 
-FIGS = [fig_fsm_block, fig_fsm_states, fig_fsm_timing, fig_image_bram, fig_line_buffer, fig_window,
+FIGS = [fig_system_overview, fig_fsm_block, fig_fsm_states, fig_fsm_timing, fig_image_bram, fig_line_buffer, fig_window,
         fig_stage1_pipeline, fig_gauss, fig_grad, fig_ipu, fig_meu, fig_width_profiles,
         fig_hsd, fig_decision_tree, fig_hsd_states,
         fig_design_flow, fig_rtl_hierarchy, fig_sym_fsm, fig_sym_bram, fig_sym_lbuf, fig_sym_lbwg, fig_sym_gauss,
