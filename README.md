@@ -270,6 +270,8 @@ Testbenches open `Test.hex`, `golden_model/vectors/*.txt` and `dataset/` through
 
 * Batch, all 11 testbenches with a PASS/FAIL summary: in the Vivado Tcl Console, `source {D:/CAPSTONE PROJECT/CODE/sim/run_xsim.tcl}` (or `vivado -mode batch -source sim/run_xsim.tcl` from the root). Logs go to `sim/xsim_run/`.
 * GUI project: `source .../sim/create_vivado_project.tcl` creates `vivado/tsa/tsa.xpr` (part `xc7k70tfbv676-1`, sim top `TestTrafficSignTop`, run time `-all`); then Run Behavioral Simulation.
+* Implementation: add `timing.xdc` (`create_clock` 10 ns on `clk`) to the project as a constraint file; the script does not add it.
+* One image only: `+IMG=<name>` (for example `-testplusarg IMG=cir_03` in `xsim.simulate.xsim.more_options`) or `IMG_DEFAULT` in `TestTrafficSignTop.v`; empty runs all images.
 * Run `python golden_model/gen_dataset_expected.py` first so `dataset/tb_expected.txt` matches the local images.
 
 Python golden model, run from the repository root (`python` on Windows):
