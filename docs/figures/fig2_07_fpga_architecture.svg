@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="520" viewBox="0 0 900 520" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<rect x="40" y="30" width="700" height="450" rx="6" fill="#fafafa" stroke="#333" stroke-width="2"/>
+<rect x="60" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="60" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="134" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="134" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="208" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="208" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="282" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="282" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="356" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="356" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="430" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="430" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="504" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="504" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="578" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="578" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="652" y="40" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="652" y="454" width="60" height="16" rx="2" fill="#ddd" stroke="#666" stroke-width="1"/>
+<rect x="80" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="80" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="80" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="80" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="80" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="80" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="105" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="160" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="185" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="240" y="75" width="50" height="104" rx="3" fill="#fff3d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="265" y="131" font-size="10.5" fill="#b8860b" text-anchor="middle" font-weight="bold" xml:space="preserve">BRAM</text>
+<rect x="240" y="199" width="50" height="104" rx="3" fill="#fff3d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="265" y="255" font-size="10.5" fill="#b8860b" text-anchor="middle" font-weight="bold" xml:space="preserve">BRAM</text>
+<rect x="240" y="323" width="50" height="104" rx="3" fill="#fff3d6" stroke="#b8860b" stroke-width="1.3"/>
+<text x="265" y="379" font-size="10.5" fill="#b8860b" text-anchor="middle" font-weight="bold" xml:space="preserve">BRAM</text>
+<rect x="320" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="320" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="320" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="320" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="320" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="320" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="345" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="400" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="425" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="480" y="75" width="50" height="104" rx="3" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.3"/>
+<text x="505" y="131" font-size="10.5" fill="#6a1b9a" text-anchor="middle" font-weight="bold" xml:space="preserve">DSP</text>
+<rect x="480" y="199" width="50" height="104" rx="3" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.3"/>
+<text x="505" y="255" font-size="10.5" fill="#6a1b9a" text-anchor="middle" font-weight="bold" xml:space="preserve">DSP</text>
+<rect x="480" y="323" width="50" height="104" rx="3" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.3"/>
+<text x="505" y="379" font-size="10.5" fill="#6a1b9a" text-anchor="middle" font-weight="bold" xml:space="preserve">DSP</text>
+<rect x="560" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="560" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="560" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="560" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="560" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="560" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="585" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="75" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="101" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="137" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="163" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="199" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="225" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="261" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="287" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="323" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="349" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<rect x="640" y="385" width="50" height="42" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.3"/>
+<text x="665" y="411" font-size="10.5" fill="#2f6db3" text-anchor="middle" font-weight="bold" xml:space="preserve">CLB</text>
+<polyline points="60,66 720,66" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,128 720,128" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,190 720,190" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,252 720,252" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,314 720,314" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,376 720,376" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="60,438 720,438" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="70,62 70,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="150,62 150,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="230,62 230,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="310,62 310,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="390,62 390,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="470,62 470,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="550,62 550,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="630,62 630,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<polyline points="710,62 710,446" fill="none" stroke="#bbb" stroke-width="1" stroke-dasharray="3,3"/>
+<text x="760" y="70.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">CLB: LUTs + flip-flops</text>
+<text x="760" y="86.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">(logic, small LUTRAM,</text>
+<text x="760" y="103.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">shift registers)</text>
+<text x="760" y="119.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve"></text>
+<text x="760" y="136.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">BRAM: 36 Kb block</text>
+<text x="760" y="152.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">memory</text>
+<text x="760" y="169.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve"></text>
+<text x="760" y="185.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">DSP: hard multiplier /</text>
+<text x="760" y="202.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">accumulator (DSP48E1)</text>
+<text x="760" y="218.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve"></text>
+<text x="760" y="235.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">grey: I/O blocks</text>
+<text x="760" y="251.5" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">dashed: programmable</text>
+<text x="760" y="268.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">routing</text>
+</svg>

@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1140" height="330" viewBox="0 0 1140 330" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polygon points="130,50 220,205 40,205" fill="#fff" stroke="#c62828" stroke-width="12" stroke-linejoin="round"/>
+<text x="130" y="180" font-size="70" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">!</text>
+<text x="130" y="255" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Triangle</text>
+<text x="130" y="278" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">warning signs</text>
+<text x="130" y="302" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class = 001</text>
+<circle cx="350" cy="130" r="82" fill="#fff" stroke="#c62828" stroke-width="14"/>
+<line x1="305" y1="175" x2="395" y2="85" stroke="#111" stroke-width="10"/>
+<text x="350" y="255" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Circle</text>
+<text x="350" y="278" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">prohibition / mandatory</text>
+<text x="350" y="302" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class = 010</text>
+<rect x="490" y="50" width="160" height="160" rx="8" fill="#1565c0" stroke="#0d47a1" stroke-width="4"/>
+<rect x="545" y="80" width="50" height="100" rx="2" fill="#fff" stroke="#fff" stroke-width="1"/>
+<text x="570" y="255" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Square / rectangle</text>
+<text x="570" y="278" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">information signs</text>
+<text x="570" y="302" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class = 011</text>
+<polygon points="790,40 880,130 790,220 700,130" fill="#fff" stroke="#333" stroke-width="3"/>
+<polygon points="790,68 852,130 790,192 728,130" fill="#f9a825"/>
+<text x="790" y="255" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Diamond</text>
+<text x="790" y="278" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">priority road</text>
+<text x="790" y="302" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class = 100</text>
+<polygon points="1088.5,162.5 1042.5,208.5 977.5,208.5 931.5,162.5 931.5,97.5 977.5,51.5 1042.5,51.5 1088.5,97.5" fill="#c62828" stroke="#fff" stroke-width="5"/>
+<polygon points="1088.5,162.5 1042.5,208.5 977.5,208.5 931.5,162.5 931.5,97.5 977.5,51.5 1042.5,51.5 1088.5,97.5" fill="none" stroke="#c62828" stroke-width="2"/>
+<text x="1010" y="142" font-size="34" fill="#fff" text-anchor="middle" font-weight="bold" xml:space="preserve">STOP</text>
+<text x="1010" y="255" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Octagon</text>
+<text x="1010" y="278" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">stop</text>
+<text x="1010" y="302" font-size="12" fill="#2e8b57" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class = 101</text>
+</svg>
