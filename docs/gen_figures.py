@@ -206,99 +206,37 @@ def fig_system_overview():
 # Figure 3.2: status management block (master FSM)
 # ======================================================================
 def fig_fsm_block():
-    s = Svg(1320, 700, "Figure 3.2: Status management block (master FSM)",
-            "fsm : accelerator_fsm #(IMG_WIDTH = 128, IMG_HEIGHT = 128), instantiated once inside s1 : stage1_top")
-    s.box(70, 70, 1010, 580, "fsm : accelerator_fsm", fill="#fbfbfb", stroke=CTLS, tcolor=CTLS, tsize=15)
-    # Inputs
-    s.arrow([(10, 120), (70, 120)], "clk", 10, 113)
-    s.arrow([(10, 145), (70, 145)], "reset", 10, 138)
-    s.text(10, 160, "(async, high)", 9, color=GRY)
-    s.arrow([(10, 230), (120, 230)], "edge_last", 8, 222)
-    s.text(8, 246, "(from s1)", 9.5, color=GRY)
-
-    # Next-state logic + state register
-    s.box(120, 110, 250, 175, "Next-state logic", body=(
-        "IDLE    -> PREFILL  always",
-        "PREFILL -> COMPUTE  prefill_end",
-        "COMPUTE -> FLUSH    last_pixel",
-        "FLUSH   -> DONE     edge_last",
-        "DONE    -> DONE",
-        "otherwise: stay",
-    ), fill=CTL, stroke=CTLS, bsize=10.5, mono_body=True)
-    s.reg(420, 170, 120, 60, "current_state", "[2:0]")
-    s.arrow([(370, 200), (420, 200)], "next_state", 372, 193, size=9.5)
-    s.line([(540, 200), (570, 200), (570, 310), (245, 310)])
-    s.arrow([(245, 310), (245, 285)])
-    s.dot(570, 200)
-    s.text(380, 305, "current_state", 9.5)
-
-    # Position decode
-    s.box(120, 370, 300, 105, "Position decode (comparators)", body=(
-        "last_col    = (x_cnt == 127)",
-        "prefill_end = last_col && (y_cnt == 1)",
-        "last_pixel  = last_col && (y_cnt == 127)",
-    ), fill="#fff", stroke=C1S, bsize=10.5, mono_body=True)
-    s.arrow([(200, 370), (200, 285)])
-    s.text(206, 350, "prefill_end, last_pixel", 9.5)
-
-    # Output decode
-    s.box(620, 110, 260, 105, "Output decode (from state)", body=(
-        "rd_en    = PREFILL || COMPUTE",
-        "acc_busy = !IDLE && !DONE",
-        "acc_done = DONE",
-    ), fill=CTL, stroke=CTLS, bsize=10.5, mono_body=True)
-    s.arrow([(570, 200), (570, 160), (620, 160)])
-
-    # Coordinate counters (x, y)
-    s.box(470, 370, 280, 120, "Coordinate counters (x, y)", body=(
-        "enable = rd_en (PREFILL or COMPUTE)",
-        "x_cnt <= last_col ? 0 : x_cnt + 1",
-        "y_cnt <= last_col ? y_cnt + 1 : y_cnt",
-    ), fill="#fff", stroke=C1S, bsize=10.5)
-    s.reg(490, 520, 100, 46, "x_cnt", "[6:0]")
-    s.reg(630, 520, 100, 46, "y_cnt", "[6:0]")
-    s.arrow([(540, 490), (540, 520)])
-    s.arrow([(680, 490), (680, 520)])
-    s.line([(540, 566), (540, 590), (450, 590), (450, 440)])
-    s.arrow([(450, 440), (420, 440)])
-    s.text(455, 585, "x_cnt, y_cnt", 9.5)
-    # Read address counter
-    s.box(790, 370, 260, 120, "Read address counter", body=(
-        "enable = rd_en",
-        "rd_addr <= rd_addr + 1",
-        "separate counter: no y*128 + x",
-        "product (no multiplier)",
-    ), fill="#fff", stroke=C1S, bsize=10.5)
-    s.reg(860, 520, 120, 46, "rd_addr", "[13:0]")
-    s.arrow([(920, 490), (920, 520)])
-
-    # pix_valid and frame_end registers
-    s.reg(940, 120, 120, 50, "pix_valid", "D = rd_en")
-    s.arrow([(880, 145), (940, 145)])
-    s.reg(925, 250, 160, 60, "frame_end", "D = FLUSH && edge_last")
-    s.line([(95, 230), (95, 625), (910, 625), (910, 295)])
-    s.arrow([(910, 295), (925, 295)])
-    s.dot(95, 230)
-    s.text(600, 620, "edge_last", 9.5)
-    s.arrow([(570, 310), (895, 310), (895, 270), (925, 270)])
-    s.text(720, 305, "current_state (== S_FLUSH)", 9.5)
-
-    # Outputs
-    s.arrow([(880, 125), (905, 125), (905, 95), (1315, 95)], "rd_en", 1090, 89, size=10.5)
-    s.text(1150, 89, "-> bram", 9.5, color=GRY)
-    s.arrow([(1060, 145), (1315, 145)], "pix_valid", 1090, 139, size=10.5)
-    s.text(1170, 139, "-> edges", 9.5, color=GRY)
-    s.arrow([(880, 200), (1315, 200)], "acc_busy, acc_done", 1090, 194, size=10.5)
-    s.arrow([(1085, 280), (1315, 280)], "frame_end", 1090, 274, size=10.5)
-    s.text(1170, 274, "-> s2 (start)", 9.5, color=GRY)
-    s.arrow([(980, 543), (1315, 543)], "rd_addr[13:0]", 1090, 537, size=10.5)
-    s.text(1200, 537, "-> bram", 9.5, color=GRY)
-    s.arrow([(730, 543), (760, 543), (760, 600), (1315, 600)], "x_cnt, y_cnt [6:0]", 1090, 594, size=10.5,
-            color=GRY, dash="4,3")
-    s.text(1090, 615, "(not used downstream)", 9.5, color=GRY)
-    s.note(70, 678, ["All registers: clk and asynchronous active-high reset. acc_done is not used at the top level. "
-                     "edge_x / edge_y come from the counters inside stage1_edge_pipeline, not from x_cnt / y_cnt."],
-           10.5)
+    s = Svg(1180, 520, "Figure 3.2: Status management block (master FSM)",
+            "fsm : accelerator_fsm, inside s1 : stage1_top. Reads one pixel per clock from image_bram.")
+    s.box(110, 70, 860, 400, "fsm : accelerator_fsm", fill="#fbfbfb", stroke=CTLS, tcolor=CTLS, tsize=14)
+    for n, y in [("clk", 120), ("reset", 145), ("edge_last", 210)]:
+        s.arrow([(5, y), (108, y)], n, 8, y - 4, size=10.5)
+    s.arrow([(110, 210), (148, 210)])
+    s.box(150, 170, 200, 90, "Next-state logic", body=("IDLE -> PREFILL -> COMPUTE", "-> FLUSH -> DONE"),
+          fill=CTL, stroke=CTLS, tsize=12.5, bsize=10.5)
+    s.reg(390, 195, 100, 40, "state", "[2:0]")
+    s.arrow([(350, 215), (388, 215)])
+    s.dot(520, 215)
+    s.line([(490, 215), (520, 215)])
+    s.arrow([(520, 215), (520, 300), (250, 300), (250, 262)])
+    s.box(560, 110, 230, 80, "Output decode", body=("rd_en = PREFILL | COMPUTE", "acc_busy, acc_done"),
+          fill=CTL, stroke=CTLS, tsize=12.5, bsize=10.5)
+    s.arrow([(520, 215), (520, 150), (558, 150)])
+    s.box(560, 330, 260, 80, "Coordinate counters (x, y)", body=("x_cnt, y_cnt, rd_addr", "+1 per read (no multiplier)"),
+          stroke=C1S, tsize=12.5, bsize=10.5)
+    s.arrow([(675, 190), (675, 328)], "rd_en", 682, 300, size=9.5)
+    s.arrow([(560, 370), (300, 370), (300, 262)], "last column / row", 320, 364, size=9.5)
+    s.reg(830, 120, 100, 40, "pix_valid", None)
+    s.reg(830, 230, 100, 40, "frame_end", None)
+    s.arrow([(790, 140), (828, 140)])
+    s.arrow([(520, 240), (520, 250), (828, 250)], "FLUSH && edge_last", 600, 244, size=9.5)
+    s.line([(790, 125), (810, 125), (810, 100)])
+    outs = [("rd_en", 100, 810), ("pix_valid", 140, 930), ("acc_busy, acc_done", 175, 790), ("frame_end", 250, 930),
+            ("rd_addr[13:0]", 370, 820)]
+    for n, y, x0 in outs:
+        s.arrow([(x0, y), (1175, y)], n, 1000, y - 4, size=10.5)
+    s.note(20, 500, ["PREFILL 256 reads (rows 0-1), COMPUTE 16,128 reads, FLUSH waits for edge_last (11 clocks), "
+                     "then a 1-clock frame_end pulse and DONE until reset."], 11)
     s.save("fig3_02_fsm_block")
 
 
@@ -618,68 +556,37 @@ def fig_window():
 # Figure 3.8: Stage 1 edge pipeline
 # ======================================================================
 def fig_stage1_pipeline():
-    s = Svg(1470, 640, "Figure 3.8: Block diagram of the Stage 1 edge pipeline",
-            "edges : stage1_edge_pipeline inside s1 : stage1_top. One module LBuffer_WinGen is instantiated twice "
-            "(win_gauss, win_grad) with different IMG_WIDTH.")
-    s.box(130, 70, 1150, 470, "edges : stage1_edge_pipeline", fill="#fbfbfb", stroke=C1S, tcolor=C1S, tsize=15)
-    s.arrow([(10, 160), (160, 160)], "in_valid", 10, 152)
-    s.text(10, 176, "(= pix_valid)", 9.5, color=GRY)
-    s.arrow([(10, 220), (160, 220)], "in_pixel[3:0]", 10, 212)
-    s.text(10, 236, "(= pixel)", 9.5, color=GRY)
-    s.arrow([(10, 100), (1080, 100), (1080, 130)], "edge_threshold[4:0]", 10, 92, color=GRY, dash="5,3")
-
-    def wg(x, inst, wpar, nth):
-        s.box(x, 130, 200, 150, inst + " : LBuffer_WinGen", sub=("#(IMG_WIDTH = %d)" % wpar, "instance %d of 2" % nth),
-              body=("line_buffer_pool (2 clk)", "+ window_generator_3x3", "+ win_valid register", "latency 3 clocks"),
-              fill=C1, stroke=C1S, tsize=12, bsize=10.5)
-
-    wg(160, "win_gauss", 128, 1)
-    s.box(160, 330, 200, 150, "Coordinate counters (ax, ay)", body=(
-        "count a_valid, wrap at 127", "a_full = a_valid &&", "  ax >= 2 && ay >= 2", "centre = (ax-1, ay-1)"),
-        stroke=C1S, tsize=11.5, bsize=10.5)
-    s.arrow([(260, 280), (260, 330)], "a_valid", 266, 310, size=10)
-    s.box(430, 130, 200, 150, "gauss : Convolution_Engine", sub="Gaussian cross",
-          body=("g = ((p11<<2) + p01 + p10", "     + p12 + p21 + 4) >> 3", "0 .. 15, 0 multipliers", "latency 2 clocks"),
-          fill="#fff", stroke=C1S, tsize=11.5, bsize=10.5)
-    s.arrow([(360, 205), (430, 205)], "p01,p10,", 364, 190, size=9.5)
-    s.text(364, 225, "p11,p12,p21", 9.5)
-    s.arrow([(360, 405), (530, 405), (530, 280)], "in_valid = a_full", 368, 398, size=10)
-    s.text(368, 420, "in_x, in_y = (ax-1, ay-1)", 10)
-    wg(700, "win_grad", 126, 2)
-    s.arrow([(630, 205), (700, 205)], "g_valid,", 634, 190, size=9.5)
-    s.text(634, 225, "g_pixel", 9.5)
-    s.box(700, 330, 200, 150, "Coordinate counters (bx, by)", body=(
-        "count b_valid, wrap at 125", "b_full = b_valid &&", "  bx >= 2 && by >= 2", "centre = (bx, by) in the",
-        "original image"), stroke=C1S, tsize=11.5, bsize=10.5)
-    s.arrow([(800, 280), (800, 330)], "b_valid", 806, 310, size=10)
-    s.box(970, 130, 220, 150, "grad : gradient_cross_engine", body=(
-        "d = |p12 - p10| + |p21 - p01|", "edge_pixel = d >= edge_threshold", "grad_mag = d (debug, unused)",
-        "latency 2 clocks"), fill="#fff", stroke=C1S, tsize=11.5, bsize=10.5)
-    s.arrow([(900, 205), (970, 205)], "p01,p10,", 904, 190, size=9.5)
-    s.text(904, 225, "p12,p21", 9.5)
-    s.arrow([(900, 405), (1080, 405), (1080, 280)], "in_valid = b_full", 908, 398, size=10)
-    s.text(908, 420, "in_x, in_y = (bx, by)", 10)
-    s.arrow([(1190, 180), (1465, 180)], "edge_valid", 1295, 173, size=10.5, color=BUS)
-    s.arrow([(1190, 205), (1465, 205)], "edge_pixel", 1295, 198, size=10.5, color=BUS)
-    s.arrow([(1190, 230), (1465, 230)], "edge_x[6:0], edge_y[6:0]", 1295, 223, size=10.5, color=BUS)
-    s.text(440, 298, "out_x/out_y (g_x, g_y): not used", 9.5, color=GRY)
-    # thang kich thuoc anh / latency
-    y = 560
-    steps = [(160, 360, "128 x 128 pixels", "x, y = 0 .. 127", "16,384 / frame"),
-             (430, 630, "126 x 126 Gaussian", "x, y = 1 .. 126", "15,876 / frame"),
-             (970, 1190, "124 x 124 edge", "x, y = 2 .. 125", "15,376 / frame")]
-    for xa, xb, a1, a2, a3 in steps:
-        s.rect(xa, y, xb - xa, 60, "#f3f6fb", C1S, 1, 3)
-        s.text((xa + xb) / 2, y + 17, a1, 11.5, "middle", "#111", False, "bold")
-        s.text((xa + xb) / 2, y + 33, a2, 10.5, "middle")
-        s.text((xa + xb) / 2, y + 49, a3, 10.5, "middle")
-    s.arrow([(360, y + 30), (430, y + 30)])
-    s.arrow([(630, y + 30), (970, y + 30)])
-    s.text(800, y + 24, "cropping: no padding,", 10.5, "middle", "#333", False)
-    s.text(800, y + 40, "1 pixel lost per side per 3x3 stage", 10.5, "middle", "#333", False)
-    s.text(1210, y + 20, "Register latency (clocks):", 10.5, mono=False, weight="bold")
-    s.text(1210, y + 37, "3 + 2 + 3 + 2 = 10", 11)
-    s.text(1210, y + 54, "pix_valid -> edge_valid", 10)
+    s = Svg(1400, 470, "Figure 3.8: Block diagram of the Stage 1 edge pipeline",
+            "edges : stage1_edge_pipeline inside s1 : stage1_top. LBuffer_WinGen is used twice (IMG_WIDTH 128 and 126).")
+    s.box(120, 70, 1110, 260, "edges : stage1_edge_pipeline", fill="#fbfbfb", stroke=C1S, tcolor=C1S, tsize=14)
+    s.arrow([(5, 180), (158, 180)], "in_valid, in_pixel[3:0]", 8, 174, size=10.5)
+    s.arrow([(5, 100), (1080, 100), (1080, 138)], "edge_threshold", 8, 94, size=10.5, color=GRY, dash="5,3")
+    blk = [("win_gauss", "LBuffer_WinGen #(128)", "3x3 window", "3 clocks"),
+           ("gauss", "Convolution_Engine", "Gaussian cross", "2 clocks"),
+           ("win_grad", "LBuffer_WinGen #(126)", "3x3 window", "3 clocks"),
+           ("grad", "gradient_cross_engine", "|dx| + |dy| >= T", "2 clocks")]
+    x = 160
+    for i, (a, b, c, d) in enumerate(blk):
+        s.box(x, 140, 200, 85, a, sub=b, body=(c, d), stroke=C1S, fill=C1 if i % 2 == 0 else "#fff", tsize=12.5,
+              bsize=10.5, center=True)
+        if i < 3:
+            s.arrow([(x + 200, 182), (x + 258, 182)])
+        x += 260
+    for xc, n in [(260, "ax, ay counters"), (780, "bx, by counters")]:
+        s.box(xc - 80, 260, 160, 45, n, body=("drop border windows",), fill=REG, stroke=REGS, tsize=11, bsize=9.5,
+              center=True)
+        s.arrow([(xc, 225), (xc, 258)])
+        s.arrow([(xc + 80, 282), (xc + 160, 282), (xc + 160, 227)])
+    for n, y in [("edge_valid, edge_pixel", 170), ("edge_x, edge_y [6:0]", 195)]:
+        s.arrow([(1140, y), (1395, y)], n, 1240, y - 4, size=10.5, color=BUS)
+    # kich thuoc anh qua tung tang
+    for x, t, l in [(160, "128 x 128 pixels", "16,384 / frame"), (520, "126 x 126 Gaussian", "15,876 / frame"),
+                    (1000, "124 x 124 edge", "15,376 / frame")]:
+        s.box(x, 360, 220, 50, t, body=(l,), fill=C1, stroke=C1S, tsize=12, bsize=10.5, center=True)
+    s.arrow([(380, 385), (518, 385)])
+    s.arrow([(740, 385), (998, 385)], "1 pixel lost per side per 3x3 stage", 760, 378, size=10)
+    s.note(160, 450, ["Latency pix_valid -> edge_valid = 3 + 2 + 3 + 2 = 10 clocks. Shifts, adders and comparators only, "
+                      "0 DSP."], 11)
     s.save("fig3_08_stage1_pipeline")
 
 
@@ -841,70 +748,39 @@ def fig_grad():
 # Figure 3.11: integral projection unit
 # ======================================================================
 def fig_ipu():
-    s = Svg(1300, 680, "Figure 3.11: Block diagram of the integral projection unit",
-            "ipu : integral_projection_unit #(IMG_WIDTH = 128, IMG_HEIGHT = 128, CNT_WIDTH = 8, X_LAST = 125, Y_FIRST = 2), "
-            "inside s2 : stage2_top")
-    s.box(130, 70, 960, 560, "ipu : integral_projection_unit", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=15)
-    ins = [("in_valid", 130, "(edge_valid)"), ("in_edge", 160, "(edge_pixel, e)"), ("in_x[6:0]", 190, "(edge_x)"),
-           ("in_y[6:0]", 220, "(edge_y)")]
-    for n, y, c in ins:
-        s.arrow([(10, y), (130, y)], n, 10, y - 5, size=10.5)
-        s.text(10, y + 11, c, 9, color=GRY)
-    s.box(160, 110, 200, 125, "Input decode", body=(
-        "e = in_edge (0 or 1)", "row_end = (in_x == 125)", "first_row = (in_y == 2)", "(compare with constants",
-        " X_LAST, Y_FIRST)"), stroke=C2S, tsize=12, bsize=10.5)
-    # P_H path
-    s.text(400, 104, "Horizontal projection P_H", 12.5, color=C2S, mono=False, weight="bold")
-    s.op(440, 175, "+")
-    s.reg(510, 150, 110, 50, "row_cnt", "[7:0]")
-    s.arrow([(455, 175), (510, 175)], "row_sum", 458, 168, size=9.5)
-    s.line([(620, 175), (640, 175), (640, 225), (410, 225), (410, 182), (425, 182)])
-    s.arrow([(410, 182), (425, 182)])
-    s.text(420, 240, "row_cnt <= row_end ? 0 : row_sum", 9.5)
-    s.arrow([(360, 168), (425, 168)], "e", 400, 162, size=9.5)
-    s.box(700, 130, 200, 130, "P_H [0 .. 127] x 8-bit", body=(
-        "write at row end:", "P_H[in_y] <= row_sum", "LUTRAM, no reset", "(rows 2 .. 125 used)"),
-          fill=MEM, stroke=MEMS, tsize=12, bsize=10.5)
-    s.arrow([(455, 175), (480, 175), (480, 145), (700, 145)])
-    s.dot(480, 175)
-    s.text(488, 128, "P_H write: row_sum, we = row_end", 9.5)
-    s.box(940, 150, 130, 70, "max_ph", body=("reg [7:0]", "if row_sum > max_ph"), fill=REG, stroke=REGS, tsize=12,
-          bsize=10, center=True)
-    s.line([(680, 145), (680, 118), (920, 118), (920, 185)])
-    s.arrow([(920, 185), (940, 185)])
-    s.dot(680, 145)
-    s.text(905, 112, "row_sum (at row end)", 9.5, "end")
-    # P_V path
-    s.text(400, 300, "Vertical projection P_V (read-add-write)", 12.5, color=C2S, mono=False, weight="bold")
-    s.box(700, 330, 200, 140, "P_V [0 .. 127] x 8-bit", body=(
-        "read  pv[in_x] (async)", "write pv[in_x] <= col_sum", "every valid sample", "LUTRAM, no reset"),
-          fill=MEM, stroke=MEMS, tsize=12, bsize=10.5)
-    s.op(460, 400, "+")
-    s.arrow([(700, 440), (440, 440), (440, 415)], "pv[in_x]", 560, 455, size=9.5)
-    s.arrow([(360, 395), (445, 395)], "e", 400, 389, size=9.5)
-    s.mux(540, 370, 40, 70, "MUX")
-    s.text(560, 368, "sel = first_row", 9.5, "middle", GRY)
-    s.arrow([(475, 400), (540, 400)])
-    s.arrow([(360, 360), (520, 360), (520, 385), (540, 385)], "e (first_row)", 380, 354, size=9.5)
-    s.arrow([(580, 405), (700, 405)], "col_sum", 600, 398, size=9.5)
-    s.text(470, 492, "col_sum = first_row ? e : pv[in_x] + e", 9.5)
-    s.text(470, 506, "(row y = 2 overwrites: no clearing phase)", 9.5, color=GRY, mono=False)
-    s.box(940, 370, 130, 70, "max_pv", body=("reg [7:0]", "if col_sum > max_pv"), fill=REG, stroke=REGS, tsize=12,
-          bsize=10, center=True)
-    s.arrow([(620, 405), (620, 318), (920, 318), (920, 395), (940, 395)])
-    s.dot(620, 405)
-    s.text(915, 312, "col_sum", 9.5, "end")
-    # read ports
-    s.text(160, 560, "Read ports for hsd (after frame_end, asynchronous):", 11.5, mono=False, weight="bold")
-    s.arrow([(1290, 590), (800, 590), (800, 260)], "rd_row[6:0]", 1130, 583, size=10.5)
-    s.arrow([(1290, 610), (820, 610), (820, 470)], "rd_col[6:0]", 1130, 603, size=10.5)
-    s.arrow([(900, 245), (1290, 245)], "ph_out[7:0] = P_H[rd_row]", 1100, 238, size=10.5)
-    s.arrow([(900, 460), (1290, 460)], "pv_out[7:0] = P_V[rd_col]", 1100, 453, size=10.5)
-    s.arrow([(1070, 185), (1290, 185)], "max_ph[7:0]", 1100, 178, size=10.5)
-    s.arrow([(1070, 405), (1290, 405)], "max_pv[7:0]", 1100, 398, size=10.5)
-    s.text(1100, 618, "(from hsd)", 9.5, color=GRY)
-    s.note(20, 655, ["Counts are at most 124 (8 bits). row_cnt, max_ph, max_pv have the async reset; the arrays have no reset "
-                     "(initial 0 for simulation only). Two 8-bit incrementers, two 8-bit comparators, 0 DSP."], 10.8)
+    s = Svg(1220, 500, "Figure 3.11: Block diagram of the integral projection unit",
+            "ipu : integral_projection_unit #(CNT_WIDTH = 8), inside s2 : stage2_top.")
+    s.box(140, 70, 870, 370, "ipu : integral_projection_unit", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=14)
+    for n, y in [("in_valid, in_edge", 150), ("in_x, in_y [6:0]", 175)]:
+        s.arrow([(5, y), (178, y)], n, 8, y - 4, size=10.5)
+    s.box(180, 120, 170, 260, "Input decode", body=("e = in_edge", "row end", "(x == 125)", "first row", "(y == 2)"),
+          stroke=C2S, tsize=12, bsize=10.5, center=True)
+    # P_H
+    s.box(400, 120, 200, 70, "Row counter", body=("row_cnt += e", "clear at row end"), stroke=C2S, tsize=12,
+          bsize=10.5, center=True)
+    s.box(650, 115, 170, 80, "P_H[0..127]", body=("x 8 bit, LUTRAM", "write at row end"), fill=MEM, stroke=MEMS,
+          tsize=12, bsize=10.5, center=True)
+    s.reg(870, 135, 100, 40, "max_ph", "[7:0]")
+    s.arrow([(350, 155), (398, 155)])
+    s.arrow([(600, 155), (648, 155)])
+    s.arrow([(625, 155), (625, 105), (920, 105), (920, 133)])
+    # P_V
+    s.box(400, 270, 200, 70, "Column adder", body=("first row ? e", ": P_V[x] + e"), stroke=C2S, tsize=12, bsize=10.5,
+          center=True)
+    s.box(650, 265, 170, 80, "P_V[0..127]", body=("x 8 bit, LUTRAM", "read-add-write"), fill=MEM, stroke=MEMS,
+          tsize=12, bsize=10.5, center=True)
+    s.reg(870, 285, 100, 40, "max_pv", "[7:0]")
+    s.arrow([(350, 305), (398, 305)])
+    s.arrow([(600, 305), (648, 305)])
+    s.arrow([(735, 345), (735, 362), (500, 362), (500, 342)], "P_V[in_x]", 510, 375, size=9.5)
+    s.arrow([(625, 305), (625, 255), (920, 255), (920, 283)])
+    for n, y, x0 in [("max_ph[7:0]", 155, 970), ("ph_out = P_H[rd_row]", 185, 820), ("max_pv[7:0]", 305, 970),
+                     ("pv_out = P_V[rd_col]", 335, 820)]:
+        s.arrow([(x0, y), (1215, y)], n, 1030, y - 4, size=10.5)
+    s.arrow([(1215, 410), (760, 410), (760, 347)], "rd_row, rd_col (from hsd)", 1030, 404, size=10.5, color=CTLS)
+    s.arrow([(845, 410), (845, 215), (760, 215), (760, 197)], color=CTLS)
+    s.note(20, 480, ["One pass over the edge stream, no frame buffer. Counts are at most 124 (8 bits); two 8-bit adders "
+                     "and two comparators, 0 DSP."], 11)
     s.save("fig3_11_integral_projection")
 
 
@@ -983,61 +859,27 @@ def fig_projection_example(dataset):
 # Figure 3.13: multiplierless extent unit
 # ======================================================================
 def fig_meu():
-    s = Svg(1300, 700, "Figure 3.13: Block diagram of the multiplierless extent unit",
-            "meu : multiplierless_extent_unit #(IMG_WIDTH = 128, IMG_HEIGHT = 128, X_LAST = 125), inside s2 : stage2_top, "
-            "parallel with ipu on the same edge stream")
-    s.box(130, 70, 960, 580, "meu : multiplierless_extent_unit", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=15)
-    ins = [("in_valid", 130, "(edge_valid)"), ("in_edge", 160, "(edge_pixel, e)"), ("in_x[6:0]", 190, "(edge_x)"),
-           ("in_y[6:0]", 220, "(edge_y)")]
-    for n, y, c in ins:
-        s.arrow([(10, y), (130, y)], n, 10, y - 5, size=10.5)
-        s.text(10, y + 11, c, 9, color=GRY)
-    s.text(170, 116, "Per-row extent (used by hsd)", 12.5, color=C2S, mono=False, weight="bold")
-    s.box(170, 130, 250, 150, "Current-row logic (muxes)", body=(
-        "cur_has = row_has | e",
-        "cur_l = row_has ? row_l : in_x",
-        "cur_r = e ? in_x : row_r",
-        "row_end = (in_x == 125)",
-    ), stroke=C2S, tsize=12, bsize=10.5, mono_body=True)
-    s.reg(470, 135, 110, 40, "row_has", None)
-    s.reg(470, 185, 110, 40, "row_l", "[6:0]")
-    s.reg(470, 235, 110, 40, "row_r", "[6:0]")
-    s.arrow([(420, 205), (470, 205)])
-    s.arrow([(420, 155), (470, 155)])
-    s.arrow([(420, 255), (470, 255)])
-    s.line([(580, 155), (600, 155), (600, 295), (440, 295), (440, 270), (420, 270)])
-    s.line([(580, 205), (600, 205)])
-    s.line([(580, 255), (600, 255)])
-    s.dot(600, 205)
-    s.dot(600, 255)
-    s.text(445, 310, "feedback; at row end row_has <= 0 (row_l, row_r keep their value)", 9.5)
-    s.box(680, 130, 230, 170, "RL, RR, HAS [0 .. 127]", body=(
-        "RL[y] 7-bit: first edge x", "RR[y] 7-bit: last edge x", "HAS[y] 1-bit: row has edge", "write at row end, addr in_y:",
-        "  RL <= cur_l, RR <= cur_r,", "  HAS <= cur_has", "LUTRAM, no reset"), fill=MEM, stroke=MEMS, tsize=12, bsize=10.5)
-    s.arrow([(420, 145), (440, 145), (440, 120), (660, 120), (660, 215), (680, 215)])
-    s.text(450, 114, "cur_l, cur_r, cur_has (we = in_valid && row_end)", 9.5)
-    s.arrow([(1290, 330), (795, 330), (795, 300)], "rd_row[6:0] (from hsd)", 1080, 323, size=10.5)
-    s.arrow([(910, 200), (1290, 200)], "rl_out[6:0] = RL[rd_row]", 1080, 193, size=10.5)
-    s.arrow([(910, 230), (1290, 230)], "rr_out[6:0] = RR[rd_row]", 1080, 223, size=10.5)
-    s.arrow([(910, 260), (1290, 260)], "has_out = HAS[rd_row]", 1080, 253, size=10.5)
-    # global box (debug)
-    s.text(170, 395, "Global bounding box and pixel count (debug only, not used by the decision)", 12.5, color=GRY,
-           mono=False, weight="bold")
-    items = [("x_min", "[6:0]", "if e && in_x < x_min", 170), ("x_max", "[6:0]", "if e && in_x > x_max", 350),
-             ("y_min", "[6:0]", "if e && in_y < y_min", 530), ("y_max", "[6:0]", "if e && in_y > y_max", 710),
-             ("n_pixels", "[14:0]", "+1 if e", 890)]
-    for n, w, c, x in items:
-        s.box(x, 420, 160, 80, None, body=(c,), fill="#fff", stroke="#999", bsize=10, dash="5,3", mono_body=True)
-        s.reg(x + 25, 460, 110, 32, n, None)
-        s.text(x + 80, 512, w, 10, "middle", GRY)
-    s.arrow([(1050, 500), (1290, 500)], "x_min .. y_max, n_pixels", 1080, 493, size=10.5, color=GRY, dash="5,3")
-    s.text(1080, 516, "unconnected in stage2_top", 9.5, color=GRY, mono=False)
-    s.note(170, 560, [
-        "Reset values: x_min = y_min = 127, x_max = y_max = 0, n_pixels = 0. Four 7-bit comparators and a 15-bit counter.",
-        "A flattening synthesis (such as the Vivado default) can remove these unused outputs.",
-        "Width of row y for the decision: min(RR[y], x1) - max(RL[y], x0) + 1, computed in hsd."], 10.8)
-    s.note(20, 680, ["Both Stage 2 units receive edge_valid, edge_pixel, edge_x, edge_y in the same clock: parallel shape "
-                     "recognition, no handshake, no edge frame buffer."], 10.8)
+    s = Svg(1220, 470, "Figure 3.13: Block diagram of the multiplierless extent unit",
+            "meu : multiplierless_extent_unit, inside s2 : stage2_top, in parallel with ipu on the same edge stream.")
+    s.box(140, 70, 870, 340, "meu : multiplierless_extent_unit", fill="#fbfbfb", stroke=C2S, tcolor=C2S, tsize=14)
+    for n, y in [("in_valid, in_edge", 150), ("in_x, in_y [6:0]", 175)]:
+        s.arrow([(5, y), (178, y)], n, 8, y - 4, size=10.5)
+    s.box(180, 115, 250, 100, "Current-row extent", body=("row_l = first x with e", "row_r = last x with e",
+                                                         "row_has = any e"), stroke=C2S, tsize=12, bsize=10.5)
+    s.box(500, 110, 220, 110, "RL, RR, HAS [0..127]", body=("7 + 7 + 1 bit, LUTRAM", "written at row end",
+                                                           "(x == 125)"), fill=MEM, stroke=MEMS, tsize=12, bsize=10.5,
+          center=True)
+    s.arrow([(430, 165), (498, 165)])
+    for n, y in [("rl_out, rr_out [6:0]", 150), ("has_out", 180)]:
+        s.arrow([(720, y), (1215, y)], n, 1030, y - 4, size=10.5)
+    s.arrow([(1215, 250), (610, 250), (610, 222)], "rd_row (from hsd)", 1030, 244, size=10.5, color=CTLS)
+    s.box(180, 290, 540, 80, "Global box and pixel count (debug only)", body=(
+        "x_min, x_max, y_min, y_max [6:0], n_pixels [14:0]", "comparators and a counter, not used by the decision"),
+          stroke=GRY, dash="5,3", tsize=12, bsize=10.5, tcolor=GRY)
+    s.arrow([(160, 175), (160, 330), (178, 330)], color=GRY)
+    s.arrow([(720, 330), (1215, 330)], "x_min .. n_pixels (debug)", 1030, 324, size=10.5, color=GRY, dash="5,3")
+    s.note(20, 450, ["Row width for the decision is formed later in hsd by subtraction: min(RR, x1) - max(RL, x0) + 1. "
+                     "No multiplier, 0 DSP."], 11)
     s.save("fig3_13_extent_unit")
 
 
