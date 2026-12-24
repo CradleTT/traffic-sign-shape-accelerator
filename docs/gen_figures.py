@@ -1,11 +1,11 @@
 #!/usr/bin/env python
-"""Ve cac hinh chi tiet cho tung khoi (bao cao Chuong 3.1, Figure 3.2 .. 3.17) theo RTL hien tai.
+"""Ve cac hinh chi tiet cho tung khoi (bao cao Chuong 3, Figure 3.2 .. 3.34) theo RTL hien tai.
 
     python docs/gen_figures.py [--dataset DIR]      -> docs/figures/*.svg
 
 Moi khoi ghi "ten_instance : ten_module" dung nhu trong RTL. Chi dung thu vien chuan.
 Figure 3.4 doc docs/figures/data/fsm_trace.csv (sinh bang docs/figures/data/tb_fsm_timing.v, Icarus Verilog).
-Figure 3.12 can anh dataset/hex/tri_03.hex (dataset chi luu cuc bo, khong commit); neu khong co thi bo qua.
+Figure 3.12 va 3.34 can anh dataset/hex/*.hex (dataset chi luu cuc bo, khong commit); neu khong co thi bo qua.
 Muon co PNG: mo SVG bang trinh duyet / Inkscape roi xuat anh.
 """
 import math
@@ -1264,9 +1264,494 @@ def fig_hsd_states():
     s.save("fig3_17_shape_decision_states")
 
 
+# ======================================================================
+# Figure 3.18: design and verification flow
+# ======================================================================
+def fig_design_flow():
+    s = Svg(1100, 860, "Figure 3.18: Design and verification flow",
+            "Each RTL block is accepted only after it matches the bit-accurate Python golden model.")
+    steps = [
+        ("1  Golden model (integer arithmetic)", "Python, same shifts / adds / >>> as the RTL",
+         ["golden_model/stage1_golden.py", "golden_model/stage2_golden.py"], CTL, CTLS, None),
+        ("2  Evaluate approximations and thresholds", "40 labelled 128 x 128 images, accuracy per setting",
+         ["tune_decision.py, select_clean.py", "T = 3, TRIM_SHIFT = 3, Q = 13 / 11 / 7 / 14"], CTL, CTLS, None),
+        ("3  Verilog RTL (Verilog-2005)", "one module per file, 0 DSP, no * or / in the datapath",
+         ["FSM.v ... traffic_sign_top.v", "(Figure 3.19, Table 3.17)"], C1, C1S, None),
+        ("4  Block-level self-checking testbenches", "RTL output compared with golden vectors, PASS / FAIL",
+         ["gen_vectors.py, gen_stage2_vectors.py", "golden_model/vectors/*.txt -> Test*.v"], C2, C2S, None),
+        ("5  System simulation on labelled images", "traffic_sign_top vs golden class for every image",
+         ["gen_dataset_expected.py -> tb_expected.txt", "TestTrafficSignTop: 34 / 40, 40 / 40 bit-exact"], C2, C2S, None),
+        ("6  Vivado synthesis and implementation", "utilisation (LUT, FF, BRAM, DSP), timing at 100 MHz, power",
+         ["xc7k70tfbv676-1", "roadmap item 10 (not yet run)"], MEM, MEMS, "6,4"),
+    ]
+    X, W, H, G = 90, 520, 86, 38
+    y = 80
+    ys = []
+    for i, (t, sub, side, f, st, dash) in enumerate(steps):
+        s.rect(X, y, W, H, f, st, 1.8, 6, dash)
+        s.text(X + 16, y + 30, t, 15, mono=False, weight="bold", color="#111")
+        s.text(X + 16, y + 56, sub, 12, mono=False, color="#333")
+        # cot ben phai: file / ket qua
+        s.rect(X + W + 70, y + 10, 340, H - 20, "#fafafa", "#aaa", 1, 3, dash)
+        s.lines(X + W + 82, y + 36, side, 11.5, "#222", True, 20)
+        s.arrow([(X + W, y + H / 2), (X + W + 68, y + H / 2)], color=GRY, sw=1.2, dash="4,3")
+        if i < len(steps) - 1:
+            s.arrow([(X + W / 2, y + H), (X + W / 2, y + H + G - 2)])
+        ys.append(y)
+        y += H + G
+    # vong lap phan hoi
+    def back(i_from, i_to, xoff, label):
+        y1 = ys[i_from] + H / 2
+        y2 = ys[i_to] + H / 2
+        s.arrow([(X, y1), (X - xoff, y1), (X - xoff, y2), (X - 2, y2)], color=BUS, sw=1.4)
+        s.add('<text x="%s" y="%s" font-size="11" fill="%s" text-anchor="middle" transform="rotate(-90 %s %s)">%s</text>'
+              % (X - xoff - 6, (y1 + y2) / 2, BUS, X - xoff - 6, (y1 + y2) / 2, esc(label)))
+    back(1, 0, 28, "change approximation")
+    back(3, 2, 28, "mismatch: fix RTL")
+    back(4, 1, 62, "accuracy too low: retune")
+    s.note(90, ys[-1] + H + 36, [
+        "Solid boxes: done and simulated (Icarus Verilog in this repository, XSim 2024.2 on the author's PC). "
+        "Dashed: planned, no Vivado report yet.",
+        "Red arrows: iteration paths used during the design (an approximation or threshold is changed only in "
+        "the golden model first, then the RTL is updated and re-checked)."], 11.5)
+    s.save("fig3_18_design_flow")
+
+
+# ======================================================================
+# Figure 3.19: RTL hierarchy (ve tu RTL, khong phai anh chup Vivado)
+# ======================================================================
+def fig_rtl_hierarchy():
+    tree = [
+        (0, "traffic_sign_top", "traffic_sign_top", "traffic_sign_top.v", "top"),
+        (1, "s1", "stage1_top", "stage1_top.v", "s1"),
+        (2, "fsm", "accelerator_fsm", "FSM.v", "ctl"),
+        (2, "bram", "image_bram", "image_bram.v", "mem"),
+        (2, "edges", "stage1_edge_pipeline", "stage1_edge_pipeline.v", "s1"),
+        (3, "win_gauss", "LBuffer_WinGen #(IMG_WIDTH=128)", "LBuffer_WinGen.v", "s1"),
+        (4, "line_buffer_pool", "line_buffer_pool", "Line Buffer.v", "s1"),
+        (5, "lb1_inst", "line_buffer_ram #(DEPTH=128)", "Line Buffer.v", "mem"),
+        (5, "lb0_inst", "line_buffer_ram #(DEPTH=128)", "Line Buffer.v", "mem"),
+        (4, "window_generator_3x3", "window_generator_3x3", "Window_Gen.v", "s1"),
+        (3, "gauss", "Convolution_Engine", "Convolution_Engine.v", "s1"),
+        (3, "win_grad", "LBuffer_WinGen #(IMG_WIDTH=126)", "LBuffer_WinGen.v", "s1"),
+        (4, "line_buffer_pool", "line_buffer_pool", "Line Buffer.v", "s1"),
+        (5, "lb1_inst", "line_buffer_ram #(DEPTH=126)", "Line Buffer.v", "mem"),
+        (5, "lb0_inst", "line_buffer_ram #(DEPTH=126)", "Line Buffer.v", "mem"),
+        (4, "window_generator_3x3", "window_generator_3x3", "Window_Gen.v", "s1"),
+        (3, "grad", "gradient_cross_engine", "gradient_cross_engine.v", "s1"),
+        (1, "s2", "stage2_top", "stage2_top.v", "s2"),
+        (2, "ipu", "integral_projection_unit", "integral_projection_unit.v", "s2"),
+        (2, "meu", "multiplierless_extent_unit", "multiplierless_extent_unit.v", "s2"),
+        (2, "hsd", "hardware_shape_decision", "hardware_shape_decision.v", "s2"),
+    ]
+    col = {"top": ("#f2f2f2", "#333"), "s1": (C1, C1S), "s2": (C2, C2S), "ctl": (CTL, CTLS), "mem": (MEM, MEMS)}
+    RH, IND, X0, Y0 = 30, 34, 50, 90
+    s = Svg(1060, Y0 + len(tree) * RH + 110, "Figure 3.19: RTL hierarchy of the design",
+            "Drawn from the RTL source (instance : module #(overridden parameters), file); "
+            "same tree as the Vivado elaborated-design hierarchy.")
+    last_at = {}
+    for i, (lv, inst, mod, fn, k) in enumerate(tree):
+        y = Y0 + i * RH
+        x = X0 + lv * IND
+        if lv > 0:
+            py = last_at[lv - 1]
+            s.line([(x - IND + 10, py + 11), (x - IND + 10, y), (x - 2, y)], "#888", 1.2)
+        f, st = col[k]
+        label = mod if inst == mod and lv == 0 else "%s : %s" % (inst, mod)
+        wbox = 9.0 * len(label) + 20
+        s.rect(x, y - 11, wbox, 22, f, st, 1.3, 3)
+        s.text(x + 8, y + 4, label, 12.5, color="#111", weight="bold" if lv <= 1 else "normal")
+        s.text(720, y + 4, fn, 11.5, color=GRY)
+        last_at[lv] = y
+        for d in list(last_at):
+            if d > lv:
+                del last_at[d]
+    s.text(720, Y0 - 22, "file", 11.5, mono=False, weight="bold", color=GRY)
+    yb = Y0 + len(tree) * RH + 6
+    s.note(50, yb, [
+        "15 module types, 21 instances; 2 x LBuffer_WinGen (IMG_WIDTH 128 for the Gaussian window, 126 for the gradient window), "
+        "each with 2 x line_buffer_ram.",
+        "No multiplier, divider or DSP primitive in any module. Colours: blue Stage 1, green Stage 2, "
+        "purple status management (master FSM), yellow memory.",
+        "Note: this figure is drawn from the RTL; it can be replaced by a screenshot of the Vivado Sources / "
+        "elaborated-design hierarchy once the Vivado project is synthesised."], 11.2)
+    s.save("fig3_19_rtl_hierarchy")
+
+
+# ======================================================================
+# Figure 3.20 .. 3.32: ky hieu module (cong vao / ra, tham so)
+# ======================================================================
+def symbol(fname, title, subtitle, mod, inst, params, ins, outs, body=(), inner=(), notes=(), fill=C1, stroke=C1S,
+           bw=520, pitch=27):
+    n = max(len(ins), len(outs))
+    hp = 34 + 17 * len(params)          # vung tieu de + tham so
+    bh = hp + n * pitch + 20
+    if inner:
+        bh = max(bh, hp + 34 * len(inner) + 40)
+    W = bw + 2 * 230
+    H = 80 + bh + 42 + 18 * len(notes) + 14
+    s = Svg(W, H, title, subtitle)
+    X, Y = 230, 80
+    s.rect(X, Y, bw, bh, fill, stroke, 2, 6)
+    s.text(X + bw / 2, Y + 24, mod, 16, "middle", "#111", True, "bold")
+    for i, p in enumerate(params):
+        s.text(X + bw / 2, Y + 44 + 17 * i, p, 11, "middle", INST)
+    s.line([(X, Y + hp + 4), (X + bw, Y + hp + 4)], stroke, 1)
+    s.text(X + bw / 2, Y - 8, "instance: " + inst, 12, "middle", INST)
+
+    def ports(lst, left):
+        y0 = Y + hp + 4 + (bh - hp - 4 - len(lst) * pitch) / 2 + pitch / 2
+        for i, pt in enumerate(lst):
+            if pt is None:
+                continue
+            name, width = pt[0], pt[1]
+            desc = pt[2] if len(pt) > 2 else ""
+            y = y0 + i * pitch
+            clk = name == "clk"
+            if left:
+                s.arrow([(X - 120, y), (X - 2, y)], color=BUS if width else "#1a1a1a", sw=2.2 if width else 1.4)
+                if clk:
+                    s.add('<polyline points="%s,%s %s,%s %s,%s" fill="none" stroke="#333" stroke-width="1.3"/>'
+                          % (X, y - 6, X + 8, y, X, y + 6))
+                s.text(X + (14 if clk else 8), y + 4, name, 12, "start", "#111")
+                if width:
+                    s.text(X - 60, y - 5, width, 10.5, "middle", BUS)
+                if desc:
+                    s.text(X - 126, y + 4, desc, 10.5, "end", GRY, False)
+            else:
+                s.arrow([(X + bw, y), (X + bw + 118, y)], color=BUS if width else "#1a1a1a", sw=2.2 if width else 1.4)
+                s.text(X + bw - 8, y + 4, name, 12, "end", "#111")
+                if width:
+                    s.text(X + bw + 60, y - 5, width, 10.5, "middle", BUS)
+                if desc:
+                    s.text(X + bw + 126, y + 4, desc, 10.5, "start", GRY, False)
+    ports(ins, True)
+    ports(outs, False)
+    cx = X + bw / 2
+    if inner:
+        iw = bw - 2 * 150
+        yy = Y + hp + 22
+        for t, sub, f, st in inner:
+            s.rect(cx - iw / 2, yy, iw, 28, f, st, 1.2, 3)
+            s.text(cx, yy + 13, t, 11, "middle", "#111", True, "bold")
+            s.text(cx, yy + 24, sub, 9, "middle", INST, True)
+            yy += 34
+    else:
+        yy = Y + hp + 4 + (bh - hp - len(body) * 16) / 2 + 8
+        for i, b in enumerate(body):
+            s.text(cx, yy + i * 16, b, 11, "middle", "#555", False, italic=True)
+    s.note(40, Y + bh + 42, notes, 11.3)
+    s.save(fname)
+
+
+def fig_sym_fsm():
+    symbol("fig3_20_sym_accelerator_fsm", "Figure 3.20: accelerator_fsm block (status management, master FSM)",
+           "Module symbol with ports and parameters (FSM.v).", "accelerator_fsm", "s1.fsm",
+           ["#(IMG_WIDTH = 128, IMG_HEIGHT = 128)", "X_WIDTH = Y_WIDTH = 7, ADDR_WIDTH = 14"],
+           [("clk", ""), ("reset", "", "async, active high"), None, ("edge_last", "", "last edge pixel")],
+           [("rd_en", "", "BRAM read enable"), ("rd_addr", "[13:0]", "= {y_cnt, x_cnt}"), ("x_cnt", "[6:0]"),
+            ("y_cnt", "[6:0]"), ("pix_valid", ""), ("frame_end", "", "1-clock pulse"), ("acc_busy", ""),
+            ("acc_done", "")],
+           body=["IDLE -> PREFILL -> COMPUTE", "-> FLUSH -> DONE", "coordinate counters (x, y)"],
+           notes=["Starts automatically after reset, processes one frame and stays in DONE (Figure 3.3).",
+                  "PREFILL 256 + COMPUTE 16,128 read clocks; FLUSH waits for edge_last, then frame_end (11 clocks)."],
+           fill=CTL, stroke=CTLS)
+
+
+def fig_sym_bram():
+    symbol("fig3_21_sym_image_bram", "Figure 3.21: image_bram block", "Module symbol (image_bram.v).",
+           "image_bram", "s1.bram",
+           ["#(DATA_WIDTH = 4, DEPTH = 16384,", "INIT_FILE = \"Test.hex\", ADDR_WIDTH = 14)"],
+           [("clk", ""), ("rd_en", ""), ("rd_addr", "[13:0]")],
+           [("rd_data", "[3:0]", "1-clock read latency")],
+           body=["16,384 x 4-bit ROM", "($readmemh INIT_FILE)", "infers block RAM"],
+           notes=["Synchronous read: rd_data is valid one clock after rd_en / rd_addr.",
+                  "Holds one 128 x 128, 4-bit grayscale image, raster order (address = y * 128 + x = {y, x})."],
+           fill=MEM, stroke=MEMS, bw=460)
+
+
+def fig_sym_lbuf():
+    symbol("fig3_22_sym_line_buffer_pool", "Figure 3.22: line_buffer_pool block", "Module symbol (Line Buffer.v).",
+           "line_buffer_pool", "win_gauss.line_buffer_pool, win_grad.line_buffer_pool",
+           ["#(DATA_WIDTH = 4, IMG_WIDTH = 128 | 126)"],
+           [("clk", ""), ("rst", ""), ("in_valid", ""), ("in_pixel", "[3:0]")],
+           [("out_valid", ""), ("lb0_pixel", "[3:0]", "row i-2"), ("lb1_pixel", "[3:0]", "row i-1"),
+            ("lb2_pixel", "[3:0]", "row i")],
+           inner=[("lb1_inst", "line_buffer_ram #(DEPTH=IMG_WIDTH)", MEM, MEMS),
+                  ("lb0_inst", "line_buffer_ram #(DEPTH=IMG_WIDTH)", MEM, MEMS),
+                  ("column pointer ptr", "0 .. IMG_WIDTH-1", REG, REGS)],
+           notes=["Two row memories (lb1 -> lb0 cascade) give three column-aligned rows; latency 2 clocks "
+                  "(out_valid = in_valid delayed by 2).",
+                  "Used twice: IMG_WIDTH = 128 (Gaussian window) and 126 (gradient window)."], bw=560)
+
+
+def fig_sym_lbwg():
+    symbol("fig3_23_sym_LBuffer_WinGen", "Figure 3.23: LBuffer_WinGen block", "Module symbol (LBuffer_WinGen.v).",
+           "LBuffer_WinGen", "edges.win_gauss (IMG_WIDTH=128), edges.win_grad (IMG_WIDTH=126)",
+           ["#(DATA_WIDTH = 4, IMG_WIDTH = 128 | 126)"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_pixel", "[3:0]")],
+           [("p00 p01 p02", "3x[3:0]"), ("p10 p11 p12", "3x[3:0]"), ("p20 p21 p22", "3x[3:0]"),
+            ("win_valid", "", "= in_valid + 3")],
+           inner=[("line_buffer_pool", "line_buffer_pool (Figure 3.22)", C1, C1S),
+                  ("window_generator_3x3", "window_generator_3x3 (shift registers)", C1, C1S)],
+           notes=["3x3 window over the stream: 2 row memories + 3x3 shift register grid; latency 3 clocks.",
+                  "p11 is the centre pixel, p01 / p21 above / below, p10 / p12 left / right."], bw=600)
+
+
+def fig_sym_gauss():
+    symbol("fig3_24_sym_Convolution_Engine", "Figure 3.24: Convolution_Engine block (Gaussian cross)",
+           "Module symbol (Convolution_Engine.v).", "Convolution_Engine", "edges.gauss",
+           ["#(DATA_WIDTH = 4, X_WIDTH = 7, Y_WIDTH = 7)"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_x", "[6:0]"), ("in_y", "[6:0]"), ("p01", "[3:0]"),
+            ("p10", "[3:0]"), ("p11", "[3:0]"), ("p12", "[3:0]"), ("p21", "[3:0]")],
+           [("out_valid", ""), ("out_x", "[6:0]"), ("out_y", "[6:0]"), ("out_pixel", "[3:0]")],
+           body=["s = (p11 << 2) + p01 + p10 + p12 + p21", "out = (s + 4) >> 3  (max 15, no saturation)",
+                 "approximate multiplierless", "convolution engine"],
+           notes=["Shift-and-add only (0 DSP); 2 pipeline registers, latency 2 clocks; x / y carried with the data.",
+                  "Cross mask [0 1 0; 1 4 1; 0 1 0] / 8 with rounding (Figure 3.9)."], bw=520)
+
+
+def fig_sym_grad():
+    symbol("fig3_25_sym_gradient_cross_engine", "Figure 3.25: gradient_cross_engine block",
+           "Module symbol (gradient_cross_engine.v).", "gradient_cross_engine", "edges.grad",
+           ["#(DATA_WIDTH = 4, X_WIDTH = 7, Y_WIDTH = 7)"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_x", "[6:0]"), ("in_y", "[6:0]"), ("p01", "[3:0]"),
+            ("p10", "[3:0]"), ("p12", "[3:0]"), ("p21", "[3:0]"), ("edge_threshold", "[4:0]", "T = 3")],
+           [("out_valid", ""), ("out_x", "[6:0]"), ("out_y", "[6:0]"), ("grad_mag", "[4:0]", "debug"),
+            ("edge_pixel", "", "1-bit")],
+           body=["g = |p12 - p10| + |p21 - p01|", "edge_pixel = (g >= edge_threshold)"],
+           notes=["Subtract, negate (absolute value), add and compare only; latency 2 clocks (Figure 3.10).",
+                  "grad_mag is kept for the testbench; only edge_pixel goes to Stage 2."], bw=520)
+
+
+def fig_sym_edges():
+    symbol("fig3_26_sym_stage1_edge_pipeline", "Figure 3.26: stage1_edge_pipeline block",
+           "Module symbol with its sub-instances (stage1_edge_pipeline.v).", "stage1_edge_pipeline", "s1.edges",
+           ["#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128)", "localparam G_WIDTH = 126, G_HEIGHT = 126"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_pixel", "[3:0]"), ("edge_threshold", "[4:0]")],
+           [("edge_valid", ""), ("edge_pixel", ""), ("edge_x", "[6:0]", "2 .. 125"), ("edge_y", "[6:0]", "2 .. 125")],
+           inner=[("win_gauss", "LBuffer_WinGen #(IMG_WIDTH=128)", C1, C1S),
+                  ("gauss", "Convolution_Engine", C1, C1S),
+                  ("win_grad", "LBuffer_WinGen #(IMG_WIDTH=126)", C1, C1S),
+                  ("grad", "gradient_cross_engine", C1, C1S),
+                  ("ax/ay, bx/by", "coordinate counters (x, y)", REG, REGS)],
+           notes=["Window, Gaussian, window, gradient in series; border windows are dropped (a_full, b_full), "
+                  "so edges cover the 124 x 124 valid region.",
+                  "Latency in_valid -> edge_valid = 10 clocks (window 3 + Gaussian 2 + window 3 + gradient 2)."],
+           bw=620)
+
+
+def fig_sym_s1():
+    symbol("fig3_27_sym_stage1_top", "Figure 3.27: stage1_top block", "Module symbol with its sub-instances "
+           "(stage1_top.v).", "stage1_top", "s1",
+           ["#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128,", "INIT_FILE = \"Test.hex\")"],
+           [("clk", ""), ("reset", ""), ("edge_threshold", "[4:0]")],
+           [("edge_valid", ""), ("edge_pixel", ""), ("edge_x", "[6:0]"), ("edge_y", "[6:0]"),
+            ("frame_end", ""), ("acc_busy", ""), ("acc_done", "")],
+           inner=[("fsm", "accelerator_fsm (status management)", CTL, CTLS),
+                  ("bram", "image_bram", MEM, MEMS),
+                  ("edges", "stage1_edge_pipeline", C1, C1S),
+                  ("edge_last", "(edge_x, edge_y) == (125, 125)", REG, REGS)],
+           notes=["fsm reads bram one pixel per clock (rd_en, rd_addr); pix_valid and the pixel enter edges; "
+                  "edge_last tells fsm that the last edge pixel has left the pipeline.",
+                  "frame_end at clock 16,396 after reset release (first edge_valid at clock 528)."], bw=620)
+
+
+def fig_sym_ipu():
+    symbol("fig3_28_sym_integral_projection_unit", "Figure 3.28: integral_projection_unit block",
+           "Module symbol (integral_projection_unit.v).", "integral_projection_unit", "s2.ipu",
+           ["#(IMG_WIDTH = 128, IMG_HEIGHT = 128, CNT_WIDTH = 8,", "X_LAST = 125, Y_FIRST = 2)"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_edge", ""), ("in_x", "[6:0]"), ("in_y", "[6:0]"),
+            None, ("rd_row", "[6:0]", "from hsd"), ("rd_col", "[6:0]", "from hsd")],
+           [("max_ph", "[7:0]"), ("max_pv", "[7:0]"), ("ph_out", "[7:0]", "P_H[rd_row]"),
+            ("pv_out", "[7:0]", "P_V[rd_col]")],
+           body=["P_H[y]: edge pixels in row y", "P_V[x]: edge pixels in column x",
+                 "running max_ph, max_pv", "(adders and comparators only)"],
+           notes=["One pass over the edge stream, no frame buffer; ph_out / pv_out are asynchronous reads "
+                  "used by the hardware shape decision after frame_end.",
+                  "Runs in parallel with multiplierless_extent_unit on the same stream (Figure 3.11)."], bw=520)
+
+
+def fig_sym_meu():
+    symbol("fig3_29_sym_multiplierless_extent_unit", "Figure 3.29: multiplierless_extent_unit block",
+           "Module symbol (multiplierless_extent_unit.v).", "multiplierless_extent_unit", "s2.meu",
+           ["#(IMG_WIDTH = 128, IMG_HEIGHT = 128, N_WIDTH = 15,", "X_LAST = 125)"],
+           [("clk", ""), ("reset", ""), ("in_valid", ""), ("in_edge", ""), ("in_x", "[6:0]"), ("in_y", "[6:0]"),
+            None, ("rd_row", "[6:0]", "from hsd")],
+           [("rl_out", "[6:0]", "RL[rd_row]"), ("rr_out", "[6:0]", "RR[rd_row]"), ("has_out", "", "HAS[rd_row]"),
+            None, ("x_min", "[6:0]", "debug"), ("x_max", "[6:0]", "debug"), ("y_min", "[6:0]", "debug"),
+            ("y_max", "[6:0]", "debug"), ("n_pixels", "[14:0]", "debug")],
+           body=["per row y: RL = leftmost edge x,", "RR = rightmost edge x, HAS = any edge",
+                 "global extent + pixel count", "(comparators and counter only)"],
+           notes=["RL / RR / HAS feed the row-width measurement of the decision; x_min .. y_max and n_pixels are "
+                  "kept for debugging only.",
+                  "Multiplierless: width = RR - RL + 1 is formed later by subtraction (Figure 3.13)."], bw=520)
+
+
+def fig_sym_hsd():
+    symbol("fig3_30_sym_hardware_shape_decision", "Figure 3.30: hardware_shape_decision block",
+           "Module symbol (hardware_shape_decision.v).", "hardware_shape_decision", "s2.hsd",
+           ["#(CNT_WIDTH = 8, X_FIRST = 2, X_LAST = 125, Y_FIRST = 2, Y_LAST = 125,",
+            "TRIM_SHIFT = 3, MIN_SIZE = 16,", "Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)"],
+           [("clk", ""), ("reset", ""), ("start", "", "= frame_end"), ("max_ph", "[7:0]"), ("max_pv", "[7:0]"),
+            ("ph_out", "[7:0]"), ("pv_out", "[7:0]"), ("rl_out", "[6:0]"), ("rr_out", "[6:0]"), ("has_out", "")],
+           [("rd_row", "[6:0]", "to ipu, meu"), ("rd_col", "[6:0]", "to ipu"), None, ("shape_class", "[2:0]"),
+            ("class_valid", "", "1-clock pulse"), ("decision_done", "", "stays high")],
+           body=["trim box (P >= max >> 3)", "row widths r1, r2, r4, r8",
+                 "shift-add threshold tree", "(Figures 3.15 to 3.17)"],
+           notes=["shape_class: 000 none, 001 triangle, 010 circle, 011 square/rect, 100 diamond, 101 octagon, "
+                  "111 uncertain.",
+                  "frame_end -> class_valid = 23 + k1 + k2 clocks (25 .. 71, mean 39 on the 40 test images; "
+                  "bound 250 clocks)."], fill=C2, stroke=C2S, bw=560)
+
+
+def fig_sym_s2():
+    symbol("fig3_31_sym_stage2_top", "Figure 3.31: stage2_top block", "Module symbol with its sub-instances "
+           "(stage2_top.v).", "stage2_top", "s2",
+           ["#(IMG_WIDTH = 128, IMG_HEIGHT = 128)", "localparam CNT_WIDTH = 8"],
+           [("clk", ""), ("reset", ""), ("edge_valid", ""), ("edge_pixel", ""), ("edge_x", "[6:0]"),
+            ("edge_y", "[6:0]"), ("frame_end", "")],
+           [("shape_class", "[2:0]"), ("class_valid", ""), ("decision_done", "")],
+           inner=[("ipu", "integral_projection_unit", C2, C2S),
+                  ("meu", "multiplierless_extent_unit", C2, C2S),
+                  ("hsd", "hardware_shape_decision", C2, C2S)],
+           notes=["ipu and meu take the same edge stream in parallel (parallel shape recognition); "
+                  "hsd starts on frame_end and reads them through rd_row / rd_col.",
+                  "No edge-frame storage: only P_H, P_V (2 x 128 x 8 bit) and RL, RR, HAS (128 x 15 bit)."],
+           fill=C2, stroke=C2S, bw=600)
+
+
+def fig_sym_top():
+    symbol("fig3_32_sym_traffic_sign_top", "Figure 3.32: traffic_sign_top block (system top)",
+           "Module symbol with its sub-instances (traffic_sign_top.v).", "traffic_sign_top", "(top)",
+           ["#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128,", "INIT_FILE = \"Test.hex\")"],
+           [("clk", "", "100 MHz"), ("reset", ""), ("edge_threshold", "[4:0]", "T = 3")],
+           [("shape_class", "[2:0]"), ("class_valid", ""), ("decision_done", ""), ("acc_busy", "")],
+           inner=[("s1", "stage1_top (Figure 3.27)", C1, C1S),
+                  ("s2", "stage2_top (Figure 3.31)", C2, C2S)],
+           notes=["s1 -> s2: edge_valid, edge_pixel, edge_x, edge_y, frame_end (acc_done stays internal).",
+                  "Reset -> class_valid: 16,421 .. 16,467 clocks (mean 16,435) on the 40 test images, "
+                  "about 164 us at 100 MHz (simulated)."], fill="#f2f2f2", stroke="#333", bw=600)
+
+
+# ======================================================================
+# Figure 3.33: vai tro golden model trong quy trinh
+# ======================================================================
+def fig_golden_use():
+    s = Svg(1300, 760, "Figure 3.33: Use of the golden model in the design flow",
+            "Scripts in golden_model/ (Python, standard library only) and the files they give to the Verilog "
+            "testbenches.")
+    # cot 1: dau vao
+    s.box(30, 90, 230, 90, "Test.hex", None, ["synthetic 128 x 128 image", "(block-level vectors)"], MEM, MEMS)
+    s.box(30, 330, 230, 110, "dataset/ (local only)", None, ["hex/*.hex: 40 images", "labels.txt",
+                                                            "(not committed)"], MEM, MEMS)
+    # cot 2: loi golden model
+    s.box(340, 230, 290, 150, "Bit-accurate golden model", None,
+          ["stage1_golden.py", "  Gaussian, gradient, threshold", "stage2_golden.py",
+           "  projections, extents, decide()", "  DECISION_PARAMS = RTL params"], CTL, CTLS, mono_body=True)
+    s.box(340, 430, 290, 80, "Design-space experiments", None, ["tune_decision.py (thresholds)",
+                                                                 "select_clean.py (test set)"], CTL, CTLS,
+          mono_body=True)
+    s.box(340, 570, 290, 80, "Self-tests (unittest)", None, ["test_stage1_golden.py", "test_stage2_golden.py"],
+          CTL, CTLS, mono_body=True)
+    # cot 3: script sinh vector
+    gens = [("gen_vectors.py", ["vectors/gauss_vectors.txt", "vectors/grad_vectors.txt",
+                                "vectors/test_gauss.txt", "vectors/test_grad.txt", "vectors/test_edge.txt"], 90),
+            ("gen_stage2_vectors.py", ["vectors/s2_edges.txt", "vectors/s2_features.txt"], 280),
+            ("gen_dataset_expected.py", ["dataset/tb_expected.txt"], 410)]
+    tbs = [["TestConvolutionEngine", "TestGradientEngine", "TestEdgePipeline", "TestStage1Top"],
+           ["TestIntegralProjection", "TestExtentUnit", "TestShapeDecision"],
+           ["TestTrafficSignTop (40 images)"]]
+    for (g, files, y), tb in zip(gens, tbs):
+        h = 34 + 17 * len(files)
+        s.box(700, y, 300, h, g, None, files, C1, C1S, tsize=12.5, bsize=10.5, mono_body=True)
+        th = 26 + 17 * len(tb)
+        s.box(1060, y, 210, th, "RTL testbench", None, tb, C2, C2S, tsize=12, bsize=10.5, mono_body=True)
+        s.arrow([(1000, y + 24), (1058, y + 24)], color=BUS, sw=1.8)
+        s.arrow([(630, 305), (665, 305), (665, y + 24), (698, y + 24)], color="#1a1a1a", sw=1.3)
+    s.arrow([(260, 135), (300, 135), (300, 280), (338, 280)])
+    s.arrow([(260, 385), (300, 385), (300, 340), (338, 340)])
+    s.arrow([(260, 410), (320, 410), (320, 470), (338, 470)])
+    s.arrow([(485, 428), (485, 382)])
+    s.text(495, 412, "calls", 10.5, color=GRY, mono=False)
+    s.arrow([(630, 610), (650, 610), (650, 360), (632, 360)], color=GRY, dash="4,3")
+    s.text(640, 630, "checks", 10.5, "middle", GRY, False)
+    s.box(700, 560, 570, 100, "Result in each testbench", None,
+          ["RTL output == golden value for every pixel / feature / class -> PASS, else FAIL with the first mismatch",
+           "System level: accuracy vs label (34 / 40) and bit-exactness vs golden class (40 / 40)",
+           "Thresholds chosen in tune_decision.py are copied to the RTL parameters (Q_MID, Q_TOP, Q_DIA, Q_OCT)"],
+          "#fafafa", "#999", tsize=12.5, bsize=11)
+    s.arrow([(1165, 470), (1165, 558)], color=GRY)
+    s.note(30, 710, ["Every approximation (4-bit pixels, cross masks, >>> 3, shift-add thresholds) is measured in the "
+                     "golden model before it goes into the RTL; the RTL is then required to match it bit for bit."],
+           11.5)
+    s.save("fig3_33_golden_model_use")
+
+
+# ======================================================================
+# Figure 3.34: vi du anh test (128 x 128, 4-bit)
+# ======================================================================
+def png_gray(img):
+    """PNG xam 8-bit tu anh 4-bit (chi dung zlib / struct / base64)."""
+    import base64
+    import struct
+    import zlib
+    h, w = len(img), len(img[0])
+    raw = b"".join(b"\x00" + bytes(v * 17 for v in row) for row in img)
+
+    def chunk(t, d):
+        return struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d) & 0xffffffff)
+    data = (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", w, h, 8, 0, 0, 0, 0)) +
+            chunk(b"IDAT", zlib.compress(raw, 9)) + chunk(b"IEND", b""))
+    return "data:image/png;base64," + base64.b64encode(data).decode("ascii")
+
+
+def fig_test_images(dataset):
+    sys.path.insert(0, os.path.join(ROOT, "golden_model"))
+    import stage1_golden as g1
+    names = ["tri_01", "tri_03", "cir_01", "cir_04", "sq_01", "sq_05", "dia_01", "dia_02", "oct_01", "oct_02"]
+    paths = [os.path.join(dataset, "hex", n + ".hex") for n in names]
+    if not all(os.path.exists(p) for p in paths):
+        print("skip Figure 3.34 (dataset not found in %s)" % dataset)
+        return
+    exp = {}
+    ep = os.path.join(dataset, "tb_expected.txt")
+    if os.path.exists(ep):
+        for ln in open(ep):
+            f = ln.split()
+            if len(f) >= 3:
+                exp[f[0]] = (int(f[1]), int(f[2]))
+    cname = {0: "000 none", 1: "001 triangle", 2: "010 circle", 3: "011 square", 4: "100 diamond",
+             5: "101 octagon", 7: "111 uncertain"}
+    S, GX, GY = 200, 30, 74
+    s = Svg(5 * (S + GX) + GX, 80 + 2 * (S + GY) + 50,
+            "Figure 3.34: Examples of the test images after conversion to 128 x 128, 4-bit grayscale",
+            "Two images per class from the 40-image clean-background test set (GTSRB / VNTS), shown at 16 grey levels.")
+    for i, (n, p) in enumerate(zip(names, paths)):
+        img = g1.load_hex(p)
+        c, r = i // 2, i % 2
+        x, y = GX + c * (S + GX), 80 + r * (S + GY)
+        s.add('<image x="%d" y="%d" width="%d" height="%d" style="image-rendering:pixelated" '
+              'preserveAspectRatio="none" href="%s"/>' % (x, y, S, S, png_gray(img)))
+        s.rect(x, y, S, S, "none", "#333", 1, 0)
+        s.text(x + S / 2, y + S + 18, n + ".hex", 12.5, "middle", "#111", True, "bold")
+        if n in exp:
+            lab, gc = exp[n]
+            s.text(x + S / 2, y + S + 36, "label %s, result %s" % (cname[lab].split()[0], cname[gc].split()[0]),
+                   11, "middle", "#333" if lab == gc else BUS, True)
+    s.note(GX, 80 + 2 * (S + GY) + 20, [
+        "Result = shape_class of the RTL (identical to the golden model for all 40 images). The original colour images "
+        "are converted to grayscale, resized to 128 x 128 and quantised to 4 bits by the author's rgb2gray_hex.py."],
+        11)
+    s.save("fig3_34_test_images")
+
+
 FIGS = [fig_fsm_block, fig_fsm_states, fig_fsm_timing, fig_image_bram, fig_line_buffer, fig_window,
         fig_stage1_pipeline, fig_gauss, fig_grad, fig_ipu, fig_meu, fig_width_profiles,
-        fig_hsd, fig_decision_tree, fig_hsd_states]
+        fig_hsd, fig_decision_tree, fig_hsd_states,
+        fig_design_flow, fig_rtl_hierarchy, fig_sym_fsm, fig_sym_bram, fig_sym_lbuf, fig_sym_lbwg, fig_sym_gauss,
+        fig_sym_grad, fig_sym_edges, fig_sym_s1, fig_sym_ipu, fig_sym_meu, fig_sym_hsd, fig_sym_s2, fig_sym_top,
+        fig_golden_use]
 
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
@@ -1274,3 +1759,4 @@ if __name__ == "__main__":
         fn()
     ds = sys.argv[sys.argv.index("--dataset") + 1] if "--dataset" in sys.argv else os.path.join(ROOT, "dataset")
     fig_projection_example(ds)
+    fig_test_images(ds)

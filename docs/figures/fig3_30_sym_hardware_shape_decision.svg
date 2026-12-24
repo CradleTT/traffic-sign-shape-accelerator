@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="547" viewBox="0 0 1020 547" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="510" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.30: hardware_shape_decision block</text>
+<text x="510" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Module symbol (hardware_shape_decision.v).</text>
+<rect x="230" y="80" width="560" height="375" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="2"/>
+<text x="510.0" y="104" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">hardware_shape_decision</text>
+<text x="510.0" y="124" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(CNT_WIDTH = 8, X_FIRST = 2, X_LAST = 125, Y_FIRST = 2, Y_LAST = 125,</text>
+<text x="510.0" y="141" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">TRIM_SHIFT = 3, MIN_SIZE = 16,</text>
+<text x="510.0" y="158" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">Q_MID = 13, Q_TOP = 11, Q_DIA = 7, Q_OCT = 14)</text>
+<polyline points="230,169 790,169" fill="none" stroke="#2e8b57" stroke-width="1"/>
+<text x="510.0" y="72" font-size="12" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance: s2.hsd</text>
+<polyline points="110,190.5 228,190.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<polyline points="230,184.5 238,190.5 230,196.5" fill="none" stroke="#333" stroke-width="1.3"/>
+<text x="244" y="194.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="110,217.5 228,217.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="221.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="110,244.5 228,244.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="248.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">start</text>
+<text x="104" y="248.5" font-size="10.5" fill="#666" text-anchor="end" font-weight="normal" xml:space="preserve">= frame_end</text>
+<polyline points="110,271.5 228,271.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="275.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">max_ph</text>
+<text x="170" y="266.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[7:0]</text>
+<polyline points="110,298.5 228,298.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="302.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">max_pv</text>
+<text x="170" y="293.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[7:0]</text>
+<polyline points="110,325.5 228,325.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="329.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">ph_out</text>
+<text x="170" y="320.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[7:0]</text>
+<polyline points="110,352.5 228,352.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="356.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">pv_out</text>
+<text x="170" y="347.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[7:0]</text>
+<polyline points="110,379.5 228,379.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="383.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rl_out</text>
+<text x="170" y="374.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<polyline points="110,406.5 228,406.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="410.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rr_out</text>
+<text x="170" y="401.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<polyline points="110,433.5 228,433.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="437.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">has_out</text>
+<polyline points="790,244.5 908,244.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="248.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_row</text>
+<text x="850" y="239.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<text x="916" y="248.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">to ipu, meu</text>
+<polyline points="790,271.5 908,271.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="275.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_col</text>
+<text x="850" y="266.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<text x="916" y="275.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">to ipu</text>
+<polyline points="790,325.5 908,325.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="329.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">shape_class</text>
+<text x="850" y="320.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[2:0]</text>
+<polyline points="790,352.5 908,352.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="356.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">class_valid</text>
+<text x="916" y="356.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">1-clock pulse</text>
+<polyline points="790,379.5 908,379.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="383.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">decision_done</text>
+<text x="916" y="383.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">stays high</text>
+<text x="510.0" y="290.0" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic" xml:space="preserve">trim box (P &gt;= max &gt;&gt; 3)</text>
+<text x="510.0" y="306.0" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic" xml:space="preserve">row widths r1, r2, r4, r8</text>
+<text x="510.0" y="322.0" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic" xml:space="preserve">shift-add threshold tree</text>
+<text x="510.0" y="338.0" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" font-style="italic" xml:space="preserve">(Figures 3.15 to 3.17)</text>
+<text x="40" y="497.0" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">shape_class: 000 none, 001 triangle, 010 circle, 011 square/rect, 100 diamond, 101 octagon, 111 uncertain.</text>
+<text x="40" y="512.8" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">frame_end -&gt; class_valid = 23 + k1 + k2 clocks (25 .. 71, mean 39 on the 40 test images; bound 250 clocks).</text>
+</svg>

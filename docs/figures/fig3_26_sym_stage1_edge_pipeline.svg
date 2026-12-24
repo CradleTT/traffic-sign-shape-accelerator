@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="450" viewBox="0 0 1080 450" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="540" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.26: stage1_edge_pipeline block</text>
+<text x="540" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Module symbol with its sub-instances (stage1_edge_pipeline.v).</text>
+<rect x="230" y="80" width="620" height="278" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="2"/>
+<text x="540.0" y="104" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">stage1_edge_pipeline</text>
+<text x="540.0" y="124" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DATA_WIDTH = 4, IMG_WIDTH = 128, IMG_HEIGHT = 128)</text>
+<text x="540.0" y="141" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">localparam G_WIDTH = 126, G_HEIGHT = 126</text>
+<polyline points="230,152 850,152" fill="none" stroke="#2f6db3" stroke-width="1"/>
+<text x="540.0" y="72" font-size="12" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance: s1.edges</text>
+<polyline points="110,201.0 228,201.0" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<polyline points="230,195.0 238,201.0 230,207.0" fill="none" stroke="#333" stroke-width="1.3"/>
+<text x="244" y="205.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="110,228.0 228,228.0" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="232.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reset</text>
+<polyline points="110,255.0 228,255.0" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="259.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_valid</text>
+<polyline points="110,282.0 228,282.0" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="286.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_pixel</text>
+<text x="170" y="277.0" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="110,309.0 228,309.0" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="313.0" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_threshold</text>
+<text x="170" y="304.0" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[4:0]</text>
+<polyline points="850,214.5 968,214.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="842" y="218.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_valid</text>
+<polyline points="850,241.5 968,241.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="842" y="245.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_pixel</text>
+<polyline points="850,268.5 968,268.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="842" y="272.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_x</text>
+<text x="910" y="263.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<text x="976" y="272.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">2 .. 125</text>
+<polyline points="850,295.5 968,295.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="842" y="299.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">edge_y</text>
+<text x="910" y="290.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<text x="976" y="299.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">2 .. 125</text>
+<rect x="380.0" y="170" width="320" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
+<text x="540.0" y="183" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">win_gauss</text>
+<text x="540.0" y="194" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">LBuffer_WinGen #(IMG_WIDTH=128)</text>
+<rect x="380.0" y="204" width="320" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
+<text x="540.0" y="217" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">gauss</text>
+<text x="540.0" y="228" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">Convolution_Engine</text>
+<rect x="380.0" y="238" width="320" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
+<text x="540.0" y="251" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">win_grad</text>
+<text x="540.0" y="262" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">LBuffer_WinGen #(IMG_WIDTH=126)</text>
+<rect x="380.0" y="272" width="320" height="28" rx="3" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.2"/>
+<text x="540.0" y="285" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">grad</text>
+<text x="540.0" y="296" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">gradient_cross_engine</text>
+<rect x="380.0" y="306" width="320" height="28" rx="3" fill="#e8e8e8" stroke="#333" stroke-width="1.2"/>
+<text x="540.0" y="319" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">ax/ay, bx/by</text>
+<text x="540.0" y="330" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">coordinate counters (x, y)</text>
+<text x="40" y="400.0" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Window, Gaussian, window, gradient in series; border windows are dropped (a_full, b_full), so edges cover the 124 x 124 valid region.</text>
+<text x="40" y="415.8" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Latency in_valid -&gt; edge_valid = 10 clocks (window 3 + Gaussian 2 + window 3 + gradient 2).</text>
+</svg>
