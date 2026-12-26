@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1020" height="365" viewBox="0 0 1020 365" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="510" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.22: line_buffer_pool block</text>
+<text x="510" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Module symbol (Line Buffer.v).</text>
+<rect x="230" y="80" width="560" height="193" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="2"/>
+<text x="510.0" y="104" font-size="16" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">line_buffer_pool</text>
+<text x="510.0" y="124" font-size="11" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DATA_WIDTH = 4, IMG_WIDTH = 128 | 126)</text>
+<polyline points="230,135 790,135" fill="none" stroke="#2f6db3" stroke-width="1"/>
+<text x="510.0" y="72" font-size="12" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance: win_gauss.line_buffer_pool, win_grad.line_buffer_pool</text>
+<polyline points="110,163.5 228,163.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<polyline points="230,157.5 238,163.5 230,169.5" fill="none" stroke="#333" stroke-width="1.3"/>
+<text x="244" y="167.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="110,190.5 228,190.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="194.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rst</text>
+<polyline points="110,217.5 228,217.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="238" y="221.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_valid</text>
+<polyline points="110,244.5 228,244.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="238" y="248.5" font-size="12" fill="#111" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_pixel</text>
+<text x="170" y="239.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="790,163.5 908,163.5" fill="none" stroke="#1a1a1a" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="782" y="167.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">out_valid</text>
+<polyline points="790,190.5 908,190.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="194.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb0_pixel</text>
+<text x="850" y="185.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<text x="916" y="194.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">row i-2</text>
+<polyline points="790,217.5 908,217.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="221.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb1_pixel</text>
+<text x="850" y="212.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<text x="916" y="221.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">row i-1</text>
+<polyline points="790,244.5 908,244.5" fill="none" stroke="#b03a2e" stroke-width="2.2" marker-end="url(#arr)"/>
+<text x="782" y="248.5" font-size="12" fill="#111" text-anchor="end" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb2_pixel</text>
+<text x="850" y="239.5" font-size="10.5" fill="#b03a2e" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<text x="916" y="248.5" font-size="10.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">row i</text>
+<rect x="380.0" y="153" width="260" height="28" rx="3" fill="#fff3d6" stroke="#b8860b" stroke-width="1.2"/>
+<text x="510.0" y="166" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb1_inst</text>
+<text x="510.0" y="177" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">line_buffer_ram #(DEPTH=IMG_WIDTH)</text>
+<rect x="380.0" y="187" width="260" height="28" rx="3" fill="#fff3d6" stroke="#b8860b" stroke-width="1.2"/>
+<text x="510.0" y="200" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb0_inst</text>
+<text x="510.0" y="211" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">line_buffer_ram #(DEPTH=IMG_WIDTH)</text>
+<rect x="380.0" y="221" width="260" height="28" rx="3" fill="#e8e8e8" stroke="#333" stroke-width="1.2"/>
+<text x="510.0" y="234" font-size="11" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">column pointer ptr</text>
+<text x="510.0" y="245" font-size="9" fill="#7a3e00" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">0 .. IMG_WIDTH-1</text>
+<text x="40" y="315.0" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Two row memories (lb1 -&gt; lb0 cascade) give three column-aligned rows; latency 2 clocks (out_valid = in_valid delayed by 2).</text>
+<text x="40" y="330.8" font-size="11.3" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Used twice: IMG_WIDTH = 128 (Gaussian window) and 126 (gradient window).</text>
+</svg>

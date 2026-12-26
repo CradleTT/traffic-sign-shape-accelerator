@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="640" viewBox="0 0 1240 640" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="620" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.6: Block diagram of the line buffer pool</text>
+<text x="620" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">line_buffer_pool : line_buffer_pool #(DATA_WIDTH = 4, IMG_WIDTH = W). Used twice: inside win_gauss (W = 128) and inside win_grad (W = 126).</text>
+<rect x="110" y="70" width="1000" height="500" rx="5" fill="#fbfbfb" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="118" y="91" font-size="15" fill="#2f6db3" text-anchor="start" font-weight="bold" xml:space="preserve">line_buffer_pool</text>
+<text x="118" y="105" font-size="12.5" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">instance name = module name (in LBuffer_WinGen.v)</text>
+<polyline points="10,140 110,140" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="10" y="133" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_valid</text>
+<polyline points="10,300 110,300" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="10" y="293" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">in_pixel[3:0]</text>
+<text x="10" y="316" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(row i)</text>
+<rect x="140" y="110" width="200" height="70" rx="5" fill="#fff" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="148" y="129" font-size="13" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">Column pointer ptr</text>
+<text x="150" y="149.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">0 .. W-1, wraps; +1 on in_valid</text>
+<text x="150" y="164.0" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">[6:0] (log2 W bits)</text>
+<polyline points="110,140 140,140" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="380" y="193" font-size="12" fill="#2f6db3" text-anchor="start" font-weight="bold" xml:space="preserve">Stage A (clock enable = in_valid)</text>
+<rect x="380" y="200" width="200" height="130" rx="5" fill="#fff3d6" stroke="#b8860b" stroke-width="1.5"/>
+<text x="388" y="217.5" font-size="11.5" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">lb1_inst : line_buffer_ram</text>
+<text x="388" y="228.0" font-size="9.0" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DEPTH = W)</text>
+<text x="390" y="248.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">holds row i-1</text>
+<text x="390" y="263.0" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">ce = in_valid, addr = ptr</text>
+<text x="390" y="277.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">din = in_pixel</text>
+<text x="390" y="292.0" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">dout = mem[addr] (old),</text>
+<text x="390" y="306.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">then mem[addr] &lt;= din</text>
+<polyline points="340,145 360,145 360,240 380,240" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="345" y="235" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">ptr</text>
+<polyline points="110,300 300,300 300,290 380,290" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<circle cx="300" cy="300" r="3.2" fill="#1a1a1a"/>
+<rect x="400" y="380" width="100" height="46" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="450.0" y="403.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">row2_a</text>
+<text x="450.0" y="417.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="444.0,426 450.0,419 456.0,426" fill="none" stroke="#333" stroke-width="1.2"/>
+<text x="403" y="377" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">en: in_valid</text>
+<polyline points="300,300 300,403 400,403" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="400" y="450" width="100" height="46" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="450.0" y="473.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">ptr_a</text>
+<text x="450.0" y="487.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[6:0]</text>
+<polyline points="444.0,496 450.0,489 456.0,496" fill="none" stroke="#333" stroke-width="1.2"/>
+<text x="403" y="447" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">en: in_valid</text>
+<polyline points="360,240 360,473 400,473" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<circle cx="360" cy="240" r="3.2" fill="#1a1a1a"/>
+<rect x="400" y="515" width="100" height="40" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="450.0" y="539.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">valid_a</text>
+<polyline points="444.0,555 450.0,548 456.0,555" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="130,140 130,535 400,535" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<circle cx="130" cy="140" r="3.2" fill="#1a1a1a"/>
+<text x="640" y="193" font-size="12" fill="#2f6db3" text-anchor="start" font-weight="bold" xml:space="preserve">Stage B (clock enable = valid_a)</text>
+<rect x="640" y="200" width="200" height="130" rx="5" fill="#fff3d6" stroke="#b8860b" stroke-width="1.5"/>
+<text x="648" y="217.5" font-size="11.5" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">lb0_inst : line_buffer_ram</text>
+<text x="648" y="228.0" font-size="9.0" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">#(DEPTH = W)</text>
+<text x="650" y="248.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">holds row i-2</text>
+<text x="650" y="263.0" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">ce = valid_a, addr = ptr_a</text>
+<text x="650" y="277.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">din = lb1_dout</text>
+<text x="650" y="292.0" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">dout = mem[addr] (old),</text>
+<text x="650" y="306.5" font-size="10.5" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">then mem[addr] &lt;= din</text>
+<polyline points="580,260 610,260 610,290 640,290" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="584" y="253" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb1_dout</text>
+<polyline points="500,473 620,473 620,240 640,240" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="625" y="465" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">ptr_a</text>
+<rect x="680" y="380" width="100" height="46" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="730.0" y="403.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">row2_b</text>
+<text x="730.0" y="417.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="724.0,426 730.0,419 736.0,426" fill="none" stroke="#333" stroke-width="1.2"/>
+<text x="683" y="377" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">en: valid_a</text>
+<polyline points="500,403 680,403" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="680" y="450" width="100" height="46" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="730.0" y="473.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">row1_b</text>
+<text x="730.0" y="487.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="724.0,496 730.0,489 736.0,496" fill="none" stroke="#333" stroke-width="1.2"/>
+<text x="683" y="447" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">en: valid_a</text>
+<polyline points="610,260 610,340 660,340 660,473 680,473" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<circle cx="610" cy="260" r="3.2" fill="#1a1a1a"/>
+<rect x="680" y="515" width="100" height="40" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="730.0" y="539.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">out_valid</text>
+<polyline points="724.0,555 730.0,548 736.0,555" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="500,535 680,535" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<circle cx="560" cy="535" r="3.2" fill="#1a1a1a"/>
+<polyline points="560,535 560,560 870,560 870,345 740,345 740,330" fill="none" stroke="#555" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<text x="575" y="556" font-size="9.5" fill="#555" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">valid_a = ce of lb0_inst</text>
+<polyline points="840,260 1230,260" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1000" y="253" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb0_pixel[3:0]  row i-2</text>
+<polyline points="780,473 1230,473" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1000" y="466" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb1_pixel[3:0]  row i-1</text>
+<polyline points="780,403 1230,403" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1000" y="396" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb2_pixel[3:0]  row i</text>
+<polyline points="780,535 1230,535" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="1000" y="528" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">out_valid</text>
+<text x="890" y="300.0" font-size="10.5" fill="#2f6db3" text-anchor="start" font-weight="normal" xml:space="preserve">All three outputs: same column x,</text>
+<text x="890" y="315.0" font-size="10.5" fill="#2f6db3" text-anchor="start" font-weight="normal" xml:space="preserve">latency 2 clocks,</text>
+<text x="890" y="330.0" font-size="10.5" fill="#2f6db3" text-anchor="start" font-weight="normal" xml:space="preserve">out_valid = in_valid delayed 2.</text>
+<text x="20" y="600.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Memory: 2 x W x 4 bits (1,024 bits for W = 128, 1,008 bits for W = 126). line_buffer_ram is written read-before-write and has no reset (Vivado may infer LUTRAM, SRL or BRAM).</text>
+<text x="20" y="615.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">The pointer only advances on in_valid, so gaps in the input stream are allowed.</text>
+</svg>

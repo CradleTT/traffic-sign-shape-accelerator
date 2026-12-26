@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="940" height="330" viewBox="0 0 940 330" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<polyline points="20,140 118,140" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="20" y="132" font-size="12" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">inputs</text>
+<rect x="120" y="100" width="200" height="90" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.6"/>
+<text x="220" y="140" font-size="14" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Next-state logic</text>
+<text x="220" y="162" font-size="11.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">(combinational)</text>
+<rect x="400" y="115" width="120" height="60" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="460.0" y="149.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">State register</text>
+<polyline points="454.0,175 460.0,168 466.0,175" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="320,145 398,145" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="326" y="137" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">next state</text>
+<rect x="580" y="100" width="200" height="90" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.6"/>
+<text x="680" y="140" font-size="14" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Output logic</text>
+<text x="680" y="162" font-size="11.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">(combinational)</text>
+<polyline points="520,145 578,145" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="527" y="137" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">state</text>
+<circle cx="550" cy="145" r="3.2" fill="#1a1a1a"/>
+<polyline points="550,145 550,240 220,240 220,192" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="780,145 930,145" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="820" y="137" font-size="12" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">outputs</text>
+<polyline points="70,140 70,60 680,60 680,98" fill="none" stroke="#666" stroke-width="1.5" marker-end="url(#arr)" stroke-dasharray="5,3"/>
+<text x="380" y="52" font-size="11.5" fill="#666" text-anchor="middle" font-weight="normal" xml:space="preserve">Mealy only: inputs also drive the outputs</text>
+<text x="460" y="205" font-size="11" fill="#666" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk, reset</text>
+<text x="120" y="295.0" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Moore machine: outputs depend only on the state register. Registered outputs give glitch-free control signals.</text>
+</svg>

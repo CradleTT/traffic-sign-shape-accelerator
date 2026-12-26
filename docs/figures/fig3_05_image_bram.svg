@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="430" viewBox="0 0 1000 430" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="500" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.5: Block diagram of the image memory</text>
+<text x="500" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">bram : image_bram #(DATA_WIDTH = 4, DEPTH = 16384, INIT_FILE = "Test.hex"), instantiated once inside s1 : stage1_top</text>
+<rect x="150" y="75" width="640" height="300" rx="5" fill="#fbfbfb" stroke="#b8860b" stroke-width="1.5"/>
+<text x="158" y="96" font-size="15" fill="#b8860b" text-anchor="start" font-weight="bold" xml:space="preserve">bram : image_bram</text>
+<rect x="330" y="115" width="220" height="230" rx="5" fill="#fff3d6" stroke="#b8860b" stroke-width="1.5"/>
+<text x="338" y="134" font-size="13" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">mem [0 .. 16383]</text>
+<text x="338" y="146" font-size="10.5" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">reg [3:0] mem [0:DEPTH-1]</text>
+<text x="340" y="167" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">16,384 words x 4 bits</text>
+<text x="340" y="182" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">= 65,536 bits</text>
+<text x="340" y="197" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">raster order:</text>
+<text x="340" y="212" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">word = y * 128 + x</text>
+<text x="340" y="227" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">(address made by the FSM</text>
+<text x="340" y="242" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">counter, no multiplier)</text>
+<text x="340" y="257" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve"></text>
+<text x="340" y="272" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">initial: $readmemh(INIT_FILE)</text>
+<text x="340" y="287" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">one pixel (hex digit) per line</text>
+<rect x="620" y="200" width="110" height="60" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="675.0" y="230.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_data</text>
+<text x="675.0" y="244.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="669.0,260 675.0,253 681.0,260" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="550,230 620,230" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="560" y="222" font-size="9.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">data</text>
+<polyline points="40,180 330,180" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="45" y="172" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_addr[13:0]</text>
+<polyline points="40,240 230,240 230,360 600,360 600,250 620,250" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="45" y="232" font-size="11" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_en</text>
+<text x="470" y="355" font-size="9.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">enable (rd_en)</text>
+<polyline points="40,320 150,320" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="45" y="313" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">clk</text>
+<polyline points="730,230 960,230" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="800" y="222" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">rd_data[3:0]</text>
+<text x="800" y="246" font-size="10" fill="#666" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">= pixel (stage1_top)</text>
+<text x="40" y="400.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Synchronous read: the address given with rd_en in clock n appears on rd_data in clock n+1; the FSM forms pix_valid = rd_en delayed by 1 clock.</text>
+<text x="40" y="415.0" font-size="10.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">No reset and no write port in the RTL (read-only after $readmemh). Vivado is expected to map it to block RAM (about 2 x RAMB36); Vivado synthesis not yet run.</text>
+</svg>

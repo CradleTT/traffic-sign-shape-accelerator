@@ -1,0 +1,2 @@
+# Giu file .hex o dang LF tren moi may (byte-identical voi build_dataset.py)
+*.hex text eol=lf

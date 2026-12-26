@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="630" viewBox="0 0 1060 630" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="530" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.7: Shift register structure of the 3x3 window generator</text>
+<text x="530" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">window_generator_3x3 : window_generator_3x3 #(DATA_WIDTH = 4) inside LBuffer_WinGen; 2 instances in total (inside win_gauss and win_grad).</text>
+<rect x="60" y="70" width="760" height="420" rx="5" fill="#fbfbfb" stroke="#2f6db3" stroke-width="1.5"/>
+<text x="68" y="91" font-size="15" fill="#2f6db3" text-anchor="start" font-weight="bold" xml:space="preserve">window_generator_3x3</text>
+<text x="68" y="105" font-size="12.5" fill="#7a3e00" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">3 x 3 shift register grid, all nine registers enabled by win_en</text>
+<text x="140" y="130" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" xml:space="preserve">left column</text>
+<text x="370" y="130" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" xml:space="preserve">centre column</text>
+<text x="600" y="130" font-size="11" fill="#555" text-anchor="middle" font-weight="normal" xml:space="preserve">right column (newest)</text>
+<rect x="90" y="150" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="140.0" y="176.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r00</text>
+<text x="140.0" y="190.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="134.0,202 140.0,195 146.0,202" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="140,202 140,230" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="146" y="226" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p00</text>
+<rect x="320" y="150" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="370.0" y="176.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r01</text>
+<text x="370.0" y="190.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="364.0,202 370.0,195 376.0,202" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="370,202 370,230" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="376" y="226" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p01</text>
+<rect x="550" y="150" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="600.0" y="176.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r02</text>
+<text x="600.0" y="190.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="594.0,202 600.0,195 606.0,202" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="600,202 600,230" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="606" y="226" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p02</text>
+<polyline points="1000,176 650,176" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="840" y="168" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb0_pixel[3:0]  (row i-2)</text>
+<polyline points="550,176 420,176" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="320,176 190,176" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="255" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="140.0" y="281.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r10</text>
+<text x="140.0" y="295.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="134.0,307 140.0,300 146.0,307" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="140,307 140,335" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="146" y="331" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p10</text>
+<rect x="320" y="255" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="370.0" y="281.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r11</text>
+<text x="370.0" y="295.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="364.0,307 370.0,300 376.0,307" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="370,307 370,335" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="376" y="331" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p11</text>
+<rect x="550" y="255" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="600.0" y="281.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r12</text>
+<text x="600.0" y="295.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="594.0,307 600.0,300 606.0,307" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="600,307 600,335" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="606" y="331" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p12</text>
+<polyline points="1000,281 650,281" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="840" y="273" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb1_pixel[3:0]  (row i-1)</text>
+<polyline points="550,281 420,281" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="320,281 190,281" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="360" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="140.0" y="386.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r20</text>
+<text x="140.0" y="400.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="134.0,412 140.0,405 146.0,412" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="140,412 140,440" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="146" y="436" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p20</text>
+<rect x="320" y="360" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="370.0" y="386.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r21</text>
+<text x="370.0" y="400.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="364.0,412 370.0,405 376.0,412" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="370,412 370,440" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="376" y="436" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p21</text>
+<rect x="550" y="360" width="100" height="52" rx="2" fill="#e8e8e8" stroke="#333" stroke-width="1.5"/>
+<text x="600.0" y="386.0" font-size="11.5" fill="#111" text-anchor="middle" font-weight="bold" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">r22</text>
+<text x="600.0" y="400.0" font-size="10" fill="#333" text-anchor="middle" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">[3:0]</text>
+<polyline points="594.0,412 600.0,405 606.0,412" fill="none" stroke="#333" stroke-width="1.2"/>
+<polyline points="600,412 600,440" fill="none" stroke="#2f6db3" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="606" y="436" font-size="11" fill="#2f6db3" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">p22</text>
+<polyline points="1000,386 650,386" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="840" y="378" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">lb2_pixel[3:0]  (row i)</text>
+<polyline points="550,386 420,386" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="320,386 190,386" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<polyline points="1000,465 820,465" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<text x="840" y="457" font-size="10.5" fill="#1a1a1a" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">win_en</text>
+<text x="840" y="482" font-size="9.5" fill="#666" text-anchor="start" font-weight="normal" xml:space="preserve">(= out_valid of line_buffer_pool)</text>
+<text x="380" y="480" font-size="10.5" fill="#555" text-anchor="middle" font-weight="normal" xml:space="preserve">win_en: clock enable of r00 .. r22</text>
+<text x="60" y="525" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">On every enabled clock the new column enters the right registers (r02, r12, r22) and the grid moves one column</text>
+<text x="60" y="542" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">to the left (rk0 &lt;= rk1, rk1 &lt;= rk2). The outputs p00 .. p22 are wires from the registers; p11 is the centre.</text>
+<text x="60" y="559" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">In the wrapper LBuffer_WinGen, win_valid = out_valid delayed by 1 clock (= in_valid + 3). With the newest pixel</text>
+<text x="60" y="576" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">at (x, y) the window centre is (x-1, y-1); it is complete only for x &gt;= 2 and y &gt;= 2, which the coordinate</text>
+<text x="60" y="593" font-size="11" fill="#222" text-anchor="start" font-weight="normal" xml:space="preserve">counters after each LBuffer_WinGen instance check.</text>
+</svg>

@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="860" viewBox="0 0 1100 860" font-family="Arial, Helvetica, sans-serif">
+<defs><marker id="arr" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto"><path d="M0,0 L10,4 L0,8 z" fill="context-stroke"/></marker></defs>
+<rect width="100%" height="100%" fill="#ffffff"/>
+<text x="550" y="28" font-size="19" fill="#111" text-anchor="middle" font-weight="bold" xml:space="preserve">Figure 3.18: Design and verification flow</text>
+<text x="550" y="49" font-size="12.5" fill="#444" text-anchor="middle" font-weight="normal" xml:space="preserve">Each RTL block is accepted only after it matches the bit-accurate Python golden model.</text>
+<rect x="90" y="80" width="520" height="86" rx="6" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="106" y="110" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">1  Golden model (integer arithmetic)</text>
+<text x="106" y="136" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Python, same shifts / adds / &gt;&gt;&gt; as the RTL</text>
+<rect x="680" y="90" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+<text x="692" y="116" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">golden_model/stage1_golden.py</text>
+<text x="692" y="136" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">golden_model/stage2_golden.py</text>
+<polyline points="610,123.0 678,123.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="350.0,166 350.0,202" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="204" width="520" height="86" rx="6" fill="#f4ecfa" stroke="#6a1b9a" stroke-width="1.8"/>
+<text x="106" y="234" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">2  Evaluate approximations and thresholds</text>
+<text x="106" y="260" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">40 labelled 128 x 128 images, accuracy per setting</text>
+<rect x="680" y="214" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+<text x="692" y="240" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">tune_decision.py, select_clean.py</text>
+<text x="692" y="260" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">T = 3, TRIM_SHIFT = 3, Q = 13 / 11 / 7 / 14</text>
+<polyline points="610,247.0 678,247.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="350.0,290 350.0,326" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="328" width="520" height="86" rx="6" fill="#eaf2fb" stroke="#2f6db3" stroke-width="1.8"/>
+<text x="106" y="358" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">3  Verilog RTL (Verilog-2005)</text>
+<text x="106" y="384" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">one module per file, 0 DSP, no * or / in the datapath</text>
+<rect x="680" y="338" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+<text x="692" y="364" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">FSM.v ... traffic_sign_top.v</text>
+<text x="692" y="384" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">(Figure 3.19, Table 3.17)</text>
+<polyline points="610,371.0 678,371.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="350.0,414 350.0,450" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="452" width="520" height="86" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.8"/>
+<text x="106" y="482" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">4  Block-level self-checking testbenches</text>
+<text x="106" y="508" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">RTL output compared with golden vectors, PASS / FAIL</text>
+<rect x="680" y="462" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+<text x="692" y="488" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">gen_vectors.py, gen_stage2_vectors.py</text>
+<text x="692" y="508" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">golden_model/vectors/*.txt -&gt; Test*.v</text>
+<polyline points="610,495.0 678,495.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="350.0,538 350.0,574" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="576" width="520" height="86" rx="6" fill="#eaf7ee" stroke="#2e8b57" stroke-width="1.8"/>
+<text x="106" y="606" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">5  System simulation on labelled images</text>
+<text x="106" y="632" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">traffic_sign_top vs golden class for every image</text>
+<rect x="680" y="586" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1"/>
+<text x="692" y="612" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">gen_dataset_expected.py -&gt; tb_expected.txt</text>
+<text x="692" y="632" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">TestTrafficSignTop: 34 / 40, 40 / 40 bit-exact</text>
+<polyline points="610,619.0 678,619.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="350.0,662 350.0,698" fill="none" stroke="#1a1a1a" stroke-width="1.5" marker-end="url(#arr)"/>
+<rect x="90" y="700" width="520" height="86" rx="6" fill="#fff3d6" stroke="#b8860b" stroke-width="1.8" stroke-dasharray="6,4"/>
+<text x="106" y="730" font-size="15" fill="#111" text-anchor="start" font-weight="bold" xml:space="preserve">6  Vivado synthesis and implementation</text>
+<text x="106" y="756" font-size="12" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">utilisation (LUT, FF, BRAM, DSP), timing at 100 MHz, power</text>
+<rect x="680" y="710" width="340" height="66" rx="3" fill="#fafafa" stroke="#aaa" stroke-width="1" stroke-dasharray="6,4"/>
+<text x="692" y="736" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">xc7k70tfbv676-1</text>
+<text x="692" y="756" font-size="11.5" fill="#222" text-anchor="start" font-weight="normal" font-family="Consolas, 'DejaVu Sans Mono', monospace" xml:space="preserve">roadmap item 10 (not yet run)</text>
+<polyline points="610,743.0 678,743.0" fill="none" stroke="#666" stroke-width="1.2" marker-end="url(#arr)" stroke-dasharray="4,3"/>
+<polyline points="90,247.0 62,247.0 62,123.0 88,123.0" fill="none" stroke="#b03a2e" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="56" y="185.0" font-size="11" fill="#b03a2e" text-anchor="middle" transform="rotate(-90 56 185.0)">change approximation</text>
+<polyline points="90,495.0 62,495.0 62,371.0 88,371.0" fill="none" stroke="#b03a2e" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="56" y="433.0" font-size="11" fill="#b03a2e" text-anchor="middle" transform="rotate(-90 56 433.0)">mismatch: fix RTL</text>
+<polyline points="90,619.0 28,619.0 28,247.0 88,247.0" fill="none" stroke="#b03a2e" stroke-width="1.4" marker-end="url(#arr)"/>
+<text x="22" y="433.0" font-size="11" fill="#b03a2e" text-anchor="middle" transform="rotate(-90 22 433.0)">accuracy too low: retune</text>
+<text x="90" y="822.0" font-size="11.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Solid boxes: done and simulated (Icarus Verilog in this repository, XSim 2024.2 on the author's PC). Dashed: planned, no Vivado report yet.</text>
+<text x="90" y="838.0" font-size="11.5" fill="#333" text-anchor="start" font-weight="normal" xml:space="preserve">Red arrows: iteration paths used during the design (an approximation or threshold is changed only in the golden model first, then the RTL is updated and re-checked).</text>
+</svg>

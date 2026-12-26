@@ -44,3 +44,12 @@ desktop.ini
 
 # Personal / local only
 CLAUDE_APP_INSTRUCTIONS.md
+dataset/
+
+# Python
+__pycache__/
+*.pyc
+
+# Vivado project / XSim run folders (sim/*.tcl)
+vivado/
+sim/xsim_run/
