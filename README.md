@@ -223,7 +223,7 @@ Golden model          golden_model/stage1_golden.py  golden_model/stage2_golden.
                       golden_model/gen_dataset_expected.py  golden_model/test_stage1_golden.py
                       golden_model/test_stage2_golden.py  golden_model/gen_vectors.py  golden_model/vectors/
 Labeled image set     dataset/ (local only, not in the repository: hex/<name>.hex, labels.txt, tb_expected.txt)
-Project docs           README.md  CLAUDE.md (AI agent guidance)  docs/stage2_design.md (Stage 2 block design)  docs/block_diagram.svg/.png + gen_block_diagram.py (overall block diagram)
+Project docs           README.md  CLAUDE.md (AI agent guidance)  docs/stage2_design.md (Stage 2 block design)  docs/stage2_algorithm_explained_vi.md (Stage 2 algorithm explained, in Vietnamese)  docs/block_diagram.svg/.png + gen_block_diagram.py (overall block diagram)
 Test data             Test.hex      128x128 4-bit image, one hex pixel per line (16,384 lines)
 archive/ (deprecated)  MMIO.v  tb_MMIO.v  Top_Module.v  RISCV.v  Program_Counter.v  PcPlus4.v  Adder.v
                       PC_Source.v  Instruction_Memory.v  Control_Unit.v  ALU_Control.v  ALU_Unit.v
