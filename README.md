@@ -334,15 +334,31 @@ Decided (2026-12-02):
 
 ## References
 
-Source: the project architecture notes (diagram and literature mapping, kept outside this repository). Papers cited there:
+Citations follow APA 7th edition, as in the capstone report. The report holds the full list; the sources below are the ones each block relies on.
 
-* Kryjak, Komorkiewicz, Gorgon (2018), real-time hardware-software ITS smart camera on Zynq SoC, J. Real-Time Image Processing. Basis for 1D projections.
-* Khan et al. (2019), hardware architecture for object localization and shape analysis using 1D projections, Microprocessors and Microsystems.
-* Guo and Wu (2023), FPGA real-time edge detection based on improved Canny, Applied Sciences. Basis for shift-and-add approximation.
-* Kyriakos et al. (2022), resource and power efficient FPGA accelerators for real-time image processing, J. Imaging. Basis for the CPU-less pure-hardware approach and the resource/power comparison.
-* Eide et al. (2025), FPGA implementation of AI-based road sign detection, ASIANComNet. Basis for extent features and the hardwired decision tree.
+**Stage 1 and approximate calculating**
 
-(Citations are copied from the project notes and have not been independently verified.)
+* Cintra, R. J., Martinez, P., Leite, A., Coutinho, V. A., Bayer, F. M., Madanayake, A., & Coelho, D. F. G. (2024). Gaussian kernel approximations require only bit-shifts. *Information, 15*(10), Article 618. https://doi.org/10.3390/info15100618. Power-of-two Gaussian kernel.
+* Singh, N., & Agrawal, S. (2016). Design and implementation of low complexity sharpening filter for image scaling applications. *International Journal of Advanced and Innovative Research, 5*(4), 427-431. Cross mask without the four corner coefficients (shown there for a sharpening filter).
+* Guo, L., & Wu, S. (2023). FPGA implementation of a real-time edge detection system based on an improved Canny algorithm. *Applied Sciences, 13*(2), Article 870. https://doi.org/10.3390/app13020870. L1 gradient magnitude and two-row FIFO window.
+* Shi, R., Wong, J. S. J., & So, H. K.-H. (2019). High-throughput line buffer microarchitecture for arbitrary sized streaming image processing. *Journal of Imaging, 5*(3), Article 34. https://doi.org/10.3390/jimaging5030034. Line buffers, 3x3 window, dropped border windows.
+* Nausheen, N., Seal, A., Khanna, P., & Halder, S. (2018). A FPGA based implementation of Sobel edge detection. *Microprocessors and Microsystems, 56*, 84-91. https://doi.org/10.1016/j.micpro.2017.10.011. Single edge threshold, right shifts instead of a divider.
+* Leon, V., Hanif, M. A., Armeniakos, G., Jiao, X., Shafique, M., Pekmestzi, K., & Soudris, D. (2025). Approximate computing survey, Part I: Terminology and software & hardware approximation techniques. *ACM Computing Surveys, 57*(7), 1-36. https://doi.org/10.1145/3716845. Background on approximate calculating.
+* Garcia, R., & Volkova, A. (2023). Toward the multiple constant multiplication at minimal hardware cost. *IEEE Transactions on Circuits and Systems I: Regular Papers, 70*(5), 1976-1988. https://doi.org/10.1109/TCSI.2023.3241859. Shift-and-add constant multiplication.
+
+**Stage 2**
+
+* Brunelli, R., & Poggio, T. (1993). Face recognition: Features versus templates. *IEEE Transactions on Pattern Analysis and Machine Intelligence, 15*(10), 1042-1052. Integral projection.
+* Maldonado-Bascón, S., Lafuente-Arroyo, S., Gil-Jiménez, P., Gómez-Moreno, H., & López-Ferreras, F. (2007). Road-sign detection and recognition based on support vector machines. *IEEE Transactions on Intelligent Transportation Systems, 8*(2), 264-278. https://doi.org/10.1109/TITS.2007.895311. Distance to borders, the closest published precedent for the row extents (classified there with SVMs, not a decision tree).
+* Quinlan, J. R. (1986). Induction of decision trees. *Machine Learning, 1*(1), 81-106. Decision tree classification.
+* Summers, S., Di Guglielmo, G., Duarte, J., Harris, P., Hoang, D., Jindariani, S., Kreinar, E., Loncar, V., Ngadiuba, J., Pierini, M., Rankin, D., Tran, N., & Wu, Z. (2020). Fast inference of boosted decision trees in FPGAs for particle physics. *Journal of Instrumentation, 15*(5), Article P05026. https://doi.org/10.1088/1748-0221/15/05/P05026. Decision trees as constant comparators, 0 DSP.
+* Khataei, A., & Bazargan, K. (2025). TreeLUT: An efficient alternative to deep neural networks for inference acceleration using gradient boosted decision trees. In *Proceedings of the 2025 ACM/SIGDA International Symposium on Field Programmable Gate Arrays* (pp. 14-24). ACM. https://arxiv.org/abs/2501.01511. LUT-only tree inference.
+
+**Accelerator approach**
+
+* Dally, W. J., Turakhia, Y., & Han, S. (2020). Domain-specific hardware accelerators. *Communications of the ACM, 63*(7), 48-57. Why a dedicated datapath avoids instruction overhead.
+
+The papers above supply the building blocks only. Combining integral projection, row extents and a decision tree in one multiplierless pass, the four sampling heights, the five-row window, the order of the tests and all thresholds are this project's own design, evaluated with the Python golden model.
 
 ## Deprecated RISC-V code
 
